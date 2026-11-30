@@ -1,14 +1,16 @@
 # Fate Builder
 
-A Fate Core character builder and sheet. Players can sign in with Google or Discord to save their characters online, use them on any device, and join a campaign with a code from their GM. Without signing in, it still works and saves characters in the browser.
+A Fate Core character builder and sheet for players, plus a GM screen. Players can sign in with Google or Discord to save their characters online, use them on any device, and join a campaign with a code from their GM. Without signing in, the player sheet still works and saves characters in the browser.
 
-**Live site** (after step 1): https://nixxengs.github.io/Fate-Builder/
+- **Player sheet:** https://nixxengs.github.io/Fate-Builder/
+- **GM app:** https://nixxengs.github.io/Fate-Builder/gm.html
 
 ## What's in here
 
 | File | What it does |
 | --- | --- |
-| `index.html` | The whole app |
+| `index.html` | The player sheet |
+| `gm.html` | The GM app |
 | `config.js` | Your Supabase project address and public key (empty = offline mode) |
 | `supabase/schema.sql` | Database tables and the rules for who can see what |
 | `.github/workflows/keepalive.yml` | Pings the database every 3 days so the free project doesn't pause |
@@ -64,13 +66,25 @@ Google renames these menus now and then, so the labels may differ slightly.
 
 Open the site, tap the menu (☰) and choose **Continue with Discord** or **Continue with Google**.
 
+## The GM app
+
+Sign in at `gm.html` with the same Google or Discord account. Everything updates live as players change their sheets.
+
+- **Party:** every character in the campaign. You can give or take fate points, mark stress and write consequences. Everything else on a sheet stays the player's to change.
+- **Scene:** name the scene and add situation aspects, boosts and zones with free invokes. Players see them on their sheets right away. Hidden aspects stay secret until you reveal them.
+- **NPCs:** nameless mooks (with group size for mobs), supporting and main NPCs, each with aspects, skills you can roll, stunts, stress and consequences. Only you see them.
+- **Conflict:** pick who's in it, and turn order starts from Notice (physical) or Empathy (mental). Mark stress, take people out, step through turns and rounds. Ending the conflict clears stress.
+- **Session:** your GM fate point pool, refresh everyone's fate points at the start of a session, clear all stress, send milestones (players get a banner and choose their own benefits), and a private session log.
+
+Updating from an earlier version? Run `supabase/schema.sql` again in the SQL Editor. It adds the GM tables and keeps everything you already have.
+
 ## How saving works
 
 - **Signed out:** characters stay in that browser only.
 - **Signed in:** characters save to the device and to the account. The dot next to the character name shows *Saved online*, *Saving…* or a problem. Edits made offline sync when the connection comes back.
 - **First sign-in:** the app offers to move the characters already on that device into the account.
 - **Campaigns:** a player enters the GM's join code under **Menu → Campaigns**, then picks which character plays in it. That character becomes readable by the campaign's GM. Only the owner can change it.
-- **GMs:** until the GM app exists, *Menu → Campaigns → Running a game?* creates a campaign and shows its join code.
+- **GMs:** create campaigns in the GM app (or from *Menu → Campaigns → Running a game?* on the player sheet).
 
 ## Keeping the free project awake
 
@@ -81,5 +95,6 @@ Free Supabase projects pause after about a week with no database activity. The d
 
 ## Security notes
 
-- Every table has row-level security on. Players can only read and change their own characters. A GM can read characters attached to their campaign. People outside a campaign see nothing.
+- Every table has row-level security on. Players can only read and change their own characters. A GM can read characters attached to their campaign and change only fate points, stress and consequences, through a database function that ignores anything else. People outside a campaign see nothing.
+- NPCs, the conflict tracker and the session log are visible only to the campaign's GM.
 - Joining, creating and leaving campaigns go through database functions, so nobody can add themselves to a campaign without the code.

@@ -199,6 +199,129 @@ begin
   delete from campaign_members where campaign_id = p_campaign and user_id = auth.uid();
 end $$;
 
+-- ═════════════════════════════════════════════════════════════
+-- GM app
+-- ═════════════════════════════════════════════════════════════
+
+-- Name of the current scene, shown to players.
+alter table public.campaigns add column if not exists scene_name text not null default '';
+
+-- Scene aspects (situation aspects, boosts, zones). Hidden ones are GM-only.
+create table if not exists public.scene_aspects (
+  id           uuid primary key default gen_random_uuid(),
+  campaign_id  uuid not null references public.campaigns (id) on delete cascade,
+  text         text not null check (char_length(text) between 1 and 200),
+  kind         text not null default 'situation' check (kind in ('situation', 'boost', 'zone')),
+  free_invokes integer not null default 0 check (free_invokes between 0 and 9),
+  hidden       boolean not null default false,
+  sort         integer not null default 0,
+  created_at   timestamptz not null default now()
+);
+create index if not exists scene_aspects_campaign_idx on public.scene_aspects (campaign_id);
+
+-- The GM's private notes for a campaign: NPCs, conflict, fate point pool, session log.
+create table if not exists public.gm_state (
+  campaign_id uuid primary key references public.campaigns (id) on delete cascade,
+  data        jsonb not null default '{}'::jsonb,
+  updated_at  timestamptz not null default now()
+);
+
+-- Things the GM sends to the whole table, such as milestones.
+create table if not exists public.campaign_events (
+  id          uuid primary key default gen_random_uuid(),
+  campaign_id uuid not null references public.campaigns (id) on delete cascade,
+  kind        text not null check (kind in ('milestone')),
+  payload     jsonb not null default '{}'::jsonb,
+  created_at  timestamptz not null default now()
+);
+create index if not exists campaign_events_campaign_idx on public.campaign_events (campaign_id);
+
+alter table public.scene_aspects   enable row level security;
+alter table public.gm_state        enable row level security;
+alter table public.campaign_events enable row level security;
+
+drop policy if exists "scene read"  on public.scene_aspects;
+drop policy if exists "scene write" on public.scene_aspects;
+create policy "scene read"  on public.scene_aspects for select to authenticated
+  using (public.is_campaign_gm(campaign_id) or (public.is_campaign_member(campaign_id) and not hidden));
+create policy "scene write" on public.scene_aspects for all to authenticated
+  using (public.is_campaign_gm(campaign_id)) with check (public.is_campaign_gm(campaign_id));
+
+drop policy if exists "gm state" on public.gm_state;
+create policy "gm state" on public.gm_state for all to authenticated
+  using (public.is_campaign_gm(campaign_id)) with check (public.is_campaign_gm(campaign_id));
+
+drop policy if exists "events read"   on public.campaign_events;
+drop policy if exists "events write"  on public.campaign_events;
+drop policy if exists "events delete" on public.campaign_events;
+create policy "events read"   on public.campaign_events for select to authenticated
+  using (public.is_campaign_member(campaign_id) or public.is_campaign_gm(campaign_id));
+create policy "events write"  on public.campaign_events for insert to authenticated
+  with check (public.is_campaign_gm(campaign_id));
+create policy "events delete" on public.campaign_events for delete to authenticated
+  using (public.is_campaign_gm(campaign_id));
+
+-- GM: change only fate points, stress and consequences on a player's character.
+-- Each GM change bumps "gmrev" so the player's app knows to take the GM's values.
+create or replace function public.gm_set_play(p_char uuid, p_patch jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  c   characters;
+  v   jsonb := '{}'::jsonb;
+  out jsonb;
+begin
+  select * into c from characters where id = p_char;
+  if not found or c.campaign_id is null or not is_campaign_gm(c.campaign_id) then
+    raise exception 'That character isn''t in a campaign you run';
+  end if;
+  if p_patch ? 'fp' then
+    v := v || jsonb_build_object('fp', greatest(0, least(99, (p_patch->>'fp')::int)));
+  end if;
+  if jsonb_typeof(p_patch->'stress') = 'object' then
+    v := v || jsonb_build_object('stress', p_patch->'stress');
+  end if;
+  if jsonb_typeof(p_patch->'cq') = 'object' then
+    v := v || jsonb_build_object('cq', p_patch->'cq');
+  end if;
+  update characters
+     set data = data || v || jsonb_build_object('gmrev', coalesce((data->>'gmrev')::int, 0) + 1),
+         updated_at = now()
+   where id = p_char
+  returning data into out;
+  return out;
+end $$;
+
+-- When a player's app saves with an older copy of the GM's changes,
+-- keep the GM's fate points, stress and consequences instead of overwriting them.
+create or replace function public.keep_gm_changes()
+returns trigger language plpgsql as $$
+begin
+  if coalesce((old.data->>'gmrev')::int, 0) > coalesce((new.data->>'gmrev')::int, 0) then
+    new.data := new.data || jsonb_build_object(
+      'fp', old.data->'fp', 'stress', old.data->'stress', 'cq', old.data->'cq', 'gmrev', old.data->'gmrev');
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists characters_keep_gm on public.characters;
+create trigger characters_keep_gm before update on public.characters
+  for each row execute function public.keep_gm_changes();
+
+revoke execute on function public.gm_set_play(uuid, jsonb) from public, anon;
+grant  execute on function public.gm_set_play(uuid, jsonb) to authenticated;
+
+-- Live updates: let the apps hear about changes to these tables.
+do $$
+declare t text;
+begin
+  foreach t in array array['characters', 'campaigns', 'campaign_members', 'scene_aspects', 'campaign_events'] loop
+    begin
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    exception when duplicate_object or undefined_object then null;
+    end;
+  end loop;
+end $$;
+
 -- Keep-alive check used by the GitHub Action (stops the free project from pausing).
 create or replace function public.ping()
 returns integer language sql stable as $$ select 1 $$;

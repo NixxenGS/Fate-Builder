@@ -224,6 +224,14 @@ body:not(.play) .cname:focus{border-bottom-color:var(--ember)}
 .gmx{margin-top:12px}
 .gmx summary{cursor:pointer;color:var(--mute);font:600 14px var(--sans);min-height:32px;display:flex;align-items:center}
 .ctag{display:inline-block;margin-left:6px;font:600 12.5px/1.6 var(--sans);color:var(--mute);border:1px solid var(--line2);border-radius:10px;padding:0 7px;vertical-align:2px}
+.msban{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding:12px 14px;border:1px solid var(--ember);border-radius:8px;background:var(--emberbg);margin-bottom:12px}
+.msban b{display:block;font:800 21px/1.15 var(--cond)}
+.msban span{display:block;font-size:15px;color:var(--mute)}
+.scn{display:flex;flex-wrap:wrap;gap:8px}
+.sasp{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line2);border-radius:18px;background:var(--panel);font:600 16px/1.3 var(--sans)}
+.sasp em{font:700 14px var(--cond);font-style:normal;color:var(--ember2)}
+.sasp.boost{border-style:dashed}
+.sasp i{font-style:normal;color:var(--ember2);letter-spacing:2px;font-size:12px}
 .ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}
 .ov.open{opacity:1;pointer-events:auto}
 .drw{position:fixed;top:0;bottom:0;left:0;z-index:41;width:min(350px,90vw);overflow-y:auto;background:#18181b;border-right:1px solid var(--line);padding:14px 16px 40px;display:flex;flex-direction:column;gap:24px;transform:translateX(-102%);transition:transform .22s ease;visibility:hidden}
@@ -487,7 +495,7 @@ const compose=s=>{const f=v=>v&&v.trim()?v.trim():'…';
 /* ---------- sheet ---------- */
 function sheetHTML(c){
   const b=B(),ro=b?'':'readonly',ri=refreshInfo(c);
-  return `
+  return `${tableHTML(c)}
 <div class="row r1">
   <section class="sec"><div class="bar">ID</div>
     <div class="idg">
@@ -859,6 +867,7 @@ function setFrom(el){
   if(a==='set'&&f==='powered')o.cap=v?Math.max(o.cap,6):4;
   o[f]=v;
   if(!a&&f==='name')C().sample=false;
+  if(!a&&f==='campaign'){C().campAt=Date.now();setTimeout(soonTable,0)}
   save();
 }
 function focusLast(sec){
@@ -933,7 +942,7 @@ document.addEventListener('click',e=>{
     case'fp':c.fp=Math.max(0,c.fp+(+d.d));save();upd();break;
     case'fpReset':{const v=Math.max(1,refreshInfo(c).val);if(c.fp>v)toast(`You keep all ${c.fp}: extra fate points carry over.`);c.fp=Math.max(c.fp,v);save();upd();break}
     case'refAuto':c.ro=null;done();break;
-    case'char':S.cur=d.id;openDrawer(false);save(false);render();scrollTo(0,0);break;
+    case'char':S.cur=d.id;openDrawer(false);save(false);render();scrollTo(0,0);soonTable();break;
     case'newChar':{const n=newChar();S.list.push(n);S.cur=n.id;S.mode='build';openDrawer(false);done();scrollTo(0,0);setTimeout(()=>{const f=$('#f-name');f&&f.focus()},260);break}
     case'dupChar':{const n=JSON.parse(JSON.stringify(c));n.id=cuid();n.sample=false;n.synced=false;n.name=(c.name||'Unnamed')+' (copy)';S.list.splice(S.list.indexOf(c)+1,0,n);S.cur=n.id;done();renderDrawer();toast('Character duplicated');break}
     case'delChar':
@@ -959,6 +968,8 @@ document.addEventListener('click',e=>{
     case'rUndo':rundo();break;
     case'rAgain':roll(R.label,R.base);break;
     case'rollClose':R=null;$('#roll').classList.remove('open');break;
+    case'evOpen':{const T=TBL[c.campaign],ev=T&&T.events.find(x=>x.id===d.id);c.msSeen=(c.msSeen||[]).concat(d.id);save();render();if(ev){ms=(ev.payload&&ev.payload.level)||'minor';openMs()}break}
+    case'evSeen':c.msSeen=(c.msSeen||[]).concat(d.id);save();render();break;
     case'signIn':signIn(d.p);break;
     case'signOut':signOut();break;
     case'impOpen':openDrawer(false);offerImport(true);break;
@@ -1019,6 +1030,7 @@ async function pull(){
     if(i<0){S.list.push(fresh);changed=true}
     else if(!CLOUD.dirty.has(row.id)&&t>(S.list[i].upd||0)+500){S.list[i]=fresh;changed=true}
     else{S.list[i].synced=true;if(!CLOUD.dirty.has(row.id)&&(S.list[i].campaign||null)!==row.campaign_id){S.list[i].campaign=row.campaign_id;changed=true}}
+    {const L=S.list.find(c=>c.id===row.id),g=(row.data&&row.data.gmrev)||0;if(L&&g>(L.gmrev||0)){L.fp=row.data.fp;L.stress=row.data.stress;L.cq=row.data.cq;L.gmrev=g;changed=true}}
   }
   S.list=S.list.filter(c=>{
     if(seen.has(c.id))return true;
@@ -1035,7 +1047,7 @@ async function loadCamps(){
   if(r.error)return;
   CLOUD.camps=(r.data||[]).filter(x=>x.campaign).map(x=>({...x.campaign,role:x.role})).sort((a,b)=>a.name.localeCompare(b.name));
   CLOUD.campsOK=true;
-  S.list.forEach(c=>{if(c.campaign&&!CLOUD.camps.some(k=>k.id===c.campaign)){c.campaign=null;if(c.synced)CLOUD.dirty.set(c.id,(CLOUD.dirty.get(c.id)||0)+1)}});
+  S.list.forEach(c=>{if(c.campaign&&!c.campAt)c.campAt=Date.now();if(c.campaign&&!CLOUD.camps.some(k=>k.id===c.campaign)){c.campaign=null;if(c.synced)CLOUD.dirty.set(c.id,(CLOUD.dirty.get(c.id)||0)+1)}});
 }
 const importable=()=>{if(!USER)return[];const g=load(KEY);return g?g.list.filter(c=>!c.sample):[]};
 async function setUser(user){
@@ -1058,7 +1070,9 @@ async function setUser(user){
     if(CLOUD.st==='loading')setSt('saved');
     if(CLOUD.dirty.size)schedulePush(200);
     if(imp.length&&(!S.noImport||!S.list.length))offerImport();
+    subscribeP();soonTable();
   }else{
+    if(PCH){try{SB.removeChannel(PCH)}catch(e){}PCH=null}
     LK=KEY;
     S=load(KEY)||seed();S.list.forEach(fix);
     if(!S.list.some(c=>c.id===S.cur))S.cur=S.list[0].id;
@@ -1105,7 +1119,8 @@ async function joinCamp(code){
   const r=await SB.rpc('join_campaign',{p_code:code});
   if(r.error){toast(r.error.message);return}
   await loadCamps();
-  const c=C();if(c&&!c.campaign){c.campaign=r.data.id;save()}
+  const c=C();if(c&&!c.campaign){c.campaign=r.data.id;c.campAt=Date.now();save()}
+  soonTable();
   render();renderDrawer();toast(`Joined ${r.data.name}`);
 }
 async function createCamp(name){
@@ -1148,6 +1163,60 @@ function campaignsHTML(c){
     <details class="gmx"><summary>Running a game?</summary><form class="addc" data-form="camp"><input id="campName" placeholder="Campaign name" maxlength="80" aria-label="Campaign name"><button class="btn">Create</button></form><p class="hint">You’ll get a code to share with your players. The GM app will manage campaigns later.</p></details>
   </section>`;
 }
+/* GM link: scene, milestones and live updates */
+const TBL={},LEVELS={minor:'Minor',significant:'Significant',major:'Major'},KINDS={situation:'Situation',boost:'Boost',zone:'Zone'};
+let PCH=null,tblT=0;
+function tableHTML(c){
+  if(!ONLINE||!USER||!c||!c.campaign)return'';
+  const T=TBL[c.campaign];if(!T)return'';
+  const seen=c.msSeen||[],since=c.campAt||0;
+  const evs=T.events.filter(e=>e.kind==='milestone'&&!seen.includes(e.id)&&(Date.parse(e.created_at)||0)>since);
+  const ev=evs[0];
+  const showScene=T.name||T.aspects.length;
+  if(!ev&&!showScene)return'';
+  return`<section class="sec np" data-sec="table">
+  ${ev?`<div class="msban"><div><b>${LEVELS[ev.payload&&ev.payload.level]||'A'} milestone from your GM${evs.length>1?` (+${evs.length-1} more)`:''}</b>${ev.payload&&ev.payload.note?`<span>${esc(ev.payload.note)}</span>`:'<span>Pick your benefits when you’re ready.</span>'}</div><div class="btns"><button class="btn pri" data-act="evOpen" data-id="${esc(ev.id)}">Open</button><button class="btn" data-act="evSeen" data-id="${esc(ev.id)}">Dismiss</button></div></div>`:''}
+  ${showScene?`<div class="bar">Scene${T.name?`<span class="bsub">${esc(T.name)}</span>`:''}<span class="bm">${esc(campName(c.campaign))}</span></div>
+  <div class="scn">${T.aspects.map(a=>`<span class="sasp ${esc(a.kind)}"><em>${KINDS[a.kind]||'Aspect'}</em>${esc(a.text)}${a.free_invokes?`<i aria-label="${a.free_invokes} free invokes">${'●'.repeat(a.free_invokes)}</i>`:''}</span>`).join('')||'<span class="hint" style="margin:0">No scene aspects yet.</span>'}</div>`:''}
+  </section>`;
+}
+async function loadTable(cid){
+  if(!SB||!USER||!cid)return;
+  const [a,e,k]=await Promise.all([
+    SB.from('scene_aspects').select('id,text,kind,free_invokes,sort,created_at').eq('campaign_id',cid).order('sort').order('created_at'),
+    SB.from('campaign_events').select('id,kind,payload,created_at').eq('campaign_id',cid).order('created_at',{ascending:false}).limit(10),
+    SB.from('campaigns').select('scene_name').eq('id',cid).maybeSingle()]);
+  TBL[cid]={aspects:a.error?[]:(a.data||[]),events:e.error?[]:(e.data||[]),name:k.error||!k.data?'':(k.data.scene_name||'')};
+}
+function soonTable(){clearTimeout(tblT);tblT=setTimeout(async()=>{const c=S&&C();if(!c||!c.campaign||!USER)return;const id=c.campaign;await loadTable(id).catch(()=>{});const c2=C();if(c2&&c2.campaign===id)softRender()},250)}
+function softRender(){
+  const a=document.activeElement;let key=null,val,s0,s1;
+  if(a&&a.dataset&&a.dataset.f!==undefined&&$('#sheet').contains(a)){key=[a.dataset.a||'',a.dataset.f];val=a.isContentEditable?a.textContent:a.value;try{s0=a.selectionStart;s1=a.selectionEnd}catch(e){}}
+  render();
+  if(key){const n=[...document.querySelectorAll('#sheet [data-f]')].find(x=>(x.dataset.a||'')===key[0]&&x.dataset.f===key[1]);if(n){if(n.isContentEditable)n.textContent=val;else if(val!==undefined)n.value=val;n.focus({preventScroll:true});try{n.setSelectionRange(s0,s1)}catch(e){}}}
+}
+function onCharEvent(p){
+  if(!USER||!S)return;
+  if(p.eventType==='DELETE'){const id=p.old&&p.old.id,i=S.list.findIndex(c=>c.id===id);if(i>=0&&!CLOUD.dirty.has(id)&&S.list.length>1){S.list.splice(i,1);if(S.cur===id)S.cur=S.list[0].id;save(false);softRender()}return}
+  const row=p.new;if(!row||row.owner_id!==USER.id)return;
+  const d=row.data||{},i=S.list.findIndex(c=>c.id===row.id),t=Date.parse(row.updated_at)||0;
+  if(i<0){if((S.delq||[]).includes(row.id))return;S.list.push(fix({...d,id:row.id,campaign:row.campaign_id,upd:t,synced:true}));save(false);if($('#drw').classList.contains('open'))renderDrawer();return}
+  const c=S.list[i];let changed=false;
+  if((d.gmrev||0)>(c.gmrev||0)){c.fp=d.fp;c.stress=d.stress;c.cq=d.cq;c.gmrev=d.gmrev;changed=true;if(c.id===S.cur)toast('Your GM updated your fate points, stress or consequences')}
+  else if(!CLOUD.dirty.has(c.id)&&t>(c.upd||0)+500){S.list[i]=fix({...d,id:row.id,campaign:row.campaign_id,upd:t,synced:true});changed=true}
+  if(changed){save(false);softRender()}
+}
+function subscribeP(){
+  if(PCH){try{SB.removeChannel(PCH)}catch(e){}PCH=null}
+  if(!USER||!SB.channel)return;
+  const uid=USER.id;
+  PCH=SB.channel('player-'+uid)
+    .on('postgres_changes',{event:'*',schema:'public',table:'characters',filter:`owner_id=eq.${uid}`},onCharEvent)
+    .on('postgres_changes',{event:'*',schema:'public',table:'scene_aspects'},()=>soonTable())
+    .on('postgres_changes',{event:'*',schema:'public',table:'campaign_events'},()=>soonTable())
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'campaigns'},()=>soonTable())
+    .subscribe();
+}
 function loadScript(src){return new Promise((ok,no)=>{if(window.supabase&&window.supabase.createClient)return ok();const t=document.createElement('script');t.src=src;t.onload=()=>ok();t.onerror=()=>no(new Error('load'));document.head.appendChild(t)})}
 async function cloudInit(){
   const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
@@ -1164,6 +1233,7 @@ async function cloudInit(){
   if(oauthErr)toast(oauthErr);
   addEventListener('online',()=>{if(USER&&(CLOUD.dirty.size||(S.delq&&S.delq.length)))push()});
   document.addEventListener('visibilitychange',async()=>{
+    if(document.visibilityState==='visible'&&USER)soonTable();
     if(document.visibilityState!=='visible'||!USER||CLOUD.busy||CLOUD.dirty.size||Date.now()-CLOUD.pulledAt<30000)return;
     const uid=USER.id;const changed=await pull().catch(()=>false);
     if(USER&&USER.id===uid&&changed){if(!S.list.some(c=>c.id===S.cur))S.cur=S.list[0].id;save(false);render()}

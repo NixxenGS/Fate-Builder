@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fate GM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+/* VOICE a GM screen used live at the table
+   IDEA the printed Fate Core sheet's black bars and ladder, turned into a GM screen with tabs
+   PICTURE the party cards: each player's fate points, stress boxes and consequences, live
+   COLOUR charcoal ground, near-white ink, black bars, ember orange for active and marked
+   TYPE Barlow Condensed 800 for names and numbers + Barlow for writing
+   LAYOUT laptop: tabs under the top bar, cards in an auto grid; phone: one column, tabs scroll sideways */
+
+:root{color-scheme:dark;--bg:#141416;--panel:#1c1c20;--field:#202025;--line:#3b3b43;--line2:#6b6b75;--ink:#ededee;--mute:#a4a4ad;--faint:#6c6c75;--bar:#000;--barink:#f5f5f5;--ember:#ff6a1f;--ember2:#ff9157;--emberbg:rgba(255,106,31,.14);--warn:#ffb866;--cond:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--sans:Barlow,'Segoe UI',Roboto,Arial,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.45}
+option{background:#1c1c20;color:#ededee}
+:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+@page{size:landscape;margin:10mm}
+
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:rgba(20,20,22,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.ib{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.ib svg{width:22px;height:22px}
+.ib:hover{border-color:var(--ember)}
+.tt{flex:1;display:flex;align-items:baseline;gap:8px;overflow:hidden}
+.tt b{font:800 23px/1.1 var(--cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font:600 13px/1.4 var(--sans);font-style:normal;color:var(--ember2);border:1px solid var(--ember);border-radius:20px;padding:0 8px;white-space:nowrap}
+.seg{display:flex;flex:none;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{height:42px;padding:0 14px;border:0;background:transparent;font:700 17px var(--cond);color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ember);color:#1a0900}
+
+.sheet{max-width:1200px;margin:0 auto;padding:22px max(16px,3vw) 120px;display:grid;gap:28px}
+.row{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+.sec{display:flex;flex-direction:column}
+.bar{position:relative;display:flex;align-items:center;gap:8px;min-height:28px;margin:0 0 10px;padding:3px 36px 3px 10px;background:var(--bar);color:var(--barink);font:800 19px/1 var(--cond);text-transform:uppercase;white-space:nowrap;overflow:hidden;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%)}
+.bar::after{content:"";position:absolute;top:0;bottom:0;right:21px;width:7px;background:var(--ember);transform:skewX(-25deg)}
+.bm{margin-left:auto;font:600 14px var(--sans);text-transform:none;color:#c4c4cb}
+.bsub{text-transform:none;font-weight:700}
+.osel{position:relative;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;vertical-align:baseline}
+.osel::after{content:"";width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg);margin:0 2px;opacity:.75}
+.osel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;appearance:none;-webkit-appearance:none}
+.osel:focus-within{outline:2px solid var(--ember);outline-offset:1px}
+.bsel{border-bottom:1px dashed #8a8a92;color:var(--barink);font:700 17px var(--cond);text-transform:none;padding:0 2px}
+.trk .bar{font-size:16px;padding-right:30px;gap:5px}
+.trk .bsel,.trk .bsub{font-size:15px}
+.vsel{color:var(--ember2);font-weight:600}
+
+.fld{display:block;position:relative;background:var(--field);border:1px solid var(--line);border-radius:4px;padding:4px 10px 6px}
+.fld:focus-within{border-color:var(--ember)}
+.lbl{display:block;font:500 13px/1.3 var(--sans);color:var(--mute)}
+.fld input,.fld textarea{display:block;width:100%;border:0;background:transparent;padding:2px 0;font-size:17px;outline:none;resize:none}
+textarea.grow{overflow:hidden;resize:none}
+.idg{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:10px;flex:1}
+.idf{display:grid;gap:10px}
+.ref{display:flex;flex-direction:column;justify-content:space-between;text-align:center}
+.ref input{font:800 54px/1 var(--cond);text-align:center;padding:0;-moz-appearance:textfield}
+.ref input::-webkit-inner-spin-button,.ref input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.rh{font:500 13px/1.3 var(--sans);color:var(--mute)}
+.rh.w{color:var(--warn)}
+.rh button{border:0;background:none;color:var(--ember2);font:600 13px var(--sans);padding:2px}
+.fpp{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px}
+.fpb{display:flex;align-items:center;gap:16px}
+.fpb button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line2);background:var(--field);font:700 28px/1 var(--cond)}
+.fpb button:hover{border-color:var(--ember)}
+.fpv{font:800 64px/1 var(--cond);min-width:1.1em;text-align:center;color:var(--ember2)}
+.tbtn{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:17px;background:transparent;color:var(--mute);font:600 14px var(--sans)}
+.tbtn:hover{border-color:var(--ember);color:var(--ink)}
+.tbtn.on{background:var(--ember);border-color:var(--ember);color:#1a0900}
+
+.asps{display:grid;gap:8px}
+.asp{padding-right:40px}
+.lin{display:block;width:100%;border:0;background:transparent;padding:0;font:500 13px/1.3 var(--sans);color:var(--mute);outline:none}
+body:not(.play) .lin:focus{color:var(--ember2)}
+.x{flex:none;width:36px;height:36px;border:0;border-radius:6px;background:transparent;color:var(--faint);font:400 24px/1 var(--sans)}
+.x:hover{color:var(--ember2);background:var(--emberbg)}
+.fld>.x{position:absolute;top:2px;right:2px}
+.addb{margin-top:8px;width:100%;min-height:44px;border:1px dashed var(--line2);background:transparent;border-radius:6px;color:var(--mute);font:600 15px var(--sans)}
+.addb:hover{border-color:var(--ember);color:var(--ember2)}
+.hint{margin:6px 0 0;font:400 14px/1.4 var(--sans);color:var(--mute)}
+.hint.w{color:var(--warn)}
+
+.ladder{display:grid;gap:6px}
+.lr{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:center}
+.ll{text-align:right;font:700 17px var(--cond);color:var(--mute);white-space:nowrap}
+.lr.over .ll{color:var(--faint)}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.slot{display:block;height:44px;border:1px solid var(--line);border-radius:4px;background:var(--field);padding:0 6px;font:600 15px/42px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;color:var(--ink)}
+.slot.pyr{border:2px solid var(--line2);line-height:40px}
+.slot.on{border-color:color-mix(in srgb,var(--ember) 75%,transparent);background:var(--emberbg)}
+button.slot:hover{border-color:var(--ember)}
+body:not(.play) button.slot:not(.on):hover::after{content:"+";color:var(--ember2);font-weight:700}
+.play button.slot.on:hover{background:var(--ember);color:#1a0900}
+.warns{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.warns li{position:relative;padding-left:16px;font:500 14px/1.4 var(--sans);color:var(--warn)}
+.warns li::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--warn)}
+
+.cards{display:grid;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px 12px}
+.ch{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.cname{flex:1;border:0;border-bottom:1px solid transparent;background:transparent;font:700 21px/1.2 var(--cond);padding:2px 0;outline:none}
+body:not(.play) .cname:focus{border-bottom-color:var(--ember)}
+.chip,.csel{flex:none;font:600 13px/1.5 var(--sans);color:var(--ember2);background-color:var(--emberbg);border:1px solid color-mix(in srgb,var(--ember) 45%,transparent);border-radius:14px;padding:2px 10px;white-space:nowrap}
+.csel{appearance:none;-webkit-appearance:none;padding-right:24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ff9157' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+.sent{margin:0;font:400 16px/1.75 var(--sans)}
+.bl{border-bottom:1.5px dashed var(--ember);padding:0 2px;outline:none;font-weight:600}
+.bl:focus{background:var(--emberbg)}
+.bl:empty::before{content:attr(data-ph);color:var(--faint);font-weight:400;font-style:italic}
+.play .bl{border-bottom:0}
+.isel{border-radius:4px;background:var(--emberbg);color:var(--ember2);font-weight:600;padding:0 6px;margin:0 1px;line-height:1.5}
+.isel .ph{color:var(--faint);font-weight:400;font-style:italic}
+.ival{font-weight:700;color:var(--ember2)}
+.k2{font:800 19px/1 var(--cond);color:var(--ember2)}
+.ta{display:block;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:8px 10px;font:16px/1.5 var(--sans);outline:none}
+.play .ta{border-color:transparent;background:transparent;padding:0}
+.cf{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:6px}
+.ck{display:inline-flex;align-items:center;gap:8px;min-height:32px;font:500 14px var(--sans);color:var(--mute);cursor:pointer}
+.ck input{width:18px;height:18px;accent-color:var(--ember);margin:0}
+.empty{margin:0;padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--mute);font-size:15px}
+.adds{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.adds>span{font:600 14px var(--sans);color:var(--mute);margin-right:2px}
+.add{min-height:36px;padding:0 12px;border:1px dashed var(--line2);border-radius:18px;background:transparent;font:600 14px var(--sans)}
+.add:hover{border-color:var(--ember);color:var(--ember2)}
+
+.exm{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}
+.mini{display:flex;flex-direction:column;gap:2px;font:500 13px var(--sans);color:var(--mute)}
+.mini.perm{flex:1 1 180px}
+.mini input,.mini select{height:38px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 8px;font:16px var(--sans);color:var(--ink);outline:none}
+.mini input:focus,.mini select:focus{border-color:var(--ember)}
+.play .mini input{border-color:transparent;background:transparent;padding:0}
+.costw{display:flex;gap:6px}
+.costw input[type=number]{width:58px}
+.costw input:not([type=number]){width:110px}
+.cv{font:600 16px/38px var(--sans);color:var(--ink)}
+.comps{display:grid;gap:6px}
+.comp{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 4px 5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);min-height:44px}
+.ct{font:700 16px/1.1 var(--cond);color:var(--ember2)}
+.comp input,.comp textarea,.comp select{border:0;background:transparent;font:16px/1.4 var(--sans);outline:none;padding:4px 0;resize:none}
+.comp textarea,.comp input{width:100%}
+.comp select{color:var(--ember2);font-weight:600;padding-right:4px}
+.cw{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.cw input{flex:1 1 110px;width:auto}
+.pm{display:inline-flex;gap:4px}
+.pm button{width:30px;height:30px;border:1px solid var(--line);border-radius:6px;background:transparent;font:700 18px/1 var(--sans)}
+.addsel{margin-top:8px;height:38px;border:1px dashed var(--line2);border-radius:19px;background:transparent;color:var(--ink);padding:0 12px;font:600 14px var(--sans)}
+
+.trk{margin-bottom:14px}
+.sbs{display:flex;flex-wrap:wrap;gap:10px 16px;padding-left:2px}
+.sb{display:flex;align-items:flex-end;gap:1px;border:0;background:transparent;padding:0;color:var(--ink)}
+.sb b{font:800 36px/.8 var(--cond)}
+.sb span{position:relative;display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--line2);border-radius:3px;background:var(--field)}
+.sb:not(:disabled):hover span{border-color:var(--ember)}
+.sb.on span{background:var(--ember);border-color:var(--ember)}
+.sb.on span::after{content:"";width:3px;height:30px;background:var(--bg);transform:rotate(45deg);border-radius:2px}
+.sb.lock b{color:var(--faint)}
+.sb.lock span{border-style:dashed;border-color:var(--faint);background:transparent}
+.sb:disabled{opacity:1}
+.sbs.sm{gap:6px 10px}
+.sb.sm b{font-size:24px}
+.sb.sm span{width:22px;height:22px}
+.sb.sm.on span::after{height:22px}
+
+.cqg{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.cqc{display:grid;gap:10px;align-content:start}
+.cq{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px;align-items:start}
+.cqn{font:800 38px/1 var(--cond);padding-top:2px}
+.cq.lock .cqn{color:var(--faint)}
+.cq.lock .fld{border-style:dashed;background:transparent}
+.lk{font-size:14px;color:var(--faint);padding:3px 0 2px}
+.cqm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 2px}
+.cqm .hint{margin:0;flex:1 1 160px}
+.fld input:placeholder-shown~.cqm{display:none}
+
+.nbar{width:100%;border:0;cursor:pointer;text-align:left}
+.nbar:focus-visible{outline:2px solid var(--ember);outline-offset:-4px}
+.nbar svg{width:16px;height:16px;flex:none;transition:transform .18s}
+.nbar[aria-expanded=false] svg{transform:rotate(-90deg)}
+.ntop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.ntop .addb{margin:0;width:auto;padding:0 18px}
+.ntop .hint{margin:0}
+.ngrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start}
+.note .cname:focus{border-bottom-color:var(--ember)}
+.ndate{margin:-4px 0 8px;font:500 13px var(--sans);color:var(--mute)}
+.nta{display:block;width:100%;min-height:96px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:8px 10px;font:16px/1.55 var(--sans);outline:none;resize:none}
+.nta:focus{border-color:var(--ember)}
+.ndel{flex:none;min-width:36px;min-height:36px;padding:0 8px;border:1px solid transparent;border-radius:18px;background:transparent;color:var(--faint);font:400 24px/1 var(--sans)}
+.ndel:hover{color:#ff9a9a}
+.ndel.arm{border-color:#7a3838;color:#ff9a9a;font:600 14px var(--sans)}
+.mtabs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:12px 0 4px}
+.mtabs button{flex:1;height:42px;border:0;background:transparent;font:700 17px var(--cond);color:var(--mute)}
+.mtabs button[aria-pressed=true]{background:var(--ember);color:#1a0900}
+.msub{margin:16px 0 6px;font:700 17px var(--cond);color:var(--ember2)}
+.msl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.msi,.mdone{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px 8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.msi b,.mdone b{display:block;font:700 17px/1.2 var(--cond)}
+.msi span,.mdone span{display:block;font-size:14px;line-height:1.4;color:var(--mute)}
+.msi .btn,.mdone .btn{flex:none;min-height:40px;font-size:14px}
+.mdone{margin-top:16px;border-style:dashed;border-color:var(--line2)}
+.sync{display:inline-flex;align-items:center;gap:6px;font:500 13px var(--sans);color:var(--mute);white-space:nowrap}
+.sync[hidden]{display:none}
+.sync i{width:8px;height:8px;border-radius:50%;background:#5fbf8a;flex:none}
+.sync.saving i,.sync.loading i{background:var(--warn)}
+.sync.offline i,.sync.error i{background:#ff6b6b}
+.acct{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.acct img,.acct .av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;background:var(--panel);border:1px solid var(--line2);display:grid;place-items:center;font:800 22px var(--cond)}
+.acct b{display:block;font:700 19px/1.2 var(--cond)}
+.acct span{display:block;font-size:14px;color:var(--mute)}
+.sso{width:100%;min-height:46px;font-size:16px}
+.sso.g{background:#fff;color:#1f1f1f;border-color:#fff}
+.sso.d{background:#5865f2;color:#fff;border-color:#5865f2}
+.btns.col{flex-direction:column}
+.cl{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:6px}
+.cl li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.cl b{display:block;font:700 17px/1.2 var(--cond)}
+.cl span{display:block;font-size:14px;color:var(--mute)}
+.cl code{font:700 15px var(--cond);letter-spacing:.06em;color:var(--ember2)}
+.gmx{margin-top:12px}
+.gmx summary{cursor:pointer;color:var(--mute);font:600 14px var(--sans);min-height:32px;display:flex;align-items:center}
+.ctag{display:inline-block;margin-left:6px;font:600 12.5px/1.6 var(--sans);color:var(--mute);border:1px solid var(--line2);border-radius:10px;padding:0 7px;vertical-align:2px}
+.ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.open{opacity:1;pointer-events:auto}
+.drw{position:fixed;top:0;bottom:0;left:0;z-index:41;width:min(350px,90vw);overflow-y:auto;background:#18181b;border-right:1px solid var(--line);padding:14px 16px 40px;display:flex;flex-direction:column;gap:24px;transform:translateX(-102%);transition:transform .22s ease;visibility:hidden}
+.drw.open{transform:none;visibility:visible}
+.dh{display:flex;align-items:center;justify-content:space-between}
+.dh b{font:800 24px var(--cond)}
+.chl{display:grid;gap:6px;margin-bottom:10px}
+.chi{display:block;width:100%;text-align:left;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.chi b{display:flex;align-items:center;gap:8px;font:700 19px/1.2 var(--cond)}
+.chi span{display:block;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chi.cur{border-color:var(--ember);background:var(--emberbg)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:42px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);font:600 15px var(--sans)}
+.btn:hover{border-color:var(--ember)}
+.btn.pri{background:var(--ember);border-color:var(--ember);color:#1a0900}
+.btn.dng{color:#ff9a9a;border-color:#7a3838}
+.tbtn.dng{color:#ff9a9a;border-color:#7a3838}
+.btn.wide{width:100%}
+.setr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-size:16px;cursor:pointer}
+.setr small{display:block;color:var(--mute);font-size:13px}
+.setr select,.setr input[type=number]{height:40px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 8px;font-size:16px}
+.setr input[type=number]{width:66px}
+.sw{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:48px;height:28px;margin:0;border-radius:14px;background:var(--line);transition:background .15s;cursor:pointer}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw:checked{background:var(--ember)}
+.sw:checked::after{transform:translateX(20px)}
+
+.mdl{position:fixed;z-index:51;left:0;right:0;bottom:0;max-height:84vh;overflow-y:auto;background:#1a1a1e;border-top:1px solid var(--line2);border-radius:14px 14px 0 0;padding:14px 16px 22px;transform:translateY(105%);transition:transform .22s ease;visibility:hidden}
+.mdl.open{transform:none;visibility:visible}
+.mh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mh b{display:block;font:800 27px/1.05 var(--cond)}
+.mh span{color:var(--ember2);font:600 16px var(--sans)}
+.mact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mlab{margin:14px 0 0;color:var(--mute);font-size:14px}
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:10px 0 4px}
+.pk{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-align:left}
+.pk:hover{border-color:var(--ember)}
+.pk .nm{font:600 15px/1.2 var(--sans)}
+.pk .nm em{font:700 15px var(--cond);font-style:normal;color:var(--ember2)}
+.pk.placed{border-style:dashed}
+.pk.cur{border:2px solid var(--ember)}
+.oc{display:flex;gap:3px;font:700 13px var(--cond);color:#4a4a52}
+.oc i{font-style:normal}
+.oc i.y{color:var(--mute)}
+.oc.cu{color:var(--mute);font:500 13px var(--sans)}
+.addc{display:flex;gap:8px;margin-top:12px}
+.addc input{flex:1;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:0 10px;font-size:16px;outline:none}
+.addc input:focus{border-color:var(--ember)}
+.cust{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:14px;color:var(--mute)}
+.cchip{display:inline-flex;align-items:center;padding:0 2px 0 10px;border:1px solid var(--line2);border-radius:16px;color:var(--ink)}
+.cchip button{width:30px;height:30px;border:0;background:none;color:var(--faint);font-size:20px;line-height:1}
+.cchip button:hover{color:#ff9a9a}
+
+.roll{position:fixed;z-index:30;right:max(16px,3vw);bottom:16px;width:min(370px,calc(100vw - 32px));background:#1e1e22;border:1px solid var(--line2);border-radius:12px;padding:10px 12px 14px 16px;box-shadow:0 14px 36px rgba(0,0,0,.55);display:none}
+.roll.open{display:block}
+.rlh{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 19px var(--cond)}
+.rlb{display:flex;align-items:center;gap:16px;margin:8px 0 2px}
+.dice{display:flex;gap:6px}
+.die{width:40px;height:40px;border-radius:8px;background:#ededee;color:#111;display:grid;place-items:center;font:800 30px/1 var(--cond)}
+.die.p{background:var(--ember);color:#1a0900}
+.die.m{background:#2c2c32;color:#fff;border:1px solid var(--line2)}
+.spin{animation:spin .45s ease-out both}
+@keyframes spin{from{transform:rotate(-200deg) scale(.5);opacity:0}to{transform:none;opacity:1}}
+.rlt b{display:block;font:800 46px/1 var(--cond)}
+.rlt span{color:var(--mute);font-size:15px}
+.rlx{margin:2px 0 10px;color:var(--mute);font-size:14px}
+.rrows{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px 8px;align-items:center}
+.rl{font:700 17px/1.1 var(--cond);padding-right:4px}
+.rl small{display:block;font:500 13px/1.2 var(--sans);color:var(--mute)}
+.rrows button{min-height:42px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);font:700 18px/1 var(--cond)}
+.rrows button:not(:disabled):hover{border-color:var(--ember);color:var(--ember2)}
+.rrows .st{border-style:dashed}
+.rft{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:22px;z-index:60;max-width:calc(100vw - 32px);transform:translate(-50%,16px);opacity:0;background:#ededee;color:#111;padding:10px 16px;border-radius:8px;font:600 15px var(--sans);transition:opacity .2s,transform .2s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (min-width:700px),print{
+.r1{grid-template-columns:minmax(0,1fr) 250px}
+.r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.r4{grid-template-columns:290px minmax(0,1fr)}
+.cqg{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+}
+@media (min-width:900px),print{.r2{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+@media (min-width:700px){
+.mdl{left:50%;right:auto;bottom:auto;top:50%;width:580px;max-height:86vh;border:1px solid var(--line2);border-radius:12px;transform:translate(-50%,-46%);opacity:0;transition:opacity .18s,transform .18s}
+.mdl.open{transform:translate(-50%,-50%);opacity:1}
+}
+@media (max-width:699px){
+.fpp{flex-direction:row;justify-content:space-between;flex-wrap:wrap}
+.fpv{font-size:52px}
+.seg button{padding:0 11px}
+}
+@media (max-width:599px){
+.mini.perm{flex-basis:100%}
+.ch{flex-wrap:wrap}
+.ch .cname{order:3;flex:1 1 100%}
+.ch .x{margin-left:auto}
+.note .ch{flex-wrap:nowrap}
+.note .ch .cname{order:0;flex:1 1 auto}
+#ttTag{display:none}
+.sync span{display:none}
+.lr{grid-template-columns:minmax(0,1fr);gap:4px}
+.ll{text-align:left;font-size:16px}
+.slots{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
+.slot.xtra{display:none}
+.comp{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t x" "b b";row-gap:0}
+.comp>.ct{grid-area:t}
+.comp>.x{grid-area:x}
+.comp>:nth-child(2){grid-area:b}
+}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.drw,.mdl,.ov,.toast{transition:none}}
+@media print{
+:root{color-scheme:light;--bg:#fff;--panel:#fff;--field:#fff;--line:#1a1a1a;--line2:#1a1a1a;--ink:#111;--mute:#555;--faint:#9a9a9a;--bar:#111;--ember:#111;--ember2:#111;--emberbg:transparent;--warn:#555}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-size:13px}
+.top,.drw,.ov,.mdl,.roll,.toast,.np,.hint,.warns,.rh button,.cqm{display:none!important}
+.sheet{max-width:none;padding:0;gap:16px}
+.row{gap:18px}
+.card,.cq,.lr,.trk,.comp,.fld{break-inside:avoid}
+::placeholder{color:transparent!important}
+.bl:empty::before{content:"\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0"}
+body .bl:empty{border-bottom:1px solid #111}
+select{appearance:none;-webkit-appearance:none;background-image:none!important;padding-right:0!important}
+.osel::after{display:none}
+.slot.on{border-color:#111}
+.nbody{display:block!important}
+.notes.none{display:none}
+.nbar svg{display:none}
+.nta{min-height:0}
+.empty{border-color:#bbb}
+}
+
+/* ---------- GM app ---------- */
+.head{position:sticky;top:0;z-index:20;background:rgba(20,20,22,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.head .top{position:static;border-bottom:0;background:transparent;backdrop-filter:none}
+.tabs{display:flex;gap:2px;overflow-x:auto;padding:0 max(16px,3vw);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--mute);font:700 18px var(--cond)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ember)}
+.tabs button .n{font:600 13px var(--sans);color:var(--faint);margin-left:4px}
+.sync.live i{background:#5fbf8a;box-shadow:0 0 0 3px rgba(95,191,138,.18)}
+.gmhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px}
+.gmhead h1{margin:0;font:800 clamp(30px,5vw,42px)/1.05 var(--cond);letter-spacing:-.01em}
+.gmhead .hint{margin-top:6px}
+.jc{font:800 20px var(--cond);letter-spacing:.08em;color:var(--ember2);padding:0 4px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-items:start}
+.pc{display:flex;flex-direction:column;gap:10px}
+.pch{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.pcn b{display:block;font:800 24px/1.1 var(--cond)}
+.pcn span{font-size:14px;color:var(--mute)}
+.pchc{margin:-4px 0 0;font-size:15px}
+.pctr{margin:-8px 0 0;font-size:14px;color:var(--mute)}
+.fpw{display:grid;grid-template-columns:auto auto auto;align-items:center;gap:6px;justify-items:center}
+.fpw button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:var(--field);font:700 22px/1 var(--cond)}
+.fpw button:hover{border-color:var(--ember)}
+.fpw output{font:800 36px/1 var(--cond);color:var(--ember2);min-width:1.1em;text-align:center}
+.fpw small{grid-column:1/-1;font-size:13px;color:var(--mute);white-space:nowrap}
+.gtrk{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gl{min-width:66px;font:700 16px var(--cond);color:var(--mute)}
+.gcqs{display:grid;gap:6px}
+.gcq{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center}
+.gcq .cqn{font-size:24px}
+.gcq input{height:40px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 10px;font-size:16px;outline:none}
+.gcq input:focus{border-color:var(--ember)}
+.more summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--mute);font:600 14px var(--sans)}
+.mblk{margin-top:8px}
+.mblk>b{display:block;font:700 16px var(--cond);color:var(--ember2);margin-bottom:2px}
+.mblk ul{margin:0;padding-left:18px;font-size:15px}
+.mblk li{margin:2px 0}
+.mblk em{font-style:normal;font-weight:600}
+.mblk p{margin:2px 0;font-size:15px}
+.salist{display:grid;gap:8px;margin:14px 0 10px}
+.sa{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 10px}
+.sa.hid{border-style:dashed;opacity:.7}
+.sa>input{flex:1 1 220px;height:40px;border:1px solid transparent;border-radius:6px;background:transparent;padding:0 6px;font:600 17px var(--sans);outline:none}
+.sa>input:focus{border-color:var(--ember);background:var(--field)}
+.inv{display:inline-flex;align-items:center;gap:6px}
+.inv button{width:32px;height:32px;border:1px solid var(--line);border-radius:6px;background:transparent;font:700 18px/1 var(--sans)}
+.pips{min-width:1.5em;font-size:14px;letter-spacing:2px;color:var(--ember2);text-align:center}
+.inv small{font-size:13px;color:var(--mute)}
+.addc select{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:0 8px;font-size:16px}
+.npc{padding:0}
+.npc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:52px}
+.npc>summary::-webkit-details-marker{display:none}
+.npc>summary b{flex:1;font:800 21px/1.1 var(--cond)}
+.npc>summary .ss{font-size:13px;color:var(--mute);white-space:nowrap}
+.npc[open]>summary{border-bottom:1px solid var(--line)}
+.npcb{padding:10px 14px 14px;display:grid;gap:10px}
+.row2{display:flex;flex-wrap:wrap;gap:8px}
+.nsec>b{display:block;font:700 16px var(--cond);color:var(--ember2);margin-bottom:4px}
+.nrow{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.nrow input,.nrow textarea,.nrow select{border:1px solid var(--line);border-radius:6px;background:var(--field);padding:6px 8px;font:16px/1.4 var(--sans);outline:none;resize:none}
+.nrow input:focus,.nrow textarea:focus,.nrow select:focus{border-color:var(--ember)}
+.nrow input,.nrow textarea{flex:1;min-width:0}
+.nrow select{height:38px;padding:0 6px}
+.rollb{flex:none;height:38px;padding:0 10px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);font:700 15px var(--cond);color:var(--ember2)}
+.rollb:hover{border-color:var(--ember)}
+.ctype{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;max-width:360px}
+.ctype button{flex:1;height:44px;border:0;background:transparent;font:700 17px var(--cond);color:var(--mute)}
+.ctype button[aria-pressed=true]{background:var(--ember);color:#1a0900}
+.pick{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin:8px 0 14px}
+.pick label{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);cursor:pointer}
+.pick input{width:18px;height:18px;accent-color:var(--ember)}
+.pick span{font-size:15px}
+.pick em{font-style:normal;color:var(--mute);font-size:13px;margin-left:auto}
+.clist{display:grid;gap:6px;margin:14px 0}
+.crow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.crow.cur{border:2px solid var(--ember);background:var(--emberbg)}
+.crow.out{opacity:.5}
+.crow.out .cn b{text-decoration:line-through}
+.cord{font:800 26px/1 var(--cond);color:var(--mute);text-align:center}
+.crow.cur .cord{color:var(--ember2)}
+.cn b{display:block;font:800 20px/1.1 var(--cond)}
+.cn span{font-size:13px;color:var(--mute)}
+.cbx{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.cbtn{display:flex;gap:4px;grid-row:1;grid-column:3}
+.cbtn button{min-width:36px;height:36px;border:1px solid var(--line);border-radius:6px;background:transparent;font:600 14px var(--sans);padding:0 8px}
+.cbtn button.on{background:#5a2020;border-color:#7a3838;color:#ffb0b0}
+.cbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gmgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start}
+.gmgrid .wide{grid-column:1/-1}
+.gmgrid .card .bar{margin:-10px -12px 12px;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%)}
+.pool{display:flex;align-items:center;justify-content:center;gap:18px;padding:6px 0 10px}
+.pool button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line2);background:var(--field);font:700 30px/1 var(--cond)}
+.pool output{font:800 72px/1 var(--cond);color:var(--ember2);min-width:1.2em;text-align:center}
+.evl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.evl li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
+.evl b{display:block;font:700 17px var(--cond)}
+.evl span{display:block;font-size:13px;color:var(--mute)}
+.msnote{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:0 10px;font-size:16px;margin:8px 0;outline:none}
+.msnote:focus{border-color:var(--ember)}
+.gate{max-width:560px;margin:8vh auto 0;text-align:left;display:grid;gap:14px}
+.gate h1{margin:0;font:800 clamp(40px,8vw,60px)/1 var(--cond)}
+.gate p{margin:0;font-size:17px;color:var(--mute)}
+.gate .btns{flex-direction:column;max-width:360px}
+.gate a{color:var(--ember2)}
+.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+@media (max-width:599px){
+.crow{grid-template-columns:28px minmax(0,1fr)}
+.cbtn{grid-row:auto;grid-column:1/-1;justify-content:flex-end}
+.tabs button{padding:0 10px;font-size:17px}
+}
+@media print{.head,.tabs{display:none!important}}
+@media (max-width:420px){.tabs{padding:0 8px}.tabs button{padding:0 7px;font-size:16px}.tabs button .n{display:none}}
+
+#main.sheet{display:block}
+</style>
+</head>
+<body>
+<div class="head">
+  <header class="top">
+    <button class="ib" data-act="menu" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="tt"><b id="ttName">Fate GM</b><span id="sync" class="sync" hidden><i></i><span></span></span></div>
+    <button class="ib" data-act="dice" aria-label="Roll four Fate dice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M12 8v8M8 12h8"/></svg></button>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="GM tools" hidden></nav>
+</div>
+<main id="main" class="sheet"></main>
+<div id="ov" class="ov" data-act="closeMenu"></div>
+<aside id="drw" class="drw" aria-label="Menu"></aside>
+<div id="roll" class="roll" role="status" aria-live="polite"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<datalist id="dlSkills"></datalist>
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const NAMES={8:'Legendary',7:'Epic',6:'Fantastic',5:'Superb',4:'Great',3:'Good',2:'Fair',1:'Average',0:'Mediocre','-1':'Poor','-2':'Terrible'};
+const sg=n=>(n<0?'−':'+')+Math.abs(n);
+const nm=n=>NAMES[n]??(n>8?'Beyond Legendary':'Terrible');
+const lad=n=>`${nm(n)} (${sg(n)})`;
+const CORE=['Athletics','Burglary','Contacts','Crafts','Deceive','Drive','Empathy','Fight','Investigate','Lore','Notice','Physique','Provoke','Rapport','Resources','Shoot','Stealth','Will'];
+const RATS=[8,7,6,5,4,3,2,1,0];
+const KIND={situation:'Situation',boost:'Boost',zone:'Zone'};
+const NPCK={nameless:'Nameless',supporting:'Supporting',main:'Main NPC'};
+const LEVEL={minor:'Minor',significant:'Significant',major:'Major'};
+const CATL={gear:'Gear',weapon:'Weapon / Armor',power:'Power',magic:'Magic',vehicle:'Vehicle',location:'Location',org:'Organization',ally:'Ally',custom:'Custom'};
+const boxes=r=>r>=3?4:r>=1?3:2;
+const skillR=(d,n)=>{const s=(d.skills||[]).find(s=>s.n===n);return s?s.r:0};
+function refreshOf(d){
+  const set=d.set||{},ex=d.extras||[];
+  const slots=ex.reduce((a,e)=>a+(e.costT==='stunt'?(+e.costN||0):0),0),xr=ex.reduce((a,e)=>a+(e.costT==='refresh'?(+e.costN||0):0),0);
+  const xs=Math.max(0,(d.stunts||[]).length+slots-(set.free??3));
+  return d.ro??((set.base??3)-xs-xr);
+}
+const compose=s=>{const f=v=>v&&String(v).trim()?String(v).trim():'…';
+  if(s.type==='bonus')return`Because I ${f(s.because)}, I get a +2 when I use ${f(s.skill)} to ${s.action} when ${f(s.when)}.`;
+  if(s.type==='action')return`Because I ${f(s.because)}, I can use ${f(s.skill)} to ${s.action} when ${f(s.when)}.`;
+  if(s.type==='exception')return`Because I ${f(s.because)}, ${s.once?'once per session ':''}I can ${f(s.effect)}.`;
+  return s.text||''};
+const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+const fmtDate=t=>{try{return new Date(t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}catch(e){return''}};
+
+const CFG=window.FATE_CONFIG||{};
+const ONLINE=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+const SUPA_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
+let SB=null,USER=null,CH=null,CAMPS=[],CID=null,CAMP=null,TAB='party',PARTY=[],MEMBERS=[],PROF={},SCENE=[],EVENTS=[],G=null;
+let authReady=false,gT=0,R=null,arm='',armT=0,live=false,loading=false,authSeq=0,CTYPE='physical',CSEL=null,tT=0;
+const OPEN=new Set(),soonT={},typeT={};
+try{CID=localStorage.getItem('fategm-cid');TAB=localStorage.getItem('fategm-tab')||'party'}catch(e){}
+
+/* ---------- status ---------- */
+const STX={live:'Live',saving:'Saving…',saved:'Saved',offline:'Offline',error:'Sync problem',loading:'Loading…'};
+let stNow='loading';
+function setSt(st,msg){stNow=st;const el=$('#sync');el.hidden=!USER||!CID;el.className='sync '+st;el.title=msg||STX[st]||'';el.querySelector('span').textContent=STX[st]||''}
+const idle=()=>setSt(live?'live':'saved');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2800)}
+function armIt(k){arm=k;clearTimeout(armT);armT=setTimeout(()=>{if(arm===k){arm='';render()}},3500)}
+
+/* ---------- data ---------- */
+const pcs=()=>PARTY.slice().sort((a,b)=>(a.data.name||a.name||'').localeCompare(b.data.name||b.name||''));
+const pname=id=>{const p=PROF[id];return p&&p.display_name||'A player'};
+const newG=()=>({pool:0,npcs:[],conflict:null,log:[]});
+function fixG(g){g=g&&typeof g==='object'?g:{};const d=newG();for(const k in d)if(g[k]===undefined)g[k]=d[k];return g}
+async function loadCamps(){
+  const r=await SB.from('campaign_members').select('role,campaign:campaigns(id,name,code,scene_name)').eq('user_id',USER.id).eq('role','gm');
+  if(r.error){setSt('error',r.error.message);return}
+  CAMPS=(r.data||[]).filter(x=>x.campaign).map(x=>x.campaign).sort((a,b)=>a.name.localeCompare(b.name));
+}
+async function loadParty(){
+  const r=await SB.from('characters').select('id,owner_id,name,data,updated_at').eq('campaign_id',CID);
+  if(!r.error)PARTY=(r.data||[]).map(c=>({...c,data:c.data||{}}));
+}
+async function loadMembers(){
+  const r=await SB.from('campaign_members').select('user_id,role').eq('campaign_id',CID);
+  if(r.error)return;
+  MEMBERS=r.data||[];
+  const ids=[...new Set(MEMBERS.map(m=>m.user_id).concat(PARTY.map(c=>c.owner_id)))];
+  if(ids.length){const p=await SB.from('profiles').select('id,display_name,avatar_url').in('id',ids);if(!p.error)(p.data||[]).forEach(x=>PROF[x.id]=x)}
+}
+async function loadScene(){
+  const r=await SB.from('scene_aspects').select('*').eq('campaign_id',CID).order('sort').order('created_at');
+  if(!r.error)SCENE=r.data||[];
+  const c=await SB.from('campaigns').select('id,name,code,scene_name').eq('id',CID).maybeSingle();
+  if(!c.error&&c.data){CAMP=c.data}
+}
+async function loadEvents(){
+  const r=await SB.from('campaign_events').select('*').eq('campaign_id',CID).order('created_at',{ascending:false}).limit(20);
+  if(!r.error)EVENTS=r.data||[];
+}
+async function loadG(){
+  const r=await SB.from('gm_state').select('data').eq('campaign_id',CID).maybeSingle();
+  G=fixG(!r.error&&r.data?r.data.data:null);
+}
+async function openCampaign(id){
+  CID=id;try{localStorage.setItem('fategm-cid',id)}catch(e){}
+  CAMP=CAMPS.find(c=>c.id===id)||null;CSEL=null;
+  loading=true;render();setSt('loading');
+  await loadParty();
+  await Promise.all([loadMembers(),loadScene(),loadEvents(),loadG()]);
+  if(CID!==id)return;
+  loading=false;subscribe();render();
+}
+function soon(kind){
+  clearTimeout(soonT[kind]);
+  soonT[kind]=setTimeout(async()=>{
+    const cid=CID;if(!cid)return;
+    if(kind==='party'){await loadParty();await loadMembers()}
+    else if(kind==='members')await loadMembers();
+    else if(kind==='scene')await loadScene();
+    else if(kind==='events')await loadEvents();
+    if(cid===CID)render();
+  },250);
+}
+function subscribe(){
+  if(CH){try{SB.removeChannel(CH)}catch(e){}CH=null}
+  live=false;
+  const cid=CID,f=`campaign_id=eq.${cid}`;
+  CH=SB.channel('gm-'+cid)
+    .on('postgres_changes',{event:'*',schema:'public',table:'characters',filter:f},()=>soon('party'))
+    .on('postgres_changes',{event:'*',schema:'public',table:'campaign_members',filter:f},()=>soon('party'))
+    .on('postgres_changes',{event:'*',schema:'public',table:'scene_aspects',filter:f},()=>soon('scene'))
+    .on('postgres_changes',{event:'*',schema:'public',table:'campaign_events',filter:f},()=>soon('events'))
+    .subscribe(st=>{if(cid!==CID)return;live=st==='SUBSCRIBED';if(stNow!=='saving')idle()});
+}
+function saveG(){
+  clearTimeout(gT);setSt('saving');
+  const cid=CID;
+  gT=setTimeout(async()=>{
+    gT=0;
+    const r=await SB.from('gm_state').upsert({campaign_id:cid,data:G,updated_at:new Date().toISOString()});
+    if(cid!==CID)return;
+    if(r.error)setSt(navigator.onLine?'error':'offline',r.error.message);else idle();
+  },700);
+}
+async function setPlay(id,patch){
+  const ch=PARTY.find(c=>c.id===id);if(!ch)return;
+  Object.assign(ch.data,JSON.parse(JSON.stringify(patch)));render();setSt('saving');
+  const r=await SB.rpc('gm_set_play',{p_char:id,p_patch:patch});
+  if(r.error){toast(r.error.message);soon('party');setSt('error',r.error.message);return}
+  if(r.data){const c2=PARTY.find(c=>c.id===id);if(c2)c2.data=r.data}
+  idle();
+}
+
+/* ---------- views ---------- */
+function gateView(){
+  if(ONLINE&&!authReady)return'<p class="hint">Loading…</p>';
+  if(!ONLINE)return`<div class="gate"><h1>Fate GM</h1><p>The GM app needs the online setup. Fill in <b>config.js</b> with your Supabase project (see the README).</p><p><a href="index.html">Open the player sheet</a></p></div>`;
+  if(!USER)return`<div class="gate"><h1>Fate GM</h1><p>Run your Fate Core table: see your players’ characters live, set the scene, build opposition and track conflicts.</p>
+    <div class="btns"><button class="btn sso g" data-act="signIn" data-p="google">Continue with Google</button><button class="btn sso d" data-act="signIn" data-p="discord">Continue with Discord</button></div>
+    <p>Players use the <a href="index.html">player sheet</a> and join with your campaign’s code.</p></div>`;
+  if(!CAMPS.length)return`<div class="gate"><h1>Your first campaign</h1><p>Give it a name. You’ll get a join code to share with your players.</p>
+    <form class="addc" data-form="camp"><input id="campName" placeholder="Campaign name" maxlength="80" aria-label="Campaign name"><button class="btn pri">Create</button></form></div>`;
+  return'';
+}
+function pcCard(ch){
+  const d=ch.data,id=esc(ch.id),rf=refreshOf(d),st=d.stress||{p:[0,0,0,0],m:[0,0,0,0]},ss=d.ss||{p:'Physique',m:'Will'},cq=d.cq||{};
+  const trk=(k,label)=>{const n=boxes(skillR(d,ss[k]));return`<div class="gtrk"><span class="gl">${label}</span><div class="sbs sm">${[0,1,2,3].map(v=>`<button class="sb sm${st[k]&&st[k][v]?' on':''}${v>=n?' lock':''}" data-act="pcStress" data-id="${id}" data-k="${k}" data-v="${v}"${v>=n?' disabled':''} aria-label="${label} stress box ${v+1}"><b>${v+1}</b><span></span></button>`).join('')}</div></div>`};
+  const slots=[['mild',2,'Mild'],['mod',4,'Moderate'],['sev',6,'Severe']];
+  if(skillR(d,ss.p)>=5)slots.push(['xp',2,'Mild, physical']);
+  if(skillR(d,ss.m)>=5)slots.push(['xm',2,'Mild, mental']);
+  const cqh=slots.map(([k,v,l])=>{const q=cq[k]||{t:'',rec:false};return`<div class="gcq"><span class="cqn">${v}</span><input data-k="cq:${id}:${k}" data-cq="${id}" data-slot="${k}" value="${esc(q.t)}" placeholder="${l} consequence" aria-label="${l} consequence">${q.t?`<button class="tbtn${q.rec?' on':''}" data-act="pcRec" data-id="${id}" data-slot="${k}">${q.rec?'Healing':'Recover'}</button>`:''}</div>`}).join('');
+  const asp=d.aspects||[],hc=asp[0]&&asp[0].t,tr=asp[1]&&asp[1].t;
+  const byR={};(d.skills||[]).forEach(s=>(byR[s.r]=byR[s.r]||[]).push(s.n));
+  const sk=Object.keys(byR).map(Number).sort((a,b)=>b-a).map(r=>`<p>${lad(r)}: ${esc(byR[r].join(', '))}</p>`).join('');
+  const comp=x=>x.k==='skill'?`${x.n||'Skill'} ${sg(x.r||0)}`:x.k==='rating'?`${x.kind}:${x.v}`:x.k==='stress'?`${x.n||'Stress'} ${(x.b||[]).length} boxes`:(x.t||'');
+  const ok='pc:'+ch.id;
+  return`<article class="card pc">
+    <div class="pch"><div class="pcn"><b>${esc(d.name||ch.name||'Unnamed character')}</b><span>${esc(pname(ch.owner_id))}</span></div>
+      <div class="fpw"><button data-act="pcFp" data-id="${id}" data-d="-1" aria-label="Take a fate point">−</button><output>${d.fp??0}</output><button data-act="pcFp" data-id="${id}" data-d="1" aria-label="Give a fate point">+</button><small>Fate points · refresh ${rf}</small></div></div>
+    ${hc?`<p class="pchc">${esc(hc)}</p>`:''}${tr?`<p class="pctr">Trouble: ${esc(tr)}</p>`:''}
+    ${trk('p','Physical')}${trk('m','Mental')}
+    <div class="gcqs">${cqh}</div>
+    <details class="more" data-ok="${esc(ok)}"${OPEN.has(ok)?' open':''}><summary>Full sheet</summary>
+      ${asp.some(a=>a.t)?`<div class="mblk"><b>Aspects</b><ul>${asp.filter(a=>a.t).map(a=>`<li>${a.l?`<em>${esc(a.l)}:</em> `:''}${esc(a.t)}</li>`).join('')}</ul></div>`:''}
+      ${sk?`<div class="mblk"><b>Skills</b>${sk}</div>`:''}
+      ${(d.stunts||[]).length?`<div class="mblk"><b>Stunts</b><ul>${d.stunts.map(s=>`<li><em>${esc(s.name||'Stunt')}${s.once?' (once per session)':''}:</em> ${esc(compose(s))}</li>`).join('')}</ul></div>`:''}
+      ${(d.extras||[]).length?`<div class="mblk"><b>Extras</b><ul>${d.extras.map(e=>`<li><em>${esc(e.name||'Extra')}</em> · ${esc(CATL[e.cat]||'Extra')}${(e.comps||[]).length?`: ${esc(e.comps.map(comp).filter(Boolean).join('; '))}`:''}</li>`).join('')}</ul></div>`:''}
+    </details>
+  </article>`;
+}
+function partyView(){
+  const list=pcs(),without=MEMBERS.filter(m=>m.role!=='gm'&&!PARTY.some(c=>c.owner_id===m.user_id));
+  return`<div class="gmhead"><div><h1>${esc(CAMP.name)}</h1><p class="hint">Players join with code <span class="jc">${esc(CAMP.code)}</span> <button class="tbtn" data-act="copyCode">Copy code</button></p></div>
+    <div class="btns"><button class="btn" data-act="refreshAll"${list.length?'':' disabled'}>New session: refresh fate points</button><button class="btn" data-act="clearAll"${list.length?'':' disabled'}>${arm==='clearAll'?'Tap again to clear':'Clear all stress'}</button></div></div>
+  ${list.length?`<div class="grid" style="margin-top:16px">${list.map(pcCard).join('')}</div>`:`<p class="empty" style="margin-top:16px">No characters yet. Players sign in to the <a href="index.html" style="color:var(--ember2)">player sheet</a>, join with code <b>${esc(CAMP.code)}</b>, then pick this campaign for a character.</p>`}
+  ${without.length?`<p class="hint">Joined, no character picked yet: ${esc(without.map(m=>pname(m.user_id)).join(', '))}</p>`:''}`;
+}
+function sceneView(){
+  const row=a=>`<div class="card sa${a.hidden?' hid':''}">
+      <span class="chip">${KIND[a.kind]||'Aspect'}</span>
+      <input data-k="sa:${esc(a.id)}" data-sa="${esc(a.id)}" value="${esc(a.text)}" maxlength="200" aria-label="Aspect">
+      <span class="inv"><button data-act="saInv" data-id="${esc(a.id)}" data-d="-1" aria-label="One fewer free invoke">−</button><span class="pips" aria-label="${a.free_invokes} free invokes">${a.free_invokes?'●'.repeat(a.free_invokes):'0'}</span><button data-act="saInv" data-id="${esc(a.id)}" data-d="1" aria-label="One more free invoke">+</button><small>free</small></span>
+      ${a.kind==='boost'?`<button class="tbtn" data-act="saDel" data-id="${esc(a.id)}">Use boost</button>`:''}
+      <button class="tbtn${a.hidden?' on':''}" data-act="saHide" data-id="${esc(a.id)}" aria-pressed="${a.hidden}">${a.hidden?'Hidden':'Visible'}</button>
+      <button class="x" data-act="saDel" data-id="${esc(a.id)}" aria-label="Delete aspect">×</button></div>`;
+  return`<div class="gmhead"><div><h1>Scene</h1><p class="hint">Players see the scene name and visible aspects on their sheets, live.</p></div></div>
+  <label class="fld" style="margin-top:14px"><span class="lbl">Scene name</span><input id="sceneName" data-k="scene-name" value="${esc(CAMP.scene_name||'')}" maxlength="120" placeholder=" "></label>
+  <div class="salist">${SCENE.length?SCENE.map(row).join(''):'<p class="empty">No aspects in this scene yet.</p>'}</div>
+  <form class="addc" data-form="sa"><select id="saKind" aria-label="Kind">${Object.entries(KIND).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><input id="saText" placeholder="New scene aspect" maxlength="200" aria-label="New scene aspect"><button class="btn pri">Add</button></form>
+  <p class="hint">Boosts last for one invoke, then they’re gone. Hidden aspects stay secret until you reveal them.</p>
+  ${SCENE.length?`<button class="btn dng" data-act="clearScene" style="margin-top:12px">${arm==='clearScene'?'Tap again to clear the scene':'Clear scene'}</button>`:''}`;
+}
+const NPC_HINT={nameless:'Quick opposition: an aspect or two, a skill or two, a few stress boxes or none, no consequences. Raise the group size for a mob.',
+  supporting:'A named face: a few aspects, a handful of skills with one standout, a stunt, short stress tracks and a mild consequence.',
+  main:'Built like a player character: full aspects, skills, stunts, stress and all three consequences.'};
+function newNpc(kind){
+  const n={id:uid(),name:'',kind,group:1,aspects:[],skills:[],stunts:[],stress:[],cq:[],notes:''};
+  if(kind==='nameless'){n.aspects=[''];n.skills=[{n:'',r:2}];n.stress=[{n:'Stress',b:[0]}]}
+  if(kind==='supporting'){n.aspects=['','',''];n.skills=[{n:'',r:3},{n:'',r:2},{n:'',r:2},{n:'',r:1}];n.stunts=[''];n.stress=[{n:'Physical',b:[0,0]},{n:'Mental',b:[0,0]}];n.cq=[{v:2,t:''}]}
+  if(kind==='main'){n.aspects=['','','','',''];n.skills=[{n:'',r:4},{n:'',r:3},{n:'',r:3},{n:'',r:2},{n:'',r:2},{n:'',r:2},{n:'',r:1},{n:'',r:1},{n:'',r:1},{n:'',r:1}];n.stunts=['','',''];n.stress=[{n:'Physical',b:[0,0,0]},{n:'Mental',b:[0,0,0]}];n.cq=[{v:2,t:''},{v:4,t:''},{v:6,t:''}]}
+  return n;
+}
+function npcCard(n){
+  const id=esc(n.id),ok='npc:'+n.id,inC=G.conflict&&G.conflict.list.some(p=>p.ref==='npc:'+n.id);
+  const box=(t,ti)=>`<div class="nrow"><input data-k="n:${id}:st:${ti}" data-np="${id}" data-p="stress.${ti}.n" value="${esc(t.n)}" placeholder="Track" style="flex:0 1 120px"><div class="sbs sm">${t.b.map((on,v)=>`<button class="sb sm${on?' on':''}" data-act="npcBox" data-id="${id}" data-t="${ti}" data-v="${v}" aria-label="${esc(t.n)} box ${v+1}"><b>${v+1}</b><span></span></button>`).join('')}</div><span class="pm"><button data-act="npcBoxes" data-id="${id}" data-t="${ti}" data-d="-1" aria-label="Fewer boxes">−</button><button data-act="npcBoxes" data-id="${id}" data-t="${ti}" data-d="1" aria-label="More boxes">+</button></span><button class="x" data-act="npcDelItem" data-id="${id}" data-arr="stress" data-j="${ti}" aria-label="Remove track">×</button></div>`;
+  const marked=n.stress.reduce((a,t)=>a+t.b.filter(Boolean).length,0),total=n.stress.reduce((a,t)=>a+t.b.length,0),cqs=n.cq.filter(q=>q.t).length;
+  return`<details class="card npc" data-ok="${esc(ok)}"${OPEN.has(ok)?' open':''}>
+    <summary><b>${esc(n.name||'Unnamed NPC')}</b><span class="chip">${NPCK[n.kind]}${n.kind==='nameless'&&n.group>1?` ×${n.group}`:''}</span><span class="ss">${total?`stress ${marked}/${total}`:'no stress'}${cqs?` · ${cqs} cons.`:''}</span></summary>
+    <div class="npcb">
+      <div class="row2"><label class="mini" style="flex:1 1 180px"><span>Name</span><input data-k="n:${id}:name" data-np="${id}" data-p="name" value="${esc(n.name)}"></label>
+        <label class="mini"><span>Type</span><select data-np="${id}" data-p="kind" data-rr>${Object.entries(NPCK).map(([k,l])=>`<option value="${k}"${k===n.kind?' selected':''}>${l}</option>`).join('')}</select></label>
+        ${n.kind==='nameless'?`<label class="mini"><span>Group size</span><input type="number" min="1" max="20" inputmode="numeric" data-np="${id}" data-p="group" data-num value="${n.group}" style="width:80px"></label>`:''}</div>
+      <p class="hint" style="margin:0">${NPC_HINT[n.kind]}${n.kind==='nameless'&&n.group>1?` Acting together, each extra member adds +1 (teamwork).`:''}</p>
+      <div class="nsec"><b>Aspects</b>${n.aspects.map((t,j)=>`<div class="nrow"><input data-k="n:${id}:a:${j}" data-np="${id}" data-p="aspects.${j}" value="${esc(t)}" placeholder="${j===0?'High concept':'Aspect'}"><button class="x" data-act="npcDelItem" data-id="${id}" data-arr="aspects" data-j="${j}" aria-label="Remove aspect">×</button></div>`).join('')}<button class="add" data-act="npcAddItem" data-id="${id}" data-arr="aspects">+ Aspect</button></div>
+      <div class="nsec"><b>Skills</b>${n.skills.map((s,j)=>`<div class="nrow"><input data-k="n:${id}:s:${j}" data-np="${id}" data-p="skills.${j}.n" value="${esc(s.n)}" list="dlSkills" placeholder="Skill"><select data-np="${id}" data-p="skills.${j}.r" data-num aria-label="Rating">${RATS.map(r=>`<option value="${r}"${r===s.r?' selected':''}>${sg(r)}</option>`).join('')}</select><button class="rollb" data-act="npcRoll" data-id="${id}" data-j="${j}">Roll</button><button class="x" data-act="npcDelItem" data-id="${id}" data-arr="skills" data-j="${j}" aria-label="Remove skill">×</button></div>`).join('')}<button class="add" data-act="npcAddItem" data-id="${id}" data-arr="skills">+ Skill</button></div>
+      <div class="nsec"><b>Stunts</b>${n.stunts.map((t,j)=>`<div class="nrow"><textarea class="grow" rows="1" data-k="n:${id}:t:${j}" data-np="${id}" data-p="stunts.${j}" placeholder="Because…, +2 when…">${esc(t)}</textarea><button class="x" data-act="npcDelItem" data-id="${id}" data-arr="stunts" data-j="${j}" aria-label="Remove stunt">×</button></div>`).join('')}<button class="add" data-act="npcAddItem" data-id="${id}" data-arr="stunts">+ Stunt</button></div>
+      <div class="nsec"><b>Stress</b>${n.stress.map(box).join('')}<button class="add" data-act="npcAddItem" data-id="${id}" data-arr="stress">+ Track</button></div>
+      <div class="nsec"><b>Consequences</b>${n.cq.map((q,j)=>`<div class="nrow"><select data-np="${id}" data-p="cq.${j}.v" data-num aria-label="Size">${[2,4,6].map(v=>`<option value="${v}"${v===q.v?' selected':''}>${v} · ${v===2?'Mild':v===4?'Moderate':'Severe'}</option>`).join('')}</select><input data-k="n:${id}:c:${j}" data-np="${id}" data-p="cq.${j}.t" value="${esc(q.t)}" placeholder="Unmarked"><button class="x" data-act="npcDelItem" data-id="${id}" data-arr="cq" data-j="${j}" aria-label="Remove consequence">×</button></div>`).join('')}<button class="add" data-act="npcAddItem" data-id="${id}" data-arr="cq">+ Consequence</button></div>
+      <label class="fld"><span class="lbl">Notes</span><textarea class="grow" rows="2" data-k="n:${id}:notes" data-np="${id}" data-p="notes">${esc(n.notes)}</textarea></label>
+      <div class="btns"><button class="btn" data-act="npcToConflict" data-id="${id}"${inC||!G.conflict?' disabled':''}>${inC?'In the conflict':'Add to conflict'}</button><button class="btn" data-act="npcDup" data-id="${id}">Duplicate</button><button class="btn dng" data-act="npcDel" data-id="${id}">${arm==='npc:'+n.id?'Tap again to delete':'Delete'}</button></div>
+    </div></details>`;
+}
+function npcView(){
+  return`<div class="gmhead"><div><h1>NPCs &amp; opposition</h1><p class="hint">Only you can see these. Templates are starting points; change anything.</p></div>
+    <div class="adds" style="margin:0"><span>Add</span>${Object.entries(NPCK).map(([k,l])=>`<button class="add" data-act="npcAdd" data-k="${k}">${l}</button>`).join('')}</div></div>
+  ${G.npcs.length?`<div class="grid" style="margin-top:16px">${G.npcs.map(npcCard).join('')}</div>`:'<p class="empty" style="margin-top:16px">No NPCs yet. Add a nameless mook, a supporting face or a main villain.</p>'}`;
+}
+/* conflict helpers */
+function who(ref){
+  const [kind,id]=ref.split(':');
+  if(kind==='pc'){const c=PARTY.find(x=>x.id===id);return c?{kind,name:c.data.name||c.name||'Character',sub:pname(c.owner_id),d:c.data,id}:null}
+  const n=G.npcs.find(x=>x.id===id);return n?{kind,name:n.name||'Unnamed NPC',sub:NPCK[n.kind]+(n.kind==='nameless'&&n.group>1?` ×${n.group}`:''),n,id}:null;
+}
+const initSkill=t=>t==='mental'?'Empathy':'Notice';
+function initOf(w,t){const s=initSkill(t);if(!w)return 0;if(w.kind==='pc')return skillR(w.d,s);const k=w.n.skills.find(x=>(x.n||'').trim().toLowerCase()===s.toLowerCase());return k?k.r:0}
+function npcTrack(n,t){if(!n.stress.length)return -1;const i=n.stress.findIndex(x=>/mental/i.test(x.n));if(t==='mental')return i>=0?i:0;const j=n.stress.findIndex(x=>!/mental/i.test(x.n));return j>=0?j:0}
+function conflictView(){
+  const c=G.conflict;
+  if(!c){
+    if(!CSEL)CSEL=new Set(PARTY.map(p=>'pc:'+p.id));
+    const opt=(ref,label,sub)=>`<label><input type="checkbox" data-cref="${esc(ref)}"${CSEL.has(ref)?' checked':''}><span>${esc(label)}</span><em>${esc(sub)}</em></label>`;
+    return`<div class="gmhead"><div><h1>Conflict</h1><p class="hint">Turn order starts from Notice (physical) or Empathy (mental). Reorder it any time.</p></div></div>
+    <div class="card" style="margin-top:14px">
+      <div class="ctype" role="group" aria-label="Conflict type"><button data-act="ctype" data-k="physical" aria-pressed="${CTYPE==='physical'}">Physical</button><button data-act="ctype" data-k="mental" aria-pressed="${CTYPE==='mental'}">Mental</button></div>
+      <p class="msub">Who’s in it?</p>
+      <div class="pick">${pcs().map(p=>opt('pc:'+p.id,p.data.name||p.name||'Character',pname(p.owner_id))).join('')}${G.npcs.map(n=>opt('npc:'+n.id,n.name||'Unnamed NPC',NPCK[n.kind])).join('')}</div>
+      ${PARTY.length||G.npcs.length?'':'<p class="hint">Add characters or NPCs first.</p>'}
+      <button class="btn pri" data-act="cStart">Start conflict</button></div>`;
+  }
+  const rows=c.list.map((p,i)=>{
+    const w=who(p.ref);if(!w)return`<div class="crow out"><span class="cord">${i+1}</span><div class="cn"><b>Removed</b></div><div class="cbtn"><button data-act="cRemove" data-i="${i}" aria-label="Remove">×</button></div></div>`;
+    let bx='';
+    if(w.kind==='pc'){const k=c.type==='mental'?'m':'p',ss=w.d.ss||{p:'Physique',m:'Will'},n=boxes(skillR(w.d,ss[k])),st=(w.d.stress||{})[k]||[];
+      bx=[0,1,2,3].map(v=>`<button class="sb sm${st[v]?' on':''}${v>=n?' lock':''}" data-act="pcStress" data-id="${esc(w.id)}" data-k="${k}" data-v="${v}"${v>=n?' disabled':''} aria-label="Stress box ${v+1}"><b>${v+1}</b><span></span></button>`).join('');}
+    else{const ti=npcTrack(w.n,c.type);bx=ti<0?'<span class="hint" style="margin:0">No stress boxes</span>':w.n.stress[ti].b.map((on,v)=>`<button class="sb sm${on?' on':''}" data-act="npcBox" data-id="${esc(w.id)}" data-t="${ti}" data-v="${v}" aria-label="Stress box ${v+1}"><b>${v+1}</b><span></span></button>`).join('')}
+    const cons=w.kind==='pc'?Object.values(w.d.cq||{}).filter(q=>q&&q.t).length:w.n.cq.filter(q=>q.t).length;
+    return`<div class="crow${i===c.turn?' cur':''}${p.out?' out':''}">
+      <span class="cord">${i+1}</span>
+      <div class="cn"><b>${esc(w.name)}</b><span>${w.kind==='pc'?'Player':'NPC'} · ${esc(w.sub)} · ${initSkill(c.type)} ${sg(initOf(w,c.type))}${cons?` · ${cons} consequence${cons>1?'s':''}`:''}</span></div>
+      <div class="cbtn"><button data-act="cMove" data-i="${i}" data-d="-1" aria-label="Move up"${i?'':' disabled'}>↑</button><button data-act="cMove" data-i="${i}" data-d="1" aria-label="Move down"${i<c.list.length-1?'':' disabled'}>↓</button><button class="${p.out?'on':''}" data-act="cOut" data-i="${i}" aria-pressed="${p.out}">${p.out?'Taken out':'Take out'}</button><button data-act="cRemove" data-i="${i}" aria-label="Remove from conflict">×</button></div>
+      <div class="cbx"><div class="sbs sm">${bx}</div></div></div>`;
+  }).join('');
+  const absent=[...pcs().map(p=>['pc:'+p.id,p.data.name||p.name||'Character']),...G.npcs.map(n=>['npc:'+n.id,n.name||'Unnamed NPC'])].filter(([r])=>!c.list.some(p=>p.ref===r));
+  return`<div class="gmhead"><div><h1>${c.type==='mental'?'Mental':'Physical'} conflict</h1><p class="hint">Round ${c.round}. Stress shown is ${c.type==='mental'?'mental':'physical'}.</p></div>
+    <div class="cbar"><button class="btn pri" data-act="cNext">Next turn</button><button class="btn dng" data-act="cEnd">${arm==='cEnd'?'Tap again: end and clear stress':'End conflict'}</button></div></div>
+  <div class="clist">${rows||'<p class="empty">Nobody left in this conflict.</p>'}</div>
+  ${absent.length?`<form class="addc" data-form="cAdd"><select id="cAddSel" aria-label="Add to conflict">${absent.map(([r,l])=>`<option value="${esc(r)}">${esc(l)}</option>`).join('')}</select><button class="btn">Add</button></form>`:''}
+  <p class="hint">Stress clears when the conflict ends; consequences stay.</p>`;
+}
+function sessionView(){
+  const n=PARTY.length;
+  return`<div class="gmhead"><div><h1>Session</h1></div></div>
+  <div class="gmgrid" style="margin-top:14px">
+    <section class="card"><div class="bar">GM fate points</div>
+      <div class="pool"><button data-act="pool" data-d="-1" aria-label="Spend one">−</button><output>${G.pool}</output><button data-act="pool" data-d="1" aria-label="Add one">+</button></div>
+      <button class="btn wide" data-act="poolScene">New scene: set to ${n} (one per player)</button></section>
+    <section class="card"><div class="bar">Party</div>
+      <button class="btn wide" data-act="refreshAll"${n?'':' disabled'}>New session: refresh fate points</button>
+      <p class="hint">Anyone below their refresh goes up to it. Extra fate points carry over.</p>
+      <button class="btn wide" data-act="clearAll" style="margin-top:10px"${n?'':' disabled'}>${arm==='clearAll'?'Tap again to clear':'Clear all stress'}</button></section>
+    <section class="card"><div class="bar">Milestones</div>
+      <p class="hint" style="margin:0">Players get a banner on their sheet and choose their own benefits.</p>
+      <input class="msnote" id="msNote" maxlength="200" placeholder="Note for players (optional)" aria-label="Milestone note">
+      <div class="btns">${Object.entries(LEVEL).map(([k,l])=>`<button class="btn" data-act="giveMs" data-k="${k}">${l}</button>`).join('')}</div>
+      ${EVENTS.length?`<ul class="evl">${EVENTS.map(e=>`<li><div><b>${LEVEL[e.payload&&e.payload.level]||'Milestone'} milestone</b><span>${esc(fmtDate(e.created_at))}${e.payload&&e.payload.note?` · ${esc(e.payload.note)}`:''}</span></div><button class="x" data-act="evDel" data-id="${esc(e.id)}" aria-label="Remove">×</button></li>`).join('')}</ul>`:''}</section>
+    <section class="card wide"><div class="bar">Session log</div>
+      <button class="addb" data-act="logAdd" style="margin:0 0 10px">+ New entry</button>
+      ${G.log.length?`<div class="ngrid">${G.log.map((x,i)=>`<article class="card note"><div class="ch"><input class="cname" data-k="log:${esc(x.id)}:t" data-log="${i}" data-p="title" value="${esc(x.title)}" placeholder="Name this entry" aria-label="Entry name"><button class="ndel${arm==='log:'+x.id?' arm':''}" data-act="logDel" data-id="${esc(x.id)}" aria-label="Delete entry">${arm==='log:'+x.id?'Delete?':'×'}</button></div><p class="ndate">${esc(fmtDate(x.at))}</p><textarea class="grow nta" rows="3" data-k="log:${esc(x.id)}:b" data-log="${i}" data-p="body" placeholder="What happened, who showed up, what’s next…">${esc(x.body)}</textarea></article>`).join('')}</div>`:'<p class="hint">Keep recaps, prep and loose threads here. Only you see them.</p>'}</section>
+  </div>`;
+}
+
+/* ---------- render ---------- */
+const TABS=[['party','Party'],['scene','Scene'],['npcs','NPCs'],['conflict','Conflict'],['session','Session']];
+function render(){
+  const a=document.activeElement,k=a&&a.dataset&&a.dataset.k;let s0,s1,val;
+  if(k){val=a.value;try{s0=a.selectionStart;s1=a.selectionEnd}catch(e){}}
+  const gate=gateView();
+  $('#ttName').textContent=gate?'Fate GM':(CAMP?CAMP.name:'Fate GM');
+  const tabs=$('#tabs');tabs.hidden=!!gate;
+  if(!gate)tabs.innerHTML=TABS.map(([t,l])=>`<button role="tab" data-act="tab" data-k="${t}" aria-selected="${t===TAB}">${l}${t==='party'&&PARTY.length?`<span class="n">${PARTY.length}</span>`:t==='npcs'&&G&&G.npcs.length?`<span class="n">${G.npcs.length}</span>`:t==='conflict'&&G&&G.conflict?'<span class="n">live</span>':''}</button>`).join('');
+  let html=gate;
+  if(!gate)html=loading||!G||!CAMP?'<p class="hint">Loading the campaign…</p>':TAB==='scene'?sceneView():TAB==='npcs'?npcView():TAB==='conflict'?conflictView():TAB==='session'?sessionView():partyView();
+  $('#main').innerHTML=html;
+  $$('#main textarea.grow').forEach(grow);
+  if(k){const n=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(n){if(val!==undefined)n.value=val;n.focus({preventScroll:true});try{n.setSelectionRange(s0,s1)}catch(e){}if(n.classList.contains('grow'))grow(n)}}
+  if($('#drw').classList.contains('open'))renderDrawer();
+}
+function renderDrawer(){
+  const m=USER&&USER.user_metadata||{},cc=m.custom_claims||{},name=USER?(m.full_name||cc.global_name||m.name||(USER.email||'GM').split('@')[0]):'',av=m.avatar_url||m.picture||'';
+  $('#drw').innerHTML=`<div class="dh"><b>Menu</b><button class="x" data-act="closeMenu" aria-label="Close menu">×</button></div>
+  ${USER?`<section><div class="bar">Account</div><div class="acct">${/^https:\/\//.test(av)?`<img src="${esc(av)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc((name[0]||'?').toUpperCase())}</span>`}<div><b>${esc(name)}</b><span>Game master</span></div></div><button class="btn" data-act="signOut">Sign out</button></section>
+  <section><div class="bar">Your campaigns</div>
+    <div class="chl">${CAMPS.map(c=>`<button class="chi${c.id===CID?' cur':''}" data-act="camp" data-id="${esc(c.id)}"><b>${esc(c.name)}</b><span>Join code ${esc(c.code)}</span></button>`).join('')||'<p class="hint">None yet.</p>'}</div>
+    <form class="addc" data-form="camp"><input id="campName" placeholder="New campaign name" maxlength="80" aria-label="New campaign name"><button class="btn pri">Create</button></form>
+    ${CID?`<button class="btn dng" data-act="campDel" style="margin-top:10px">${arm==='campDel'?'Tap again to delete '+esc(CAMP?CAMP.name:'it'):'Delete this campaign'}</button><p class="hint">Deleting removes the scene, NPCs and log. Players keep their characters.</p>`:''}
+  </section>`:''}
+  <section><div class="bar">Player sheet</div><p class="hint" style="margin:0 0 8px">Your players build and play their characters here.</p><a class="btn wide" href="index.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Open the player sheet</a></section>`;
+}
+function openDrawer(o){if(o)renderDrawer();$('#drw').classList.toggle('open',o);$('#ov').classList.toggle('open',o)}
+
+/* ---------- dice ---------- */
+const rollD=()=>Array.from({length:4},()=>Math.floor(Math.random()*3)-1);
+function roll(label,base){R={label,base,d:rollD(),log:[]};renderRoll(true)}
+function renderRoll(anim){
+  const sum=R.d.reduce((a,v)=>a+v,0),by=k=>R.log.filter(e=>e.kind===k).reduce((a,e)=>a+e.amt,0);
+  const inv=by('fp'),fr=by('free'),st=by('stunt'),rr=R.log.filter(e=>e.prevD).length,tot=R.base+sum+inv+fr+st,pool=G?G.pool:0,no=pool<1?' disabled':'';
+  const parts=[`Dice ${sg(sum)}`,R.label?`skill ${sg(R.base)}`:'',inv?`invoked ${sg(inv)}`:'',fr?`free invokes ${sg(fr)}`:'',st?`stunts ${sg(st)}`:'',rr?`rerolled ×${rr}`:''].filter(Boolean);
+  const el=$('#roll');
+  el.innerHTML=`<div class="rlh"><span>${R.label?esc(R.label)+' · '+lad(R.base):'Fate dice'}</span><button class="x" data-act="rollClose" aria-label="Close roll">×</button></div>
+  <div class="rlb"><div class="dice">${R.d.map((v,k)=>`<span class="die${v>0?' p':v<0?' m':''}${anim?' spin':''}" style="animation-delay:${k*70}ms">${v>0?'+':v<0?'−':''}</span>`).join('')}</div><div class="rlt"><b>${sg(tot)}</b><span>${nm(tot)}</span></div></div>
+  <p class="rlx">${parts.join(' · ')}</p>
+  <div class="rrows">
+    <span class="rl">GM point<small>${pool} in pool</small></span><button data-act="rmod" data-k="fp" data-v="2"${no}>+2</button><button data-act="rmod" data-k="fp" data-r="1"${no}>Reroll</button>
+    <span class="rl">Free invoke<small>no cost</small></span><button data-act="rmod" data-k="free" data-v="2">+2</button><button data-act="rmod" data-k="free" data-r="1">Reroll</button>
+    <span class="rl">Stunt<small>bonus</small></span><button class="st" data-act="rmod" data-k="stunt" data-v="1">+1</button><button class="st" data-act="rmod" data-k="stunt" data-v="2">+2</button>
+  </div>
+  <div class="rft"><button class="tbtn" data-act="rUndo"${R.log.length?'':' disabled'}>Undo last</button><button class="tbtn" data-act="rAgain">New roll</button></div>`;
+  el.classList.add('open');
+}
+function rmod(kind,amt,reroll){
+  if(kind==='fp'){if(!G||G.pool<1)return;G.pool--;saveG();render()}
+  const e={kind,amt:reroll?0:amt};if(reroll){e.prevD=R.d;R.d=rollD()}
+  R.log.push(e);renderRoll(!!reroll);
+}
+function rundo(){const e=R.log.pop();if(!e)return;if(e.prevD)R.d=e.prevD;if(e.kind==='fp'&&G){G.pool++;saveG();render()}renderRoll(false)}
+
+/* ---------- auth ---------- */
+async function setUser(user){
+  if(authReady&&(user&&user.id)===(USER&&USER.id))return;
+  authReady=true;
+  const seq=++authSeq;USER=user||null;
+  if(CH){try{SB.removeChannel(CH)}catch(e){}CH=null}
+  CAMPS=[];PARTY=[];MEMBERS=[];SCENE=[];EVENTS=[];G=null;CAMP=null;
+  if(!USER){CID=null;render();setSt('off');return}
+  loading=true;render();setSt('loading');
+  await loadCamps();if(seq!==authSeq)return;
+  loading=false;
+  if(!CAMPS.length){render();return}
+  let stored=null;try{stored=localStorage.getItem('fategm-cid')}catch(e){}
+  await openCampaign(CAMPS.some(c=>c.id===stored)?stored:CAMPS[0].id);
+}
+async function signIn(p){
+  if(!SB){toast('Sign-in isn’t available right now.');return}
+  const r=await SB.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});
+  if(r.error)toast(r.error.message);
+}
+async function createCamp(name){
+  const r=await SB.rpc('create_campaign',{p_name:name});
+  if(r.error){toast(r.error.message);return}
+  await loadCamps();openDrawer(false);await openCampaign(r.data.id);TAB='party';render();
+  toast(`Campaign created. Join code: ${r.data.code}`);
+}
+
+/* ---------- events ---------- */
+const npcOf=id=>G&&G.npcs.find(n=>n.id===id);
+function setPath(o,path,v){const ks=path.split('.');for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v}
+function debounce(key,ms,fn){clearTimeout(typeT[key]);typeT[key]=setTimeout(fn,ms)}
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.classList&&el.classList.contains('grow'))grow(el);
+  if(el.id==='sceneName'){CAMP.scene_name=el.value;setSt('saving');const cid=CID,v=el.value;debounce('scene',600,async()=>{const r=await SB.from('campaigns').update({scene_name:v}).eq('id',cid);r.error?setSt('error',r.error.message):idle()});return}
+  if(el.dataset.sa){const a=SCENE.find(x=>x.id===el.dataset.sa);if(!a)return;a.text=el.value;setSt('saving');const v=el.value.trim();if(!v)return;debounce('sa'+a.id,600,async()=>{const r=await SB.from('scene_aspects').update({text:v}).eq('id',a.id);r.error?setSt('error',r.error.message):idle()});return}
+  if(el.dataset.cq){const ch=PARTY.find(c=>c.id===el.dataset.cq);if(!ch)return;const cq=JSON.parse(JSON.stringify(ch.data.cq||{})),k=el.dataset.slot;cq[k]={...(cq[k]||{rec:false}),t:el.value};if(!el.value)cq[k].rec=false;ch.data.cq=cq;setSt('saving');debounce('cq'+ch.id,700,()=>setPlay(ch.id,{cq:ch.data.cq}));return}
+  if(el.dataset.np&&el.tagName!=='SELECT'){const n=npcOf(el.dataset.np);if(!n)return;let v=el.value;if('num' in el.dataset){v=Math.max(1,Math.min(20,parseInt(v,10)||1))}setPath(n,el.dataset.p,v);saveG();if(el.dataset.p==='name'){const s=el.closest('details').querySelector('summary b');if(s)s.textContent=v||'Unnamed NPC'}return}
+  if(el.dataset.log!==undefined){const x=G.log[+el.dataset.log];if(!x)return;x[el.dataset.p]=el.value;saveG();return}
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.np&&el.tagName==='SELECT'){const n=npcOf(el.dataset.np);if(!n)return;setPath(n,el.dataset.p,'num' in el.dataset?parseInt(el.value,10):el.value);saveG();render();return}
+  if(el.dataset.cref){if(!CSEL)CSEL=new Set();el.checked?CSEL.add(el.dataset.cref):CSEL.delete(el.dataset.cref);return}
+  if(el.dataset.np&&'num' in el.dataset)render();
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.ok){d.open?OPEN.add(d.dataset.ok):OPEN.delete(d.dataset.ok)}},true);
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target.dataset.form;
+  if(f==='camp'){const v=e.target.querySelector('input').value.trim();if(v)createCamp(v);return}
+  if(f==='sa'){const t=$('#saText').value.trim(),k=$('#saKind').value;if(!t)return;
+    const r=await SB.from('scene_aspects').insert({campaign_id:CID,text:t,kind:k,free_invokes:k==='boost'?1:0,sort:SCENE.length}).select().single();
+    if(r.error){toast(r.error.message);return}SCENE.push(r.data);render();const i=$('#saText');if(i)i.focus();return}
+  if(f==='cAdd'){const ref=$('#cAddSel').value;if(ref&&G.conflict){G.conflict.list.push({ref,out:false});saveG();render()}return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){openDrawer(false);if(R){R=null;$('#roll').classList.remove('open')}}});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const d=t.dataset,i=+d.i;
+  switch(d.act){
+    case'menu':openDrawer(true);break;
+    case'closeMenu':openDrawer(false);break;
+    case'tab':TAB=d.k;try{localStorage.setItem('fategm-tab',TAB)}catch(err){}render();scrollTo(0,0);break;
+    case'signIn':signIn(d.p);break;
+    case'signOut':openDrawer(false);await SB.auth.signOut();break;
+    case'camp':openDrawer(false);if(d.id!==CID)openCampaign(d.id);break;
+    case'campDel':
+      if(arm!=='campDel'){armIt('campDel');renderDrawer();break}
+      arm='';{const r=await SB.from('campaigns').delete().eq('id',CID);if(r.error){toast(r.error.message);break}
+      toast(`Deleted ${CAMP?CAMP.name:'the campaign'}`);CID=null;try{localStorage.removeItem('fategm-cid')}catch(err){}
+      await loadCamps();openDrawer(false);if(CAMPS.length)openCampaign(CAMPS[0].id);else render()}break;
+    case'copyCode':try{await navigator.clipboard.writeText(CAMP.code);toast('Join code copied')}catch(err){toast(`Join code: ${CAMP.code}`)}break;
+    case'dice':roll('',0);break;
+    /* party */
+    case'pcFp':{const ch=PARTY.find(c=>c.id===d.id);if(ch)setPlay(ch.id,{fp:Math.max(0,(ch.data.fp||0)+(+d.d))});break}
+    case'pcStress':{const ch=PARTY.find(c=>c.id===d.id);if(!ch)break;const st=JSON.parse(JSON.stringify(ch.data.stress||{p:[0,0,0,0],m:[0,0,0,0]}));st[d.k]=st[d.k]||[0,0,0,0];st[d.k][+d.v]=st[d.k][+d.v]?0:1;setPlay(ch.id,{stress:st});break}
+    case'pcRec':{const ch=PARTY.find(c=>c.id===d.id);if(!ch)break;const cq=JSON.parse(JSON.stringify(ch.data.cq||{}));const q=cq[d.slot]||{t:'',rec:false};q.rec=!q.rec;cq[d.slot]=q;setPlay(ch.id,{cq});break}
+    case'refreshAll':{const jobs=PARTY.map(ch=>{const r=Math.max(1,refreshOf(ch.data));return(ch.data.fp||0)<r?setPlay(ch.id,{fp:r}):null}).filter(Boolean);await Promise.all(jobs);toast(jobs.length?`Topped up ${jobs.length} player${jobs.length>1?'s':''} to their refresh`:'Everyone is already at or above their refresh');break}
+    case'clearAll':
+      if(arm!=='clearAll'){armIt('clearAll');render();break}
+      arm='';await Promise.all(PARTY.map(ch=>setPlay(ch.id,{stress:{p:[0,0,0,0],m:[0,0,0,0]}})));G.npcs.forEach(n=>n.stress.forEach(t=>t.b=t.b.map(()=>0)));saveG();render();toast('All stress cleared');break;
+    /* scene */
+    case'saInv':{const a=SCENE.find(x=>x.id===d.id);if(!a)break;const v=Math.max(0,Math.min(9,a.free_invokes+(+d.d)));if(v===a.free_invokes)break;a.free_invokes=v;render();const r=await SB.from('scene_aspects').update({free_invokes:v}).eq('id',a.id);if(r.error)toast(r.error.message);break}
+    case'saHide':{const a=SCENE.find(x=>x.id===d.id);if(!a)break;a.hidden=!a.hidden;render();const r=await SB.from('scene_aspects').update({hidden:a.hidden}).eq('id',a.id);if(r.error)toast(r.error.message);break}
+    case'saDel':{SCENE=SCENE.filter(x=>x.id!==d.id);render();const r=await SB.from('scene_aspects').delete().eq('id',d.id);if(r.error)toast(r.error.message);break}
+    case'clearScene':
+      if(arm!=='clearScene'){armIt('clearScene');render();break}
+      arm='';{SCENE=[];render();const r=await SB.from('scene_aspects').delete().eq('campaign_id',CID);if(r.error)toast(r.error.message);else toast('Scene cleared')}break;
+    /* npcs */
+    case'npcAdd':{const n=newNpc(d.k);G.npcs.unshift(n);OPEN.add('npc:'+n.id);saveG();render();const f=document.querySelector(`[data-k="n:${n.id}:name"]`);if(f){f.scrollIntoView({block:'center'});f.focus({preventScroll:true})}break}
+    case'npcAddItem':{const n=npcOf(d.id);if(!n)break;const add={aspects:'',skills:{n:'',r:1},stunts:'',stress:{n:'Stress',b:[0,0]},cq:{v:2,t:''}}[d.arr];n[d.arr].push(JSON.parse(JSON.stringify(add)));saveG();render();break}
+    case'npcDelItem':{const n=npcOf(d.id);if(!n)break;n[d.arr].splice(+d.j,1);saveG();render();break}
+    case'npcBox':{const n=npcOf(d.id);if(!n)break;const b=n.stress[+d.t].b;b[+d.v]=b[+d.v]?0:1;saveG();render();break}
+    case'npcBoxes':{const n=npcOf(d.id);if(!n)break;const tr=n.stress[+d.t],len=Math.max(1,Math.min(8,tr.b.length+(+d.d)));tr.b=tr.b.slice(0,len);while(tr.b.length<len)tr.b.push(0);saveG();render();break}
+    case'npcRoll':{const n=npcOf(d.id);if(!n)break;const s=n.skills[+d.j];roll(`${n.name||'NPC'}: ${s.n||'Skill'}`,s.r);break}
+    case'npcDup':{const n=npcOf(d.id);if(!n)break;const c=JSON.parse(JSON.stringify(n));c.id=uid();c.name=(n.name||'NPC')+' (copy)';G.npcs.splice(G.npcs.indexOf(n)+1,0,c);OPEN.add('npc:'+c.id);saveG();render();break}
+    case'npcDel':
+      if(arm!=='npc:'+d.id){armIt('npc:'+d.id);render();break}
+      arm='';G.npcs=G.npcs.filter(n=>n.id!==d.id);if(G.conflict)G.conflict.list=G.conflict.list.filter(p=>p.ref!=='npc:'+d.id);saveG();render();break;
+    case'npcToConflict':if(G.conflict&&!G.conflict.list.some(p=>p.ref==='npc:'+d.id)){G.conflict.list.push({ref:'npc:'+d.id,out:false});saveG();render();toast('Added to the conflict')}break;
+    /* conflict */
+    case'ctype':CTYPE=d.k;render();break;
+    case'cStart':{const refs=[...(CSEL||[])].filter(r=>who(r));if(!refs.length){toast('Pick at least one participant');break}
+      const list=refs.map(ref=>({ref,out:false,init:initOf(who(ref),CTYPE)})).sort((a,b)=>b.init-a.init).map(({ref,out})=>({ref,out}));
+      G.conflict={type:CTYPE,round:1,turn:0,list};CSEL=null;saveG();render();break}
+    case'cNext':{const c=G.conflict,n=c.list.length;if(!n)break;let x=c.turn,wrap=false;for(let k=0;k<n;k++){x++;if(x>=n){x=0;wrap=true}if(!c.list[x].out)break}if(wrap)c.round++;c.turn=x;saveG();render();break}
+    case'cMove':{const c=G.conflict,j=i+(+d.d);if(j<0||j>=c.list.length)break;const cur=c.list[c.turn];[c.list[i],c.list[j]]=[c.list[j],c.list[i]];c.turn=c.list.indexOf(cur);saveG();render();break}
+    case'cOut':G.conflict.list[i].out=!G.conflict.list[i].out;saveG();render();break;
+    case'cRemove':{const c=G.conflict,cur=c.list[c.turn];c.list.splice(i,1);c.turn=Math.max(0,c.list.indexOf(cur));if(c.turn>=c.list.length)c.turn=0;saveG();render();break}
+    case'cEnd':
+      if(arm!=='cEnd'){armIt('cEnd');render();break}
+      arm='';{const c=G.conflict;const jobs=[];c.list.forEach(p=>{const w=who(p.ref);if(!w)return;if(w.kind==='pc')jobs.push(setPlay(w.id,{stress:{p:[0,0,0,0],m:[0,0,0,0]}}));else w.n.stress.forEach(t=>t.b=t.b.map(()=>0))});
+      G.conflict=null;saveG();render();await Promise.all(jobs);toast('Conflict over. Stress cleared.')}break;
+    /* session */
+    case'pool':G.pool=Math.max(0,G.pool+(+d.d));saveG();render();break;
+    case'poolScene':G.pool=PARTY.length;saveG();render();toast(`GM fate points set to ${G.pool}`);break;
+    case'giveMs':{const note=($('#msNote')&&$('#msNote').value.trim())||'';const r=await SB.from('campaign_events').insert({campaign_id:CID,kind:'milestone',payload:{level:d.k,note}}).select().single();
+      if(r.error){toast(r.error.message);break}EVENTS.unshift(r.data);render();toast(`${LEVEL[d.k]} milestone sent to your players`);break}
+    case'evDel':{EVENTS=EVENTS.filter(x=>x.id!==d.id);render();const r=await SB.from('campaign_events').delete().eq('id',d.id);if(r.error)toast(r.error.message);break}
+    case'logAdd':{const x={id:uid(),at:Date.now(),title:'',body:''};G.log.unshift(x);saveG();render();const f=document.querySelector(`[data-k="log:${x.id}:t"]`);if(f){f.scrollIntoView({block:'center'});f.focus({preventScroll:true})}break}
+    case'logDel':
+      if(arm!=='log:'+d.id){armIt('log:'+d.id);render();break}
+      arm='';G.log=G.log.filter(x=>x.id!==d.id);saveG();render();break;
+    /* dice */
+    case'rmod':rmod(d.k,+d.v||0,!!d.r);break;
+    case'rUndo':rundo();break;
+    case'rAgain':roll(R.label,R.base);break;
+    case'rollClose':R=null;$('#roll').classList.remove('open');break;
+  }
+});
+
+/* ---------- boot ---------- */
+$('#dlSkills').innerHTML=CORE.map(n=>`<option value="${n}">`).join('');
+function loadScript(src){return new Promise((ok,no)=>{if(window.supabase&&window.supabase.createClient)return ok();const s=document.createElement('script');s.src=src;s.onload=()=>ok();s.onerror=()=>no(new Error('load'));document.head.appendChild(s)})}
+async function boot(){
+  render();
+  if(!ONLINE)return;
+  const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),err=q.get('error_description')||h.get('error_description');
+  if(q.get('code'))toast('Signing you in…');
+  try{await loadScript(SUPA_JS)}catch(e){toast('Couldn’t reach the sign-in service. Check your connection.');return}
+  SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  SB.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>{
+    setUser(session&&session.user||null);
+    if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'){if(/[?&](code|error)=/.test(location.search)||/access_token|error=/.test(location.hash))history.replaceState(null,'',location.pathname)}
+  },0)});
+  if(err)toast(err);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='hidden'&&gT){clearTimeout(gT);gT=0;SB.from('gm_state').upsert({campaign_id:CID,data:G,updated_at:new Date().toISOString()}).then(()=>{})}
+    if(document.visibilityState==='visible'&&CID&&USER){soon('party');soon('scene');soon('events')}
+  });
+  setInterval(()=>{if(CID&&USER&&document.visibilityState==='visible')soon('party')},60000);
+}
+boot();
+}
+</script>
+</body>
+</html>
