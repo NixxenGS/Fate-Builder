@@ -3,6 +3,6 @@
 // The publishable key is meant to be public: the database rules in supabase/schema.sql protect the data.
 // Leave both empty and the app runs offline, saving characters in the browser only.
 window.FATE_CONFIG = {
-  supabaseUrl: '',   // like https://abcdefghijklmnop.supabase.co
-  supabaseKey: ''    // Publishable key, starts with sb_publishable_
+  supabaseUrl: 'https://xtapecwyxokjseoksogn.supabase.co',
+  supabaseKey: 'sb_publishable_MS8PB0kkHWwAggp-boex5g_Vsnh9MoR'
 };
