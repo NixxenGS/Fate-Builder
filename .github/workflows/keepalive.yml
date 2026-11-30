@@ -1,0 +1,24 @@
+name: Keep Supabase awake
+
+# Free Supabase projects pause after about a week without database activity.
+# This pings the database every 3 days. Run it by hand from the Actions tab to test.
+on:
+  schedule:
+    - cron: '23 14 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping the database
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/config.js" -o config.js
+          URL=$(grep -oP "supabaseUrl:\s*'\K[^']+" config.js || true)
+          KEY=$(grep -oP "supabaseKey:\s*'\K[^']+" config.js || true)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "config.js isn't filled in yet, nothing to ping."
+            exit 0
+          fi
+          curl -fsS -X POST "$URL/rest/v1/rpc/ping" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'
+          echo " <- database answered"

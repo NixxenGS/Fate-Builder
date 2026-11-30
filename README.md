@@ -1,0 +1,85 @@
+# Fate Builder
+
+A Fate Core character builder and sheet. Players can sign in with Google or Discord to save their characters online, use them on any device, and join a campaign with a code from their GM. Without signing in, it still works and saves characters in the browser.
+
+**Live site** (after step 1): https://nixxengs.github.io/Fate-Builder/
+
+## What's in here
+
+| File | What it does |
+| --- | --- |
+| `index.html` | The whole app |
+| `config.js` | Your Supabase project address and public key (empty = offline mode) |
+| `supabase/schema.sql` | Database tables and the rules for who can see what |
+| `.github/workflows/keepalive.yml` | Pings the database every 3 days so the free project doesn't pause |
+
+## Setup (about 20 minutes)
+
+### 1. Turn on GitHub Pages
+
+Repo **Settings → Pages → Build and deployment**. Set **Source** to *Deploy from a branch*, **Branch** to `main` and the folder to `/ (root)`, then **Save**. After a minute the site is at https://nixxengs.github.io/Fate-Builder/
+
+### 2. Create the Supabase project
+
+1. Sign in at [supabase.com](https://supabase.com/dashboard) and click **New project** (Free plan). Pick a region close to your players.
+2. Open **SQL Editor → New query**, paste everything from `supabase/schema.sql`, and click **Run**. It should say *Success*. Running it again later is safe.
+
+### 3. Connect the app to the project
+
+1. Click **Connect** at the top of the project (or **Settings → API Keys**) and copy:
+   - the **Project URL** (`https://xxxx.supabase.co`)
+   - the **Publishable key** (`sb_publishable_…`)
+2. Put them in `config.js` and commit. The publishable key is meant to be public. **Never** put the secret key (`sb_secret_…`) in this repo.
+
+### 4. Tell Supabase where the site lives
+
+**Authentication → URL Configuration**
+
+- **Site URL:** `https://nixxengs.github.io/Fate-Builder/`
+- **Redirect URLs:** add `https://nixxengs.github.io/Fate-Builder/**`
+  (add `http://localhost:8000/**` too if you want to test on your own computer)
+
+### 5. Discord login
+
+1. In Supabase, open **Authentication → Providers** (under *Configuration*), expand **Discord** and copy the **Callback URL** (`https://xxxx.supabase.co/auth/v1/callback`).
+2. Go to [discord.com/developers](https://discord.com/developers/applications) → **New Application**, name it *Fate Builder*.
+3. In **OAuth2 → Redirects**, click **Add Redirect**, paste the callback URL and **Save Changes**.
+4. Copy the **Client ID** and **Client Secret** from the same page (use *Reset Secret* if it's hidden).
+5. Back in Supabase, turn on **Discord Enabled**, paste both values and **Save**.
+
+### 6. Google login
+
+Google renames these menus now and then, so the labels may differ slightly.
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) and create a project (e.g. *Fate Builder*).
+2. Go to **Google Auth Platform** (also listed as *APIs & Services → OAuth consent screen*) and fill in the branding: app name, support email, audience **External**.
+3. Under **Clients**, choose **Create client → Web application**:
+   - **Authorized JavaScript origins:** `https://nixxengs.github.io`
+   - **Authorized redirect URIs:** the Supabase callback URL from step 5
+4. Copy the **Client ID** and **Client secret**.
+5. In Supabase **Authentication → Providers → Google**, enable it, paste both values and **Save**.
+6. While the Google app is in *Testing*, only the test users you list can sign in. Publish it under **Audience** so any player can. It only asks for name, email and picture, which don't need Google's review.
+
+### 7. Try it
+
+Open the site, tap the menu (☰) and choose **Continue with Discord** or **Continue with Google**.
+
+## How saving works
+
+- **Signed out:** characters stay in that browser only.
+- **Signed in:** characters save to the device and to the account. The dot next to the character name shows *Saved online*, *Saving…* or a problem. Edits made offline sync when the connection comes back.
+- **First sign-in:** the app offers to move the characters already on that device into the account.
+- **Campaigns:** a player enters the GM's join code under **Menu → Campaigns**, then picks which character plays in it. That character becomes readable by the campaign's GM. Only the owner can change it.
+- **GMs:** until the GM app exists, *Menu → Campaigns → Running a game?* creates a campaign and shows its join code.
+
+## Keeping the free project awake
+
+Free Supabase projects pause after about a week with no database activity. The data is kept, but players can't sign in until you click **Resume project** in the dashboard. The keep-alive workflow prevents that:
+
+- Test it once in **Actions → Keep Supabase awake → Run workflow**.
+- GitHub switches off scheduled workflows after 60 days without any activity in the repo. It emails you first, and one click turns it back on.
+
+## Security notes
+
+- Every table has row-level security on. Players can only read and change their own characters. A GM can read characters attached to their campaign. People outside a campaign see nothing.
+- Joining, creating and leaving campaigns go through database functions, so nobody can add themselves to a campaign without the code.

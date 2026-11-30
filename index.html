@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fate Core Character Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fontlink" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style id="css">
+/* VOICE everyday tool, used mid-session at the table
+   IDEA the printed Fate Core character sheet, inverted for a dark room
+   PICTURE the sheet itself: black slanted header bars, the skill ladder grid, big numbered stress and consequence boxes
+   COLOUR charcoal ground, near-white ink, black bars, ember orange for anything active or filled
+   TYPE Barlow Condensed 800 for bars and numbers + Barlow for writing
+   LAYOUT laptop: the sheet's rows (ID | fate points, aspects | skills, extras | stunts, stress | consequences); phone: one column in sheet order */
+:root{color-scheme:dark;--bg:#141416;--panel:#1c1c20;--field:#202025;--line:#3b3b43;--line2:#6b6b75;--ink:#ededee;--mute:#a4a4ad;--faint:#6c6c75;--bar:#000;--barink:#f5f5f5;--ember:#ff6a1f;--ember2:#ff9157;--emberbg:rgba(255,106,31,.14);--warn:#ffb866;--cond:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--sans:Barlow,'Segoe UI',Roboto,Arial,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.45}
+option{background:#1c1c20;color:#ededee}
+:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+@page{size:landscape;margin:10mm}
+
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:rgba(20,20,22,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.ib{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.ib svg{width:22px;height:22px}
+.ib:hover{border-color:var(--ember)}
+.tt{flex:1;display:flex;align-items:baseline;gap:8px;overflow:hidden}
+.tt b{font:800 23px/1.1 var(--cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font:600 13px/1.4 var(--sans);font-style:normal;color:var(--ember2);border:1px solid var(--ember);border-radius:20px;padding:0 8px;white-space:nowrap}
+.seg{display:flex;flex:none;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{height:42px;padding:0 14px;border:0;background:transparent;font:700 17px var(--cond);color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ember);color:#1a0900}
+
+.sheet{max-width:1200px;margin:0 auto;padding:22px max(16px,3vw) 120px;display:grid;gap:28px}
+.row{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+.sec{display:flex;flex-direction:column}
+.bar{position:relative;display:flex;align-items:center;gap:8px;min-height:28px;margin:0 0 10px;padding:3px 36px 3px 10px;background:var(--bar);color:var(--barink);font:800 19px/1 var(--cond);text-transform:uppercase;white-space:nowrap;overflow:hidden;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%)}
+.bar::after{content:"";position:absolute;top:0;bottom:0;right:21px;width:7px;background:var(--ember);transform:skewX(-25deg)}
+.bm{margin-left:auto;font:600 14px var(--sans);text-transform:none;color:#c4c4cb}
+.bsub{text-transform:none;font-weight:700}
+.osel{position:relative;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;vertical-align:baseline}
+.osel::after{content:"";width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg);margin:0 2px;opacity:.75}
+.osel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;appearance:none;-webkit-appearance:none}
+.osel:focus-within{outline:2px solid var(--ember);outline-offset:1px}
+.bsel{border-bottom:1px dashed #8a8a92;color:var(--barink);font:700 17px var(--cond);text-transform:none;padding:0 2px}
+.trk .bar{font-size:16px;padding-right:30px;gap:5px}
+.trk .bsel,.trk .bsub{font-size:15px}
+.vsel{color:var(--ember2);font-weight:600}
+
+.fld{display:block;position:relative;background:var(--field);border:1px solid var(--line);border-radius:4px;padding:4px 10px 6px}
+.fld:focus-within{border-color:var(--ember)}
+.lbl{display:block;font:500 13px/1.3 var(--sans);color:var(--mute)}
+.fld input,.fld textarea{display:block;width:100%;border:0;background:transparent;padding:2px 0;font-size:17px;outline:none;resize:none}
+textarea.grow{overflow:hidden;resize:none}
+.idg{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:10px;flex:1}
+.idf{display:grid;gap:10px}
+.ref{display:flex;flex-direction:column;justify-content:space-between;text-align:center}
+.ref input{font:800 54px/1 var(--cond);text-align:center;padding:0;-moz-appearance:textfield}
+.ref input::-webkit-inner-spin-button,.ref input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.rh{font:500 13px/1.3 var(--sans);color:var(--mute)}
+.rh.w{color:var(--warn)}
+.rh button{border:0;background:none;color:var(--ember2);font:600 13px var(--sans);padding:2px}
+.fpp{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px}
+.fpb{display:flex;align-items:center;gap:16px}
+.fpb button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line2);background:var(--field);font:700 28px/1 var(--cond)}
+.fpb button:hover{border-color:var(--ember)}
+.fpv{font:800 64px/1 var(--cond);min-width:1.1em;text-align:center;color:var(--ember2)}
+.tbtn{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:17px;background:transparent;color:var(--mute);font:600 14px var(--sans)}
+.tbtn:hover{border-color:var(--ember);color:var(--ink)}
+.tbtn.on{background:var(--ember);border-color:var(--ember);color:#1a0900}
+
+.asps{display:grid;gap:8px}
+.asp{padding-right:40px}
+.lin{display:block;width:100%;border:0;background:transparent;padding:0;font:500 13px/1.3 var(--sans);color:var(--mute);outline:none}
+body:not(.play) .lin:focus{color:var(--ember2)}
+.x{flex:none;width:36px;height:36px;border:0;border-radius:6px;background:transparent;color:var(--faint);font:400 24px/1 var(--sans)}
+.x:hover{color:var(--ember2);background:var(--emberbg)}
+.fld>.x{position:absolute;top:2px;right:2px}
+.addb{margin-top:8px;width:100%;min-height:44px;border:1px dashed var(--line2);background:transparent;border-radius:6px;color:var(--mute);font:600 15px var(--sans)}
+.addb:hover{border-color:var(--ember);color:var(--ember2)}
+.hint{margin:6px 0 0;font:400 14px/1.4 var(--sans);color:var(--mute)}
+.hint.w{color:var(--warn)}
+
+.ladder{display:grid;gap:6px}
+.lr{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:center}
+.ll{text-align:right;font:700 17px var(--cond);color:var(--mute);white-space:nowrap}
+.lr.over .ll{color:var(--faint)}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.slot{display:block;height:44px;border:1px solid var(--line);border-radius:4px;background:var(--field);padding:0 6px;font:600 15px/42px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;color:var(--ink)}
+.slot.pyr{border:2px solid var(--line2);line-height:40px}
+.slot.on{border-color:color-mix(in srgb,var(--ember) 75%,transparent);background:var(--emberbg)}
+button.slot:hover{border-color:var(--ember)}
+body:not(.play) button.slot:not(.on):hover::after{content:"+";color:var(--ember2);font-weight:700}
+.play button.slot.on:hover{background:var(--ember);color:#1a0900}
+.warns{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.warns li{position:relative;padding-left:16px;font:500 14px/1.4 var(--sans);color:var(--warn)}
+.warns li::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--warn)}
+
+.cards{display:grid;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px 12px}
+.ch{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.cname{flex:1;border:0;border-bottom:1px solid transparent;background:transparent;font:700 21px/1.2 var(--cond);padding:2px 0;outline:none}
+body:not(.play) .cname:focus{border-bottom-color:var(--ember)}
+.chip,.csel{flex:none;font:600 13px/1.5 var(--sans);color:var(--ember2);background-color:var(--emberbg);border:1px solid color-mix(in srgb,var(--ember) 45%,transparent);border-radius:14px;padding:2px 10px;white-space:nowrap}
+.csel{appearance:none;-webkit-appearance:none;padding-right:24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ff9157' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+.sent{margin:0;font:400 16px/1.75 var(--sans)}
+.bl{border-bottom:1.5px dashed var(--ember);padding:0 2px;outline:none;font-weight:600}
+.bl:focus{background:var(--emberbg)}
+.bl:empty::before{content:attr(data-ph);color:var(--faint);font-weight:400;font-style:italic}
+.play .bl{border-bottom:0}
+.isel{border-radius:4px;background:var(--emberbg);color:var(--ember2);font-weight:600;padding:0 6px;margin:0 1px;line-height:1.5}
+.isel .ph{color:var(--faint);font-weight:400;font-style:italic}
+.ival{font-weight:700;color:var(--ember2)}
+.k2{font:800 19px/1 var(--cond);color:var(--ember2)}
+.ta{display:block;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:8px 10px;font:16px/1.5 var(--sans);outline:none}
+.play .ta{border-color:transparent;background:transparent;padding:0}
+.cf{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:6px}
+.ck{display:inline-flex;align-items:center;gap:8px;min-height:32px;font:500 14px var(--sans);color:var(--mute);cursor:pointer}
+.ck input{width:18px;height:18px;accent-color:var(--ember);margin:0}
+.empty{margin:0;padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--mute);font-size:15px}
+.adds{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.adds>span{font:600 14px var(--sans);color:var(--mute);margin-right:2px}
+.add{min-height:36px;padding:0 12px;border:1px dashed var(--line2);border-radius:18px;background:transparent;font:600 14px var(--sans)}
+.add:hover{border-color:var(--ember);color:var(--ember2)}
+
+.exm{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}
+.mini{display:flex;flex-direction:column;gap:2px;font:500 13px var(--sans);color:var(--mute)}
+.mini.perm{flex:1 1 180px}
+.mini input,.mini select{height:38px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 8px;font:16px var(--sans);color:var(--ink);outline:none}
+.mini input:focus,.mini select:focus{border-color:var(--ember)}
+.play .mini input{border-color:transparent;background:transparent;padding:0}
+.costw{display:flex;gap:6px}
+.costw input[type=number]{width:58px}
+.costw input:not([type=number]){width:110px}
+.cv{font:600 16px/38px var(--sans);color:var(--ink)}
+.comps{display:grid;gap:6px}
+.comp{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 4px 5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);min-height:44px}
+.ct{font:700 16px/1.1 var(--cond);color:var(--ember2)}
+.comp input,.comp textarea,.comp select{border:0;background:transparent;font:16px/1.4 var(--sans);outline:none;padding:4px 0;resize:none}
+.comp textarea,.comp input{width:100%}
+.comp select{color:var(--ember2);font-weight:600;padding-right:4px}
+.cw{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.cw input{flex:1 1 110px;width:auto}
+.pm{display:inline-flex;gap:4px}
+.pm button{width:30px;height:30px;border:1px solid var(--line);border-radius:6px;background:transparent;font:700 18px/1 var(--sans)}
+.addsel{margin-top:8px;height:38px;border:1px dashed var(--line2);border-radius:19px;background:transparent;color:var(--ink);padding:0 12px;font:600 14px var(--sans)}
+
+.trk{margin-bottom:14px}
+.sbs{display:flex;flex-wrap:wrap;gap:10px 16px;padding-left:2px}
+.sb{display:flex;align-items:flex-end;gap:1px;border:0;background:transparent;padding:0;color:var(--ink)}
+.sb b{font:800 36px/.8 var(--cond)}
+.sb span{position:relative;display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--line2);border-radius:3px;background:var(--field)}
+.sb:not(:disabled):hover span{border-color:var(--ember)}
+.sb.on span{background:var(--ember);border-color:var(--ember)}
+.sb.on span::after{content:"";width:3px;height:30px;background:var(--bg);transform:rotate(45deg);border-radius:2px}
+.sb.lock b{color:var(--faint)}
+.sb.lock span{border-style:dashed;border-color:var(--faint);background:transparent}
+.sb:disabled{opacity:1}
+.sbs.sm{gap:6px 10px}
+.sb.sm b{font-size:24px}
+.sb.sm span{width:22px;height:22px}
+.sb.sm.on span::after{height:22px}
+
+.cqg{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.cqc{display:grid;gap:10px;align-content:start}
+.cq{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px;align-items:start}
+.cqn{font:800 38px/1 var(--cond);padding-top:2px}
+.cq.lock .cqn{color:var(--faint)}
+.cq.lock .fld{border-style:dashed;background:transparent}
+.lk{font-size:14px;color:var(--faint);padding:3px 0 2px}
+.cqm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 2px}
+.cqm .hint{margin:0;flex:1 1 160px}
+.fld input:placeholder-shown~.cqm{display:none}
+
+.nbar{width:100%;border:0;cursor:pointer;text-align:left}
+.nbar:focus-visible{outline:2px solid var(--ember);outline-offset:-4px}
+.nbar svg{width:16px;height:16px;flex:none;transition:transform .18s}
+.nbar[aria-expanded=false] svg{transform:rotate(-90deg)}
+.ntop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.ntop .addb{margin:0;width:auto;padding:0 18px}
+.ntop .hint{margin:0}
+.ngrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start}
+.note .cname:focus{border-bottom-color:var(--ember)}
+.ndate{margin:-4px 0 8px;font:500 13px var(--sans);color:var(--mute)}
+.nta{display:block;width:100%;min-height:96px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:8px 10px;font:16px/1.55 var(--sans);outline:none;resize:none}
+.nta:focus{border-color:var(--ember)}
+.ndel{flex:none;min-width:36px;min-height:36px;padding:0 8px;border:1px solid transparent;border-radius:18px;background:transparent;color:var(--faint);font:400 24px/1 var(--sans)}
+.ndel:hover{color:#ff9a9a}
+.ndel.arm{border-color:#7a3838;color:#ff9a9a;font:600 14px var(--sans)}
+.mtabs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:12px 0 4px}
+.mtabs button{flex:1;height:42px;border:0;background:transparent;font:700 17px var(--cond);color:var(--mute)}
+.mtabs button[aria-pressed=true]{background:var(--ember);color:#1a0900}
+.msub{margin:16px 0 6px;font:700 17px var(--cond);color:var(--ember2)}
+.msl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.msi,.mdone{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px 8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.msi b,.mdone b{display:block;font:700 17px/1.2 var(--cond)}
+.msi span,.mdone span{display:block;font-size:14px;line-height:1.4;color:var(--mute)}
+.msi .btn,.mdone .btn{flex:none;min-height:40px;font-size:14px}
+.mdone{margin-top:16px;border-style:dashed;border-color:var(--line2)}
+.sync{display:inline-flex;align-items:center;gap:6px;font:500 13px var(--sans);color:var(--mute);white-space:nowrap}
+.sync[hidden]{display:none}
+.sync i{width:8px;height:8px;border-radius:50%;background:#5fbf8a;flex:none}
+.sync.saving i,.sync.loading i{background:var(--warn)}
+.sync.offline i,.sync.error i{background:#ff6b6b}
+.acct{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.acct img,.acct .av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;background:var(--panel);border:1px solid var(--line2);display:grid;place-items:center;font:800 22px var(--cond)}
+.acct b{display:block;font:700 19px/1.2 var(--cond)}
+.acct span{display:block;font-size:14px;color:var(--mute)}
+.sso{width:100%;min-height:46px;font-size:16px}
+.sso.g{background:#fff;color:#1f1f1f;border-color:#fff}
+.sso.d{background:#5865f2;color:#fff;border-color:#5865f2}
+.btns.col{flex-direction:column}
+.cl{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:6px}
+.cl li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.cl b{display:block;font:700 17px/1.2 var(--cond)}
+.cl span{display:block;font-size:14px;color:var(--mute)}
+.cl code{font:700 15px var(--cond);letter-spacing:.06em;color:var(--ember2)}
+.gmx{margin-top:12px}
+.gmx summary{cursor:pointer;color:var(--mute);font:600 14px var(--sans);min-height:32px;display:flex;align-items:center}
+.ctag{display:inline-block;margin-left:6px;font:600 12.5px/1.6 var(--sans);color:var(--mute);border:1px solid var(--line2);border-radius:10px;padding:0 7px;vertical-align:2px}
+.ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.open{opacity:1;pointer-events:auto}
+.drw{position:fixed;top:0;bottom:0;left:0;z-index:41;width:min(350px,90vw);overflow-y:auto;background:#18181b;border-right:1px solid var(--line);padding:14px 16px 40px;display:flex;flex-direction:column;gap:24px;transform:translateX(-102%);transition:transform .22s ease;visibility:hidden}
+.drw.open{transform:none;visibility:visible}
+.dh{display:flex;align-items:center;justify-content:space-between}
+.dh b{font:800 24px var(--cond)}
+.chl{display:grid;gap:6px;margin-bottom:10px}
+.chi{display:block;width:100%;text-align:left;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.chi b{display:flex;align-items:center;gap:8px;font:700 19px/1.2 var(--cond)}
+.chi span{display:block;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chi.cur{border-color:var(--ember);background:var(--emberbg)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:42px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);font:600 15px var(--sans)}
+.btn:hover{border-color:var(--ember)}
+.btn.pri{background:var(--ember);border-color:var(--ember);color:#1a0900}
+.btn.dng{color:#ff9a9a;border-color:#7a3838}
+.btn.wide{width:100%}
+.setr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-size:16px;cursor:pointer}
+.setr small{display:block;color:var(--mute);font-size:13px}
+.setr select,.setr input[type=number]{height:40px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 8px;font-size:16px}
+.setr input[type=number]{width:66px}
+.sw{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:48px;height:28px;margin:0;border-radius:14px;background:var(--line);transition:background .15s;cursor:pointer}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw:checked{background:var(--ember)}
+.sw:checked::after{transform:translateX(20px)}
+
+.mdl{position:fixed;z-index:51;left:0;right:0;bottom:0;max-height:84vh;overflow-y:auto;background:#1a1a1e;border-top:1px solid var(--line2);border-radius:14px 14px 0 0;padding:14px 16px 22px;transform:translateY(105%);transition:transform .22s ease;visibility:hidden}
+.mdl.open{transform:none;visibility:visible}
+.mh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mh b{display:block;font:800 27px/1.05 var(--cond)}
+.mh span{color:var(--ember2);font:600 16px var(--sans)}
+.mact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mlab{margin:14px 0 0;color:var(--mute);font-size:14px}
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:10px 0 4px}
+.pk{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-align:left}
+.pk:hover{border-color:var(--ember)}
+.pk .nm{font:600 15px/1.2 var(--sans)}
+.pk .nm em{font:700 15px var(--cond);font-style:normal;color:var(--ember2)}
+.pk.placed{border-style:dashed}
+.pk.cur{border:2px solid var(--ember)}
+.oc{display:flex;gap:3px;font:700 13px var(--cond);color:#4a4a52}
+.oc i{font-style:normal}
+.oc i.y{color:var(--mute)}
+.oc.cu{color:var(--mute);font:500 13px var(--sans)}
+.addc{display:flex;gap:8px;margin-top:12px}
+.addc input{flex:1;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:0 10px;font-size:16px;outline:none}
+.addc input:focus{border-color:var(--ember)}
+.cust{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:14px;color:var(--mute)}
+.cchip{display:inline-flex;align-items:center;padding:0 2px 0 10px;border:1px solid var(--line2);border-radius:16px;color:var(--ink)}
+.cchip button{width:30px;height:30px;border:0;background:none;color:var(--faint);font-size:20px;line-height:1}
+.cchip button:hover{color:#ff9a9a}
+
+.roll{position:fixed;z-index:30;right:max(16px,3vw);bottom:16px;width:min(370px,calc(100vw - 32px));background:#1e1e22;border:1px solid var(--line2);border-radius:12px;padding:10px 12px 14px 16px;box-shadow:0 14px 36px rgba(0,0,0,.55);display:none}
+.roll.open{display:block}
+.rlh{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 19px var(--cond)}
+.rlb{display:flex;align-items:center;gap:16px;margin:8px 0 2px}
+.dice{display:flex;gap:6px}
+.die{width:40px;height:40px;border-radius:8px;background:#ededee;color:#111;display:grid;place-items:center;font:800 30px/1 var(--cond)}
+.die.p{background:var(--ember);color:#1a0900}
+.die.m{background:#2c2c32;color:#fff;border:1px solid var(--line2)}
+.spin{animation:spin .45s ease-out both}
+@keyframes spin{from{transform:rotate(-200deg) scale(.5);opacity:0}to{transform:none;opacity:1}}
+.rlt b{display:block;font:800 46px/1 var(--cond)}
+.rlt span{color:var(--mute);font-size:15px}
+.rlx{margin:2px 0 10px;color:var(--mute);font-size:14px}
+.rrows{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px 8px;align-items:center}
+.rl{font:700 17px/1.1 var(--cond);padding-right:4px}
+.rl small{display:block;font:500 13px/1.2 var(--sans);color:var(--mute)}
+.rrows button{min-height:42px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);font:700 18px/1 var(--cond)}
+.rrows button:not(:disabled):hover{border-color:var(--ember);color:var(--ember2)}
+.rrows .st{border-style:dashed}
+.rft{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:22px;z-index:60;max-width:calc(100vw - 32px);transform:translate(-50%,16px);opacity:0;background:#ededee;color:#111;padding:10px 16px;border-radius:8px;font:600 15px var(--sans);transition:opacity .2s,transform .2s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (min-width:700px),print{
+.r1{grid-template-columns:minmax(0,1fr) 250px}
+.r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.r4{grid-template-columns:290px minmax(0,1fr)}
+.cqg{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+}
+@media (min-width:900px),print{.r2{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+@media (min-width:700px){
+.mdl{left:50%;right:auto;bottom:auto;top:50%;width:580px;max-height:86vh;border:1px solid var(--line2);border-radius:12px;transform:translate(-50%,-46%);opacity:0;transition:opacity .18s,transform .18s}
+.mdl.open{transform:translate(-50%,-50%);opacity:1}
+}
+@media (max-width:699px){
+.fpp{flex-direction:row;justify-content:space-between;flex-wrap:wrap}
+.fpv{font-size:52px}
+.seg button{padding:0 11px}
+}
+@media (max-width:599px){
+.mini.perm{flex-basis:100%}
+.ch{flex-wrap:wrap}
+.ch .cname{order:3;flex:1 1 100%}
+.ch .x{margin-left:auto}
+.note .ch{flex-wrap:nowrap}
+.note .ch .cname{order:0;flex:1 1 auto}
+#ttTag{display:none}
+.sync span{display:none}
+.lr{grid-template-columns:minmax(0,1fr);gap:4px}
+.ll{text-align:left;font-size:16px}
+.slots{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
+.slot.xtra{display:none}
+.comp{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t x" "b b";row-gap:0}
+.comp>.ct{grid-area:t}
+.comp>.x{grid-area:x}
+.comp>:nth-child(2){grid-area:b}
+}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.drw,.mdl,.ov,.toast{transition:none}}
+@media print{
+:root{color-scheme:light;--bg:#fff;--panel:#fff;--field:#fff;--line:#1a1a1a;--line2:#1a1a1a;--ink:#111;--mute:#555;--faint:#9a9a9a;--bar:#111;--ember:#111;--ember2:#111;--emberbg:transparent;--warn:#555}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-size:13px}
+.top,.drw,.ov,.mdl,.roll,.toast,.np,.hint,.warns,.rh button,.cqm{display:none!important}
+.sheet{max-width:none;padding:0;gap:16px}
+.row{gap:18px}
+.card,.cq,.lr,.trk,.comp,.fld{break-inside:avoid}
+::placeholder{color:transparent!important}
+.bl:empty::before{content:"\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0"}
+body .bl:empty{border-bottom:1px solid #111}
+select{appearance:none;-webkit-appearance:none;background-image:none!important;padding-right:0!important}
+.osel::after{display:none}
+.slot.on{border-color:#111}
+.nbody{display:block!important}
+.notes.none{display:none}
+.nbar svg{display:none}
+.nta{min-height:0}
+.empty{border-color:#bbb}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="ib" data-act="menu" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="tt"><b id="ttName">Character</b><span id="ttTag" class="tag" hidden>sample</span><span id="sync" class="sync" hidden><i></i><span></span></span></div>
+  <div class="seg" role="group" aria-label="Sheet mode"><button data-act="mode" data-m="build">Build</button><button data-act="mode" data-m="play">Play</button></div>
+  <button class="ib" data-act="dice" aria-label="Roll four Fate dice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M12 8v8M8 12h8"/></svg></button>
+</header>
+<main id="sheet" class="sheet"></main>
+<div id="ov" class="ov" data-act="closeMenu"></div>
+<aside id="drw" class="drw" aria-label="Menu"></aside>
+<div id="ov2" class="ov" data-act="mClose"></div>
+<div id="mdl" class="mdl" role="dialog" aria-modal="true" aria-label="Skill picker"></div>
+<div id="roll" class="roll" role="status" aria-live="polite"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const KEY='fatecore-sheet-v1';
+let LK=KEY;
+const cuid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==='x'?r:(r&3|8)).toString(16)});
+const isUUID=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v||'');
+const NAMES={8:'Legendary',7:'Epic',6:'Fantastic',5:'Superb',4:'Great',3:'Good',2:'Fair',1:'Average',0:'Mediocre','-1':'Poor','-2':'Terrible'};
+const sg=n=>(n<0?'−':'+')+Math.abs(n);
+const nm=n=>NAMES[n]??(n>8?'Beyond Legendary':'Terrible');
+const lad=n=>`${nm(n)} (${sg(n)})`;
+const CORE={Athletics:'OCD',Burglary:'OC',Contacts:'OCD',Crafts:'OC',Deceive:'OCD',Drive:'OCD',Empathy:'OCD',Fight:'OCAD',Investigate:'OC',Lore:'OC',Notice:'OCD',Physique:'OC',Provoke:'OCA',Rapport:'OCD',Resources:'OC',Shoot:'OCA',Stealth:'OCD',Will:'OCD'};
+const ACTS=[['overcome','O'],['create an advantage','C'],['attack','A'],['defend','D']];
+const PYR={4:1,3:2,2:3,1:4};
+const TYPES={bonus:'+2 bonus',action:'New action',exception:'Rules exception',free:'Freeform'};
+const CQ=[['mild',2,'Mild','Fair (+2)','a full scene'],['mod',4,'Moderate','Great (+4)','a full session'],['sev',6,'Severe','Fantastic (+6)','a full scenario']];
+const COSTS={free:'Free',refresh:'Refresh',stunt:'Stunt slot',aspect:'Aspect slot',skill:'Skill slot',other:'Other'};
+const COMPK={aspect:'Aspect',skill:'Skill',stunt:'Stunt',stress:'Stress track',cq:'Consequence',rating:'Weapon / Armor',note:'Note'};
+const DEF={aspect:()=>({t:''}),skill:()=>({n:'',r:1}),stunt:()=>({t:''}),stress:()=>({n:'',b:[0,0,0]}),cq:()=>({v:2,t:''}),rating:()=>({kind:'Weapon',v:2}),note:()=>({t:''})};
+const mk=(k,o)=>({id:uid(),k,...DEF[k](),...(o?JSON.parse(JSON.stringify(o)):{})});
+const CATS={
+  gear:{l:'Gear',perm:'An aspect that explains why you have it',hint:'Gear mostly justifies what you can attempt. If it matters in play, give it an aspect or a stunt.',pre:[['aspect']]},
+  weapon:{l:'Weapon / Armor',perm:'An aspect, or the setting allows it',hint:'Optional rule: Weapon:N adds N shifts to a hit that lands. Armor:N removes N shifts from hits you take.',pre:[['rating',{kind:'Weapon',v:2}]]},
+  power:{l:'Power',perm:'An aspect that says where it comes from',hint:'Powers usually cost refresh. Build them from an aspect, a skill and a stunt or two.',pre:[['aspect'],['skill'],['stunt']],cost:['refresh',1]},
+  magic:{l:'Magic',perm:'An aspect that marks you as a practitioner',hint:'Magic usually rides on a skill, existing or custom, with stunts for signature tricks.',pre:[['skill'],['stunt']]},
+  vehicle:{l:'Vehicle',perm:'An aspect tying you to it',hint:'Give it aspects and its own stress track. Pilot it with Drive or a custom skill.',pre:[['aspect'],['stress',{n:'Hull',b:[0,0,0]}]]},
+  location:{l:'Location',perm:'An aspect that makes it yours',hint:'A place you control: aspects you can invoke there, and sometimes a skill it lends you.',pre:[['aspect'],['aspect']]},
+  org:{l:'Organization',perm:'An aspect connecting you to it',hint:'Aspects for its reputation, skills for what it can do, stress for the pressure it can take.',pre:[['aspect'],['skill'],['stress']]},
+  ally:{l:'Ally',perm:'An aspect describing the bond',hint:'A companion: an aspect, a skill or two and a small stress track.',pre:[['aspect'],['skill'],['stress',{b:[0,0]}]]},
+  custom:{l:'Custom',perm:'What lets you have it',hint:'Extras can mix aspects, skills, stunts, stress tracks and consequences. Note what it costs.',pre:[]}
+};
+const RATS=[8,7,6,5,4,3,2,1,0].map(n=>[n,lad(n)]);
+
+let outArm=0,leaveArm='',ms='minor',msDone=[],S=null,pick=null,R=null,delArm=0,noteArm='',DL=null,saveT=0,tT=0;
+const C=()=>S.list.find(c=>c.id===S.cur)||S.list[0];
+const B=()=>S.mode!=='play';
+
+const newChar=()=>({id:cuid(),name:'',desc:'',fp:3,ro:null,
+  set:{powered:false,cap:4,base:3,free:3,hints:true},
+  aspects:['High Concept','Trouble','','',''].map(l=>({id:uid(),l,t:''})),
+  custom:[],skills:[],stunts:[],extras:[],
+  stress:{p:[0,0,0,0],m:[0,0,0,0]},ss:{p:'Physique',m:'Will'},
+  cq:{mild:{t:'',rec:false},mod:{t:'',rec:false},sev:{t:'',rec:false},xp:{t:'',rec:false},xm:{t:'',rec:false}},
+  notes:[],notesOpen:true});
+const newStunt=type=>({id:uid(),name:'',type,because:'',skill:'',action:type==='action'?'attack':'overcome',when:'',effect:'',text:'',once:type==='exception',used:false});
+const newExtra=cat=>{const d=CATS[cat]||CATS.custom;return{id:uid(),cat,name:'',perm:'',costT:d.cost?d.cost[0]:'free',costN:d.cost?d.cost[1]:1,costX:'',comps:d.pre.map(([k,o])=>mk(k,o))}};
+
+function sample(){
+  const c=newChar();
+  Object.assign(c,{sample:true,fp:2,name:'Mara Vell',desc:'Soot-streaked pilot with a grin she can’t hide. Runs contraband through the storm belts in a ship held together by spite.'});
+  ['Storm-Belt Smuggler with a Price on Her Head','I Owe the Ashen Syndicate Everything','Never Leave Crew Behind','My Ship Is My Only Home','Old Navy Friends Still Answer'].forEach((t,i)=>c.aspects[i].t=t);
+  c.skills=[['Drive',4],['Shoot',3],['Notice',3],['Deceive',2],['Athletics',2],['Contacts',2],['Physique',1],['Will',1],['Burglary',1],['Rapport',1]].map(([n,r])=>({n,r}));
+  c.stunts=[
+    {...newStunt('bonus'),name:'Threading the Needle',because:'have flown the storm belts since I was twelve',skill:'Drive',action:'overcome',when:'I’m flying through hazardous weather or debris'},
+    {...newStunt('action'),name:'Smooth Talker',because:'lie as easily as I breathe',skill:'Deceive',action:'attack',when:'I’m rattling someone with a bluff they can’t call'},
+    {...newStunt('exception'),name:'One More Trick',because:'always keep something in reserve in the cockpit',effect:'declare my ship slips away from pursuit, even after losing a chase'}
+  ];
+  c.extras=[
+    {...newExtra('vehicle'),name:'The Cinder Gull',perm:'My Ship Is My Only Home',comps:[mk('aspect',{t:'Patched Hull, Overtuned Engines'}),mk('skill',{n:'Speed',r:2}),mk('stress',{n:'Hull',b:[0,0,0]})]},
+    {...newExtra('weapon'),name:'Holdout Blaster',perm:'Storm-Belt Smuggler with a Price on Her Head',comps:[mk('rating',{kind:'Weapon',v:1}),mk('note',{t:'Small enough to hide in a boot.'})]}
+  ];
+  c.stress.p=[1,0,0,0];
+  c.cq.mild.t='Bruised Ribs';
+  c.notes=[{id:uid(),at:Date.now(),title:'Session 1: The Glasswater Run',body:'Delivered the crates to Port Ilen two days late. The dockmaster knew my name, so someone is talking.\nOwe Teo a favor for the patch job on the Gull.\nLoose thread: who tipped off the customs cutter?'}];
+  return c;
+}
+function fix(c){
+  const d=newChar();
+  for(const k in d) if(c[k]===undefined) c[k]=d[k];
+  c.set={...d.set,...c.set};c.cq={...d.cq,...c.cq};c.ss={...d.ss,...c.ss};c.stress={...d.stress,...c.stress};
+  return c;
+}
+function load(k){try{const d=JSON.parse(localStorage.getItem(k||LK)||'null');if(d&&Array.isArray(d.list)&&d.list.length)return d}catch(e){}return null}
+function save(touch){
+  if(touch!==false&&S){const c=C();if(c){c.upd=Date.now();markDirty(c.id)}}
+  clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}},250);
+}
+const flush=()=>{clearTimeout(saveT);try{if(S)localStorage.setItem(LK,JSON.stringify(S))}catch(e){}};
+addEventListener('pagehide',flush);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+function seed(){const c=sample();return{v:1,cur:c.id,mode:'build',list:[c]}}
+
+const allSkills=c=>[...Object.keys(CORE),...c.custom];
+const rating=(c,n)=>{const s=c.skills.find(s=>s.n===n);return s?s.r:0};
+const boxes=r=>r>=3?4:r>=1?3:2;
+const maxR=()=>8;
+const opts=(list,val)=>(val&&!list.includes(val)?[...list,val]:list).map(n=>`<option${n===val?' selected':''}>${esc(n)}</option>`).join('');
+const osel=(cls,attrs,inner,text)=>`<span class="osel ${cls}"><span>${text}</span><select ${attrs}>${inner}</select></span>`;
+const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+function refreshInfo(c){
+  const slots=c.extras.reduce((a,e)=>a+(e.costT==='stunt'?(+e.costN||0):0),0);
+  const xr=c.extras.reduce((a,e)=>a+(e.costT==='refresh'?(+e.costN||0):0),0);
+  const count=c.stunts.length+slots, xs=Math.max(0,count-c.set.free), auto=c.set.base-xs-xr;
+  return{count,xs,xr,auto,val:c.ro??auto};
+}
+function refHint(c,ri){
+  if(c.ro!=null) return B()?`<button data-act="refAuto">↺ Auto (${ri.auto})</button>`:'Set by hand';
+  const p=[String(c.set.base)];
+  if(ri.xs)p.push(`−${ri.xs} stunt${ri.xs>1?'s':''}`);
+  if(ri.xr)p.push(`−${ri.xr} extras`);
+  return (p.length>1?p.join(' '):'Auto')+(ri.val<1?' · min 1':'');
+}
+const stMeta=(c,ri)=>`${ri.count} stunt${ri.count===1?'':'s'} · ${c.set.free} free${ri.xs?` · −${ri.xs} refresh`:''}`;
+const compose=s=>{const f=v=>v&&v.trim()?v.trim():'…';
+  if(s.type==='bonus')return`Because I ${f(s.because)}, I get a +2 when I use ${f(s.skill)} to ${s.action} when ${f(s.when)}.`;
+  if(s.type==='action')return`Because I ${f(s.because)}, I can use ${f(s.skill)} to ${s.action} when ${f(s.when)}.`;
+  if(s.type==='exception')return`Because I ${f(s.because)}, ${s.once?'once per session ':''}I can ${f(s.effect)}.`;
+  return s.text};
+
+/* ---------- sheet ---------- */
+function sheetHTML(c){
+  const b=B(),ro=b?'':'readonly',ri=refreshInfo(c);
+  return `
+<div class="row r1">
+  <section class="sec"><div class="bar">ID</div>
+    <div class="idg">
+      <div class="idf">
+        <label class="fld"><span class="lbl">Name</span><input id="f-name" data-f="name" value="${esc(c.name)}" ${ro} autocomplete="off"></label>
+        <label class="fld"><span class="lbl">Description</span><textarea id="f-desc" class="grow" rows="2" data-f="desc" ${ro}>${esc(c.desc)}</textarea></label>
+      </div>
+      <div class="fld ref"><label class="lbl" for="refVal">Refresh</label><input id="refVal" type="number" inputmode="numeric" data-f="ro" data-num data-null value="${ri.val}" ${ro}><span id="refHint" class="rh${ri.val<1?' w':''}">${refHint(c,ri)}</span></div>
+    </div>
+  </section>
+  <section class="sec"><div class="bar">Fate points</div>
+    <div class="fpp">
+      <div class="fpb"><button data-act="fp" data-d="-1" aria-label="Spend a fate point">−</button><output id="fpVal" class="fpv">${c.fp}</output><button data-act="fp" data-d="1" aria-label="Gain a fate point">+</button></div>
+      <button id="fpReset" class="tbtn" data-act="fpReset" title="Start of session: top up to refresh. Extra points carry over.">Refresh to ${Math.max(1,ri.val)}</button>
+    </div>
+  </section>
+</div>
+<div class="row r2">${aspectsHTML(c,b,ro)}${skillsHTML(c,b)}</div>
+<div class="row r3">${extrasHTML(c,b)}${stuntsHTML(c,b,ri)}</div>
+<div class="row r4">${stressHTML(c,b)}${cqHTML(c)}</div>
+<div class="row r5">${notesHTML(c)}</div>
+<datalist id="dlAspects">${dlA(c)}</datalist><datalist id="dlSkills">${allSkills(c).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
+}
+const dlA=c=>c.aspects.filter(a=>a.t.trim()).map(a=>`<option value="${esc(a.t)}">`).join('');
+
+function aspectsHTML(c,b,ro){
+  return `<section class="sec" data-sec="aspects"><div class="bar">Aspects</div>
+  <div class="asps">${c.aspects.map((a,i)=>`<div class="fld asp">
+    ${b||a.l?`<input class="lin" data-a="aspects.${i}" data-f="l" value="${esc(a.l)}" placeholder="${b?'Aspect':''}" ${ro} aria-label="Aspect label"${b?' title="Tap to rename this label"':''}>`:''}
+    <textarea class="grow" rows="1" data-a="aspects.${i}" data-f="t" ${ro} aria-label="${esc(a.l||'Aspect')}">${esc(a.t)}</textarea>
+    ${b?`<button class="x np" data-act="delAspect" data-i="${i}" aria-label="Remove aspect">×</button>`:''}</div>`).join('')}</div>
+  ${b?`<button class="addb np" data-act="addAspect">+ Add aspect</button>${c.set.hints?'<p class="hint">Tap a label such as High Concept to rename it.</p>':''}`:''}
+  </section>`;
+}
+
+function skillsHTML(c,b){
+  const cap=c.set.cap,top=Math.max(5,Math.min(8,cap+1),...c.skills.map(s=>s.r));
+  let rows='';
+  for(let r=top;r>=1;r--){
+    const inRow=c.skills.map((s,i)=>({...s,i})).filter(s=>s.r===r);
+    const pyr=PYR[r]||0,n=Math.max(5,inRow.length+(b?1:0)),need=Math.max(pyr||1,inRow.length+(b?1:0));
+    let sl='';
+    for(let j=0;j<n;j++){
+      const s=inRow[j],cls=`slot${j<pyr?' pyr':''}${s?' on':''}${j>=need?' xtra':''}`;
+      if(s) sl+=`<button class="${cls}" data-act="slot" data-r="${r}" data-i="${s.i}" title="${esc(s.n)} · ${lad(r)}${b?'':' · tap to roll'}">${esc(s.n)}</button>`;
+      else sl+=b?`<button class="${cls}" data-act="slot" data-r="${r}" data-i="-1" aria-label="Add a ${nm(r)} skill"></button>`:`<span class="${cls}"></span>`;
+    }
+    rows+=`<div class="lr${r>cap?' over':''}"><div class="ll">${lad(r)}</div><div class="slots">${sl}</div></div>`;
+  }
+  const w=c.set.hints?skillWarn(c):[];
+  return `<section class="sec" data-sec="skills"><div class="bar">Skills<span class="bm">cap ${lad(cap)}</span></div>
+  <div class="ladder">${rows}</div>
+  ${w.length?`<ul class="warns">${w.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+  ${!b&&c.set.hints?'<p class="hint">Tap a skill to roll it.</p>':''}</section>`;
+}
+function skillWarn(c){
+  const w=[],cnt={};c.skills.forEach(s=>cnt[s.r]=(cnt[s.r]||0)+1);
+  const over=c.skills.filter(s=>s.r>c.set.cap);
+  if(over.length)w.push(`${esc(over.map(s=>s.n).join(', '))} ${over.length>1?'are':'is'} above the skill cap of ${lad(c.set.cap)}. Going past it takes a major milestone.`);
+  const top=Math.max(0,...c.skills.map(s=>s.r));
+  for(let r=top;r>=2;r--){const a=cnt[r]||0,z=cnt[r-1]||0;if(a>z)w.push(`${nm(r)} has ${a} skill${a>1?'s':''} but ${nm(r-1)} has ${z}. Each step needs at least as many skills on the step below.`)}
+  return w;
+}
+
+function stuntsHTML(c,b,ri){
+  const all=allSkills(c);
+  const cards=c.stunts.map((s,i)=>stuntCard(c,s,i,b,all)).join('');
+  return `<section class="sec" data-sec="stunts"><div class="bar">Stunts<span class="bm" id="stMeta">${stMeta(c,ri)}</span></div>
+  <div class="cards">${cards||`<p class="empty">${b?`No stunts yet. Characters start with ${c.set.free} free stunts.`:'No stunts.'}</p>`}</div>
+  ${b?`<div class="adds np"><span>Add stunt</span>${Object.entries(TYPES).map(([k,l])=>`<button class="add" data-act="addStunt" data-k="${k}">${l}</button>`).join('')}</div>`:''}</section>`;
+}
+function stuntCard(c,s,i,b,all){
+  const p=`stunts.${i}`,ro=b?'':'readonly';
+  const bl=(f,ph)=>`<span class="bl" data-a="${p}" data-f="${f}" data-ph="${ph}" contenteditable="${b?'true':'false'}"${b?' role="textbox" aria-label="'+ph+'"':''}>${esc(s[f])}</span>`;
+  const sk=b?osel('isel',`data-a="${p}" data-f="skill" data-rr aria-label="Skill"`,`<option value="">choose a skill</option>${opts(all,s.skill)}`,s.skill?esc(s.skill):'<span class="ph">skill</span>'):`<b class="ival">${esc(s.skill||'…')}</b>`;
+  const ac=b?osel('isel',`data-a="${p}" data-f="action" data-rr aria-label="Action"`,ACTS.map(([a])=>`<option${a===s.action?' selected':''}>${a}</option>`).join(''),esc(s.action)):`<b class="ival">${esc(s.action)}</b>`;
+  const because=bl('because','have or am something exceptional');
+  let body;
+  if(s.type==='bonus')body=`<p class="sent">Because I ${because}, I get a <b class="k2">+2</b> when I use ${sk} to ${ac} when ${bl('when','a specific circumstance')}.</p>`;
+  else if(s.type==='action')body=`<p class="sent">Because I ${because}, I can use ${sk} to ${ac} when ${bl('when','a specific circumstance')}.</p>`;
+  else if(s.type==='exception')body=`<p class="sent">Because I ${because}, ${s.once?'once per session ':''}I can ${bl('effect','do something that bends the rules')}.</p>`;
+  else body=`<textarea class="grow ta" rows="2" data-a="${p}" data-f="text" ${ro} placeholder="${b?'Write it your way. Usual shape: Because I…, I get +2 when I use [skill] to [action] when…':''}">${esc(s.text)}</textarea>`;
+  const hint=b&&c.set.hints?stuntHint(s):'';
+  const foot=b?`<label class="ck np"><input type="checkbox" data-a="${p}" data-f="once" data-rr${s.once?' checked':''}> Once per session</label>`
+    :(s.once?`<label class="ck"><input type="checkbox" data-a="${p}" data-f="used"${s.used?' checked':''}> Used this session</label>`:'');
+  return `<article class="card">
+  <div class="ch"><input class="cname" data-a="${p}" data-f="name" value="${esc(s.name)}" placeholder="${b?'Name this stunt':''}" ${ro} aria-label="Stunt name">
+  ${b?`<select class="csel" data-a="${p}" data-f="type" data-rr aria-label="Stunt type">${Object.entries(TYPES).map(([k,l])=>`<option value="${k}"${k===s.type?' selected':''}>${l}</option>`).join('')}</select><button class="x np" data-act="delStunt" data-i="${i}" aria-label="Remove stunt">×</button>`
+     :`<span class="chip">${TYPES[s.type]}${s.once?' · 1/session':''}</span>`}</div>
+  ${body}${hint?`<p class="hint w">${hint}</p>`:''}${foot?`<div class="cf">${foot}</div>`:''}</article>`;
+}
+function stuntHint(s){
+  const L=CORE[s.skill];if(!L)return'';
+  const a=(ACTS.find(x=>x[0]===s.action)||[])[1];
+  if(s.type==='action'&&L.includes(a))return`${esc(s.skill)} can already ${s.action}. A new-action stunt usually gives a skill an action it doesn’t have.`;
+  if(s.type==='bonus'&&!L.includes(a))return`${esc(s.skill)} can’t normally ${s.action}. A +2 bonus usually boosts an action the skill already has.`;
+  return'';
+}
+
+function extrasHTML(c,b){
+  const cards=c.extras.map((e,i)=>extraCard(c,e,i,b)).join('');
+  return `<section class="sec" data-sec="extras"><div class="bar">Extras</div>
+  <div class="cards">${cards||`<p class="empty">${b?'No extras yet. Gear, powers, magic, vehicles, places, groups and allies go here.':'No extras.'}</p>`}</div>
+  ${b?`<div class="adds np"><span>Add extra</span>${Object.entries(CATS).map(([k,v])=>`<button class="add" data-act="addExtra" data-k="${k}">${v.l}</button>`).join('')}</div>`:''}</section>`;
+}
+function costView(e){
+  if(e.costT==='free')return'Free';
+  if(e.costT==='other')return e.costX||'Other';
+  const n=+e.costN||0;
+  return e.costT==='refresh'?`${n} refresh`:`${n} ${COSTS[e.costT].toLowerCase()}${n===1?'':'s'}`;
+}
+function extraCard(c,e,i,b){
+  const p=`extras.${i}`,ro=b?'':'readonly',cat=CATS[e.cat]||CATS.custom,needN=['refresh','stunt','aspect','skill'].includes(e.costT);
+  return `<article class="card ex">
+  <div class="ch">${b?`<select class="csel" data-a="${p}" data-f="cat" data-rr aria-label="Kind of extra">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${k===e.cat?' selected':''}>${v.l}</option>`).join('')}</select>`:`<span class="chip">${cat.l}</span>`}
+    <input class="cname" data-a="${p}" data-f="name" value="${esc(e.name)}" placeholder="${b?'Name this extra':''}" ${ro} aria-label="Extra name">
+    ${b?`<button class="x np" data-act="delExtra" data-i="${i}" aria-label="Remove extra">×</button>`:''}</div>
+  <div class="exm">
+    <label class="mini perm"><span>Permission</span><input data-a="${p}" data-f="perm" list="dlAspects" value="${esc(e.perm)}" placeholder="${b?esc(cat.perm):''}" ${ro}></label>
+    <div class="mini"><span>Cost</span>${b?`<div class="costw"><select data-a="${p}" data-f="costT" data-rr aria-label="Cost type">${Object.entries(COSTS).map(([k,l])=>`<option value="${k}"${k===e.costT?' selected':''}>${l}</option>`).join('')}</select>${needN?`<input type="number" min="0" max="9" inputmode="numeric" data-a="${p}" data-f="costN" data-num value="${esc(e.costN)}" aria-label="Cost amount">`:''}${e.costT==='other'?`<input data-a="${p}" data-f="costX" value="${esc(e.costX)}" placeholder="Describe" aria-label="Cost">`:''}</div>`:`<b class="cv">${esc(costView(e))}</b>`}</div>
+  </div>
+  ${b&&c.set.hints?`<p class="hint" style="margin:-2px 0 8px">${cat.hint}</p>`:''}
+  <div class="comps">${e.comps.map((x,j)=>compHTML(x,i,j,b)).join('')}</div>
+  ${b?`<select class="addsel np" data-addcomp="${i}" aria-label="Add an element to this extra"><option value="">+ Add element…</option>${Object.entries(COMPK).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select>`:''}</article>`;
+}
+function compHTML(x,i,j,b){
+  const p=`extras.${i}.comps.${j}`,ro=b?'':'readonly';
+  const del=b?`<button class="x np" data-act="delComp" data-i="${i}" data-j="${j}" aria-label="Remove ${COMPK[x.k]}">×</button>`:'';
+  const sel=(f,list,val,num)=>{const t=esc((list.find(([v])=>String(v)===String(val))||[0,''])[1]);return b?osel('vsel',`data-a="${p}" data-f="${f}"${num?' data-num':''} data-rr aria-label="${COMPK[x.k]} ${f==='r'?'rating':f==='kind'?'kind':'value'}"`,list.map(([v,l])=>`<option value="${v}"${String(v)===String(val)?' selected':''}>${esc(l)}</option>`).join(''),t):`<b class="ival">${t}</b>`};
+  const ta=(ph)=>`<textarea class="grow" rows="1" data-a="${p}" data-f="t" ${ro} placeholder="${b?ph:''}">${esc(x.t)}</textarea>`;
+  let body='';
+  switch(x.k){
+    case'aspect':body=ta('An aspect it brings');break;
+    case'skill':body=`<div class="cw"><input data-a="${p}" data-f="n" list="dlSkills" value="${esc(x.n)}" placeholder="${b?'Skill name':''}" ${ro} aria-label="Skill name">${sel('r',RATS,x.r,1)}</div>`;break;
+    case'stunt':body=ta('Because I…, I get +2 when I use [skill] to [action] when…');break;
+    case'stress':body=`<div class="cw"><input data-a="${p}" data-f="n" value="${esc(x.n)}" placeholder="${b?'Track name':''}" ${ro} aria-label="Track name" style="flex:1 1 80px"><div class="sbs sm">${x.b.map((on,v)=>`<button class="sb sm${on?' on':''}" data-act="xstress" data-i="${i}" data-j="${j}" data-v="${v}" aria-label="${v+1}-shift box" aria-pressed="${!!on}"><b>${v+1}</b><span></span></button>`).join('')}</div>${b?`<span class="pm np"><button data-act="xboxes" data-i="${i}" data-j="${j}" data-d="-1" aria-label="Fewer boxes">−</button><button data-act="xboxes" data-i="${i}" data-j="${j}" data-d="1" aria-label="More boxes">+</button></span>`:''}</div>`;break;
+    case'cq':body=`<div class="cw">${sel('v',[[2,'2 · Mild'],[4,'4 · Moderate'],[6,'6 · Severe']],x.v,1)}<input data-a="${p}" data-f="t" value="${esc(x.t)}" placeholder="Unmarked" aria-label="Consequence"></div>`;break;
+    case'rating':body=`<div class="cw">${sel('kind',[['Weapon','Weapon'],['Armor','Armor']],x.kind)}<b class="k2">:</b>${sel('v',[[1,'1'],[2,'2'],[3,'3'],[4,'4']],x.v,1)}</div>`;break;
+    case'note':body=ta('Anything else worth noting');break;
+  }
+  return `<div class="comp"><span class="ct">${x.k==='rating'?'Rating':COMPK[x.k]}</span>${body}${del}</div>`;
+}
+
+function stressHTML(c,b){
+  const all=allSkills(c);
+  const trk=(k,title)=>{
+    const sk=c.ss[k],n=boxes(rating(c,sk));
+    const bx=[0,1,2,3].map(v=>{const lock=v>=n,on=c.stress[k][v];return`<button class="sb${on?' on':''}${lock?' lock':''}" data-act="stress" data-k="${k}" data-v="${v}"${lock?' disabled':''} aria-label="${v+1}-shift box${lock?', locked':''}" aria-pressed="${!!on}"><b>${v+1}</b><span></span></button>`}).join('');
+    const hint=c.set.hints&&n<4?`<p class="hint">${n===2?`Box 3 opens at Average (+1) ${esc(sk)}, box 4 at Good (+3).`:`Box 4 opens at Good (+3) ${esc(sk)}.`}</p>`:'';
+    return`<div class="trk"><div class="bar">${title}<span class="bsub">(${b?osel('bsel',`data-a="ss" data-f="${k}" data-rr aria-label="Skill for ${title}"`,opts(all,sk),esc(sk)):esc(sk)})</span></div><div class="sbs">${bx}</div>${hint}</div>`;
+  };
+  return`<section class="sec">${trk('p','Physical stress')}${trk('m','Mental stress')}<div><button class="tbtn np" data-act="clearStress">Clear all stress</button></div></section>`;
+}
+function cqHTML(c){
+  const slot=(key,num,label,diff,dur,lock)=>{
+    if(lock)return`<div class="cq lock"><span class="cqn">${num}</span><div class="fld"><span class="lbl">${label}</span><div class="lk">${lock}</div></div></div>`;
+    const q=c.cq[key];
+    return`<div class="cq"><span class="cqn">${num}</span><div class="fld"><label class="lbl" for="cq-${key}">${label}</label><input id="cq-${key}" data-a="cq.${key}" data-f="t" value="${esc(q.t)}" placeholder=" " autocomplete="off">
+    <div class="cqm"><button class="tbtn${q.rec?' on':''}" data-act="cqRec" data-k="${key}" aria-pressed="${q.rec}">${q.rec?'Recovering':'Start recovery'}</button>${c.set.hints?`<span class="hint">${q.rec?`Clears after ${dur}. Rename it to show it healing.`:`Treat at ${diff}, or +2 harder on yourself.`}</span>`:''}<button class="tbtn" data-act="cqClear" data-k="${key}">Clear</button></div></div></div>`;
+  };
+  const rp=rating(c,c.ss.p),rm=rating(c,c.ss.m);
+  let ex='';
+  if(rp>=5)ex+=slot('xp',2,'Mild · physical only','Fair (+2)','a full scene');
+  if(rm>=5)ex+=slot('xm',2,'Mild · mental only','Fair (+2)','a full scene');
+  if(!ex)ex=slot('xp',2,'Mild','','',`Opens at Superb (+5) ${esc(c.ss.p)} or ${esc(c.ss.m)}`);
+  return`<section class="sec"><div class="bar">Consequences</div><div class="cqg"><div class="cqc">${CQ.map(([k,n,l,d,u])=>slot(k,n,l,d,u)).join('')}</div><div class="cqc">${ex}</div></div></section>`;
+}
+
+function notesHTML(c){
+  const n=c.notes.length,open=c.notesOpen!==false;
+  const dt=t=>{try{return new Date(t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}catch(e){return''}};
+  const cards=c.notes.map((x,i)=>`<article class="card note">
+    <div class="ch"><input class="cname" data-a="notes.${i}" data-f="title" value="${esc(x.title)}" placeholder="Name this note" aria-label="Note name"><button class="ndel np${noteArm===x.id?' arm':''}" data-act="delNote" data-id="${esc(x.id)}" aria-label="Delete note">${noteArm===x.id?'Delete?':'×'}</button></div>
+    <p class="ndate">${esc(dt(x.at))}</p>
+    <textarea class="grow nta" rows="3" data-a="notes.${i}" data-f="body" placeholder="Recap, NPCs, clues, loose threads…" aria-label="Note body">${esc(x.body)}</textarea></article>`).join('');
+  return`<section class="sec notes${n?'':' none'}" data-sec="notes">
+  <button class="bar nbar" data-act="toggleNotes" aria-expanded="${open}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>Notes<span class="bm">${n} note${n===1?'':'s'}</span></button>
+  <div class="nbody"${open?'':' hidden'}>
+    <div class="ntop np"><button class="addb" data-act="addNote">+ New note</button>${n?'':'<p class="hint">Session recaps, NPCs, clues and loose threads.</p>'}</div>
+    ${n?`<div class="ngrid">${cards}</div>`:''}
+  </div></section>`;
+}
+
+/* ---------- chrome ---------- */
+function render(){
+  const c=C();
+  document.body.classList.toggle('play',!B());
+  $('#sheet').innerHTML=sheetHTML(c);
+  $$('#sheet textarea.grow').forEach(grow);
+  renderTop();
+  if($('#drw').classList.contains('open'))renderDrawer();
+}
+function renderTop(){
+  const c=C();
+  $('#ttName').textContent=c.name||'Unnamed character';
+  $('#ttTag').hidden=!c.sample;
+  $$('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.m===(S.mode||'build'))));
+}
+function upd(){
+  const c=C(),ri=refreshInfo(c);
+  const rv=$('#refVal');if(rv&&document.activeElement!==rv)rv.value=ri.val;
+  const rh=$('#refHint');if(rh){rh.innerHTML=refHint(c,ri);rh.classList.toggle('w',ri.val<1)}
+  const sm=$('#stMeta');if(sm)sm.textContent=stMeta(c,ri);
+  const fr=$('#fpReset');if(fr)fr.textContent=`Refresh to ${Math.max(1,ri.val)}`;
+  const fv=$('#fpVal');if(fv)fv.textContent=c.fp;
+  const dl=$('#dlAspects');if(dl)dl.innerHTML=dlA(c);
+  renderTop();
+}
+function renderDrawer(){
+  const c=C(),s=c.set,caps=[4,5,6,7,8];
+  $('#drw').innerHTML=`<div class="dh"><b>Menu</b><button class="x" data-act="closeMenu" aria-label="Close menu">×</button></div>
+  ${accountHTML(c)}
+  <section><div class="bar">Characters</div>
+    <div class="chl">${S.list.map(x=>`<button class="chi${x.id===c.id?' cur':''}" data-act="char" data-id="${esc(x.id)}"><b>${esc(x.name||'Unnamed character')}${x.sample?'<em class="tag">sample</em>':''}${campName(x.campaign)?`<em class="ctag">${esc(campName(x.campaign))}</em>`:''}</b><span>${esc((x.aspects[0]&&x.aspects[0].t)||'No high concept yet')}</span></button>`).join('')}</div>
+    <div class="btns"><button class="btn pri" data-act="newChar">New character</button><button class="btn" data-act="dupChar">Duplicate</button><button class="btn dng" data-act="delChar">${delArm?'Tap again to delete':'Delete'}</button></div>
+  </section>
+  ${campaignsHTML(c)}
+  <section><div class="bar">Advancement</div>
+    <button class="btn wide" data-act="msOpen">Reach a milestone</button>
+    <p class="hint">Minor, significant and major milestones, with shortcuts for each benefit.</p>
+  </section>
+  <section><div class="bar">Game settings</div>
+    <p class="hint" style="margin:0 0 4px">These apply to ${esc(c.name||'this character')}.</p>
+    <label class="setr"><span>Skill cap<small>Great (+4) is the usual start. Pick higher for powered games.</small></span><select data-a="set" data-f="cap" data-num data-rr>${caps.map(n=>`<option value="${n}"${n===s.cap?' selected':''}>${lad(n)}</option>`).join('')}</select></label>
+    <label class="setr"><span>Base refresh</span><input type="number" min="1" max="12" inputmode="numeric" data-a="set" data-f="base" data-num value="${s.base}"></label>
+    <label class="setr"><span>Free stunts</span><input type="number" min="0" max="12" inputmode="numeric" data-a="set" data-f="free" data-num value="${s.free}"></label>
+    <label class="setr"><span>Rule hints<small>Pyramid warnings, stunt and extra tips, recovery notes</small></span><input type="checkbox" class="sw" data-a="set" data-f="hints" data-rr${s.hints?' checked':''}></label>
+  </section>
+  <section><div class="bar">Export</div>
+    <button class="btn wide" data-act="print">Print / Save as PDF</button>
+    <p class="hint">Prints a light, paper-style copy of this sheet. ${USER?'Characters save to your account and this device.':'Characters save automatically in this browser.'}</p>
+  </section>`;
+}
+function openDrawer(o){
+  if(o){delArm=0;renderDrawer()}
+  $('#drw').classList.toggle('open',o);$('#ov').classList.toggle('open',o);
+  if(o)setTimeout(()=>{const x=$('#drw .x');x&&x.focus()},60);
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2800)}
+
+/* ---------- skill picker ---------- */
+function openPicker(r,i){pick={r,i};renderPicker();$('#mdl').classList.add('open');$('#ov2').classList.add('open')}
+function closeModal(){if(S&&!S.list.length){S.list.push(newChar());S.cur=S.list[0].id;save();render()}pick=null;$('#mdl').setAttribute('aria-label','Skill picker');$('#mdl').classList.remove('open');$('#ov2').classList.remove('open')}
+function renderPicker(){
+  const c=C(),{r,i}=pick,cur=i>=0?c.skills[i]:null,placed={};
+  c.skills.forEach(s=>placed[s.n]=s.r);
+  $('#mdl').innerHTML=`<div class="mh"><div><b>${cur?esc(cur.n):'Choose a skill'}</b><span>${lad(cur?cur.r:r)}</span></div><button class="x" data-act="mClose" aria-label="Close">×</button></div>
+  ${cur?`<div class="mact"><button class="btn pri" data-act="pRoll">Roll</button><button class="btn" data-act="pMove" data-d="1"${cur.r>=maxR()?' disabled':''}>${cur.r>=c.set.cap?'Raise past cap':'Raise'}</button><button class="btn" data-act="pMove" data-d="-1"${cur.r<=1?' disabled':''}>Lower</button><button class="btn dng" data-act="pDel">Remove</button></div><p class="mlab">Or swap in another skill:</p>`:''}
+  <div class="pl">${allSkills(c).map(n=>{const L=CORE[n],pr=placed[n];return`<button class="pk${pr!=null?' placed':''}${cur&&cur.n===n?' cur':''}" data-act="pick" data-n="${esc(n)}"><span class="nm">${esc(n)}${pr!=null?` <em>${sg(pr)}</em>`:''}</span>${L?`<span class="oc" aria-label="Actions: ${L}">${ACTS.map(([,x])=>`<i${L.includes(x)?' class="y"':''}>${x}</i>`).join('')}</span>`:'<span class="oc cu">custom</span>'}</button>`}).join('')}</div>
+  <p class="hint">O overcome · C create an advantage · A attack · D defend. Picking a skill that is already placed moves it here.</p>
+  <form class="addc" data-form="custom"><input id="newSkill" placeholder="Add a custom skill" autocomplete="off" maxlength="40" aria-label="Custom skill name"><button class="btn">Add</button></form>
+  ${c.custom.length?`<div class="cust"><span>Custom skills</span>${c.custom.map((n,k)=>`<span class="cchip">${esc(n)}<button data-act="delCustom" data-k="${k}" aria-label="Delete ${esc(n)}">×</button></span>`).join('')}</div>`:''}`;
+}
+function doPick(n){
+  const c=C(),{r,i}=pick,k=c.skills.findIndex(s=>s.n===n);
+  if(i>=0){const cur=c.skills[i];if(k!==i){if(k>=0)c.skills[k].n=cur.n;cur.n=n}}
+  else if(k>=0){const s=c.skills.splice(k,1)[0];s.r=r;c.skills.push(s)}
+  else c.skills.push({n,r});
+  closeModal();done();
+}
+
+/* ---------- milestones (Fate Core advancement) ---------- */
+const MS={minor:{l:'Minor',when:'Usually the end of a session, or when a piece of the story resolves. Pick one benefit.'},
+  significant:{l:'Significant',when:'Usually the end of a scenario or a big plot point. One minor benefit, plus these.'},
+  major:{l:'Major',when:'When the campaign shifts, after several scenarios. Everything below, plus these.'}};
+function openMs(){pick=null;renderMs();$('#mdl').setAttribute('aria-label','Milestones');$('#mdl').classList.add('open');$('#ov2').classList.add('open')}
+function renderMs(){
+  const c=C(),ri=refreshInfo(c),cap=c.set.cap,mod=c.cq.mod,sev=c.cq.sev;
+  const row=(t,d,btn)=>`<li class="msi"><div><b>${t}</b><span>${d}</span></div>${btn||''}</li>`;
+  const minor=[
+    row('Swap skills','Switch the ranks of any two skills, or replace an Average (+1) skill with one that isn’t on your sheet. Tap a skill on the ladder and pick its replacement.',`<button class="btn" data-act="msSkills">Skills</button>`),
+    row('Change a stunt','Rewrite any one stunt into a different one.'),
+    row('Buy a new stunt',`Costs 1 refresh, and refresh can’t drop below 1. You have ${ri.val}.`,`<button class="btn" data-act="msStunt"${ri.val>1?'':' disabled'}>Add stunt</button>`),
+    row('Rename an aspect','Any aspect except your high concept.'),
+    row('Moderate consequence','Rename it to start recovery, if you haven’t already.',mod.t&&!mod.rec?`<button class="btn" data-act="msRec" data-k="mod">Start recovery</button>`:'')];
+  const sig=[
+    row('One skill point','Raise a skill by one step, or add a new Average (+1) skill. Columns still apply: no step can hold more skills than the step below it.',`<button class="btn" data-act="msSkills">Skills</button>`),
+    row('Severe consequence','Rename it to start recovery, if you haven’t already.',sev.t&&!sev.rec?`<button class="btn" data-act="msRec" data-k="sev">Start recovery</button>`:'')];
+  const maj=[
+    row('+1 refresh','Spend it on a new stunt right away, or keep the extra fate point each session.',`<button class="btn" data-act="msRefresh">+1 refresh</button>`),
+    row('Go past the skill cap',cap<8?`Advance one skill beyond ${lad(cap)}, which raises the cap. Use Raise past cap on a skill, or raise the cap here.`:'The cap is already at Legendary (+8), the top of the ladder.',cap<8?`<button class="btn" data-act="msCap">Cap to ${nm(cap+1)}</button>`:''),
+    row('Rename your high concept','If the story has changed who you are.',`<button class="btn" data-act="msHC">Edit</button>`),
+    row('Extreme consequence','If you have one, rename it to show you’ve moved past the worst of it.')];
+  const list=(t,a)=>`<p class="msub">${t}</p><ul class="msl">${a.join('')}</ul>`;
+  let body=ms==='minor'?list('Choose one',minor)
+    :ms==='significant'?list('Significant benefits',sig)+list('Plus one minor benefit',minor)
+    :list('Major benefits',maj)+list('Significant benefits',sig)+list('Plus one minor benefit',minor);
+  $('#mdl').innerHTML=`<div class="mh"><div><b>Milestones</b><span>Fate Core advancement</span></div><button class="x" data-act="mClose" aria-label="Close">×</button></div>
+  <div class="mtabs" role="group" aria-label="Milestone type">${Object.entries(MS).map(([k,v])=>`<button data-act="msTab" data-k="${k}" aria-pressed="${k===ms}">${v.l}</button>`).join('')}</div>
+  <p class="hint">${MS[ms].when}</p>${body}
+  <div class="mdone"><div><b>${msDone.length?'Done so far':'Log it'}</b><span>${msDone.length?esc(msDone.join(' · ')):'Save this milestone as a note so the advancement history stays with the character.'}</span></div><button class="btn pri" data-act="msLog">Log in notes</button></div>`;
+}
+function msGo(sec,fn){closeModal();if(S.mode==='play')S.mode='build';done();const el=$(`[data-sec="${sec}"]`);if(el)el.scrollIntoView({block:'start',behavior:'smooth'});if(fn)setTimeout(fn,350)}
+
+/* ---------- dice ---------- */
+const rollD=()=>Array.from({length:4},()=>Math.floor(Math.random()*3)-1);
+function roll(label,base){R={label,base,d:rollD(),log:[]};renderRoll(true)}
+function rmod(kind,amt,reroll){
+  const c=C();
+  if(kind==='fp'){if(c.fp<1)return;c.fp--;save();upd()}
+  const e={kind,amt:reroll?0:amt};
+  if(reroll){e.prevD=R.d;R.d=rollD()}
+  R.log.push(e);renderRoll(!!reroll);
+}
+function rundo(){
+  const e=R.log.pop();if(!e)return;
+  if(e.prevD)R.d=e.prevD;
+  if(e.kind==='fp'){C().fp++;save();upd()}
+  renderRoll(false);
+}
+function renderRoll(anim){
+  const c=C(),sum=R.d.reduce((a,v)=>a+v,0);
+  const by=k=>R.log.filter(e=>e.kind===k).reduce((a,e)=>a+e.amt,0);
+  const inv=by('fp'),fr=by('free'),st=by('stunt'),rr=R.log.filter(e=>e.prevD).length,tot=R.base+sum+inv+fr+st;
+  const parts=[`Dice ${sg(sum)}`,R.label?`${esc(R.label)} ${sg(R.base)}`:'',inv?`invoked ${sg(inv)}`:'',fr?`free invokes ${sg(fr)}`:'',st?`stunts ${sg(st)}`:'',rr?`rerolled ×${rr}`:''].filter(Boolean);
+  const no=c.fp<1?' disabled':'';
+  const el=$('#roll');
+  el.innerHTML=`<div class="rlh"><span>${R.label?`${esc(R.label)} · ${lad(R.base)}`:'Fate dice'}</span><button class="x" data-act="rollClose" aria-label="Close roll">×</button></div>
+  <div class="rlb"><div class="dice">${R.d.map((v,k)=>`<span class="die${v>0?' p':v<0?' m':''}${anim?' spin':''}" style="animation-delay:${k*70}ms" aria-label="${v>0?'plus':v<0?'minus':'blank'}">${v>0?'+':v<0?'−':''}</span>`).join('')}</div>
+  <div class="rlt"><b>${sg(tot)}</b><span>${nm(tot)}</span></div></div>
+  <p class="rlx">${parts.join(' · ')}</p>
+  <div class="rrows">
+    <span class="rl">Fate point<small>${c.fp} left</small></span><button data-act="rmod" data-k="fp" data-v="2"${no} aria-label="Spend a fate point for +2">+2</button><button data-act="rmod" data-k="fp" data-r="1"${no} aria-label="Spend a fate point to reroll">Reroll</button>
+    <span class="rl">Free invoke<small>no cost</small></span><button data-act="rmod" data-k="free" data-v="2" aria-label="Free invoke for +2">+2</button><button data-act="rmod" data-k="free" data-r="1" aria-label="Free invoke to reroll">Reroll</button>
+    <span class="rl">Stunt<small>bonus</small></span><button class="st" data-act="rmod" data-k="stunt" data-v="1" aria-label="Add +1 from a stunt">+1</button><button class="st" data-act="rmod" data-k="stunt" data-v="2" aria-label="Add +2 from a stunt">+2</button>
+  </div>
+  <div class="rft"><button class="tbtn" data-act="rUndo"${R.log.length?'':' disabled'}>Undo last</button><button class="tbtn" data-act="rAgain">New roll</button></div>`;
+  el.classList.add('open');
+}
+
+/* ---------- print ---------- */
+const fileBase=()=>((C().name||'fate-character').normalize('NFKD').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()||'fate-character')+'-sheet';
+function snapshot(){
+  const c=C(),pm=S.mode;let body;
+  S.mode='play';
+  try{body=sheetHTML(c)}finally{S.mode=pm}
+  const css=$('#css').textContent.replace(/@media print/g,'@media all');
+  return`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(c.name||'Fate character')} · Fate Core sheet</title>${$('#fontlink').outerHTML}<style>${css}</style></head><body class="play"><main class="sheet">${body}</main><script>addEventListener('load',function(){setTimeout(function(){window.print()},600)})<\/script></body></html>`;
+}
+function doPrint(){
+  openDrawer(false);
+  let framed=true;try{framed=window.self!==window.top}catch(e){}
+  if(!framed){setTimeout(()=>window.print(),280);return}
+  if(DL){
+    DL.save({filename:fileBase()+'.html',data:snapshot()})
+      .then(()=>toast('Printable sheet saved. Open it to print or save as PDF.'))
+      .catch(err=>{const code=err&&err.code;toast(code==='declined'?'Save cancelled.':code==='host_unavailable'?'This app can’t save files. Open the sheet in a browser to print.':'Couldn’t save the printable sheet here.')});
+    return;
+  }
+  const t=Date.now();try{window.print()}catch(e){}
+  if(Date.now()-t<300)toast('Printing is blocked in this viewer. Open the app in its own browser tab to print.');
+}
+
+/* ---------- events ---------- */
+const done=()=>{save();render()};
+function setFrom(el){
+  const a=el.dataset.a,f=el.dataset.f;
+  let o=C();if(a)for(const k of a.split('.'))o=o[k];
+  if(!o)return;
+  let v;
+  if(el.type==='checkbox')v=el.checked;
+  else if(el.isContentEditable){v=el.textContent;if(!v.trim()&&el.innerHTML)el.innerHTML=''}
+  else v=el.value;
+  if('num' in el.dataset&&typeof v==='string'){
+    if(v.trim()===''&&'null' in el.dataset)v=null;
+    else{v=parseInt(v,10);if(isNaN(v))v='null' in el.dataset?null:0}
+  }
+  if(f==='type'&&v==='free'&&o.type!=='free'&&!o.text.trim()&&(o.because||o.when||o.effect))o.text=compose(o);
+  if(a==='set'&&f==='powered')o.cap=v?Math.max(o.cap,6):4;
+  o[f]=v;
+  if(!a&&f==='name')C().sample=false;
+  save();
+}
+function focusLast(sec){
+  const cs=$$(`[data-sec="${sec}"] .card`),el=cs.length&&cs[cs.length-1].querySelector('.cname');
+  if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}
+}
+document.addEventListener('input',e=>{
+  const el=e.target;if(!el.dataset||el.dataset.f===undefined)return;
+  if(el.tagName==='SELECT'||el.type==='checkbox')return;
+  setFrom(el);
+  if(el.tagName==='TEXTAREA'&&el.classList.contains('grow'))grow(el);
+  upd();
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.addcomp!==undefined){if(el.value){C().extras[+el.dataset.addcomp].comps.push(mk(el.value));done()}return}
+  if(el.dataset.f===undefined)return;
+  if(el.tagName==='SELECT'||el.type==='checkbox'){setFrom(el);if('rr' in el.dataset)render();else upd()}
+});
+document.addEventListener('focusout',e=>{if(e.target.id==='refVal')setTimeout(upd)});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  const fm=e.target.dataset.form;
+  if(fm==='join'){const v=$('#joinCode').value.trim();if(v)joinCamp(v);return}
+  if(fm==='camp'){const v=$('#campName').value.trim();if(v)createCamp(v);return}
+  if(fm!=='custom')return;
+  const inp=$('#newSkill'),v=inp.value.trim().replace(/\s+/g,' ');if(!v)return;
+  const c=C(),ex=allSkills(c).find(n=>n.toLowerCase()===v.toLowerCase());
+  if(!ex)c.custom.push(v);
+  doPick(ex||v);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeModal();openDrawer(false);if(R){R=null;$('#roll').classList.remove('open')}}
+  if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('bl')){e.preventDefault();e.target.blur()}
+});
+document.addEventListener('paste',e=>{
+  const n=e.target.nodeType===3?e.target.parentElement:e.target,t=n&&n.closest&&n.closest('.bl');if(!t)return;
+  e.preventDefault();
+  const txt=((e.clipboardData||window.clipboardData).getData('text')||'').replace(/\s+/g,' ');
+  document.execCommand('insertText',false,txt);
+});
+let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>$$('#sheet textarea.grow').forEach(grow),150)});
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const c=C(),d=t.dataset,i=+d.i;
+  switch(d.act){
+    case'menu':openDrawer(true);break;
+    case'closeMenu':openDrawer(false);break;
+    case'mode':S.mode=d.m;closeModal();save(false);render();break;
+    case'dice':roll('',0);break;
+    case'slot':if(!B()){if(i>=0)roll(c.skills[i].n,c.skills[i].r)}else openPicker(+d.r,i);break;
+    case'pick':doPick(d.n);break;
+    case'pRoll':{const s=c.skills[pick.i];closeModal();roll(s.n,s.r);break}
+    case'pMove':{const s=c.skills[pick.i];s.r=Math.min(maxR(),Math.max(1,s.r+(+d.d)));if(s.r>c.set.cap){c.set.cap=s.r;toast(`Skill cap raised to ${lad(s.r)}. That’s a major milestone advance.`)}c.skills.splice(pick.i,1);c.skills.push(s);pick={r:s.r,i:c.skills.length-1};done();renderPicker();break}
+    case'pDel':c.skills.splice(pick.i,1);closeModal();done();break;
+    case'delCustom':{const n=c.custom[+d.k],curN=pick&&pick.i>=0?c.skills[pick.i].n:null;c.custom.splice(+d.k,1);c.skills=c.skills.filter(s=>s.n!==n);if(pick)pick.i=curN?c.skills.findIndex(s=>s.n===curN):-1;done();if(pick)renderPicker();break}
+    case'mClose':closeModal();break;
+    case'addAspect':c.aspects.push({id:uid(),l:'',t:''});done();{const l=$$('.asp textarea');l.length&&l[l.length-1].focus()}break;
+    case'delAspect':c.aspects.splice(i,1);done();break;
+    case'addStunt':c.stunts.push(newStunt(d.k));done();focusLast('stunts');break;
+    case'delStunt':c.stunts.splice(i,1);done();break;
+    case'addExtra':c.extras.push(newExtra(d.k));done();focusLast('extras');break;
+    case'delExtra':c.extras.splice(i,1);done();break;
+    case'delComp':c.extras[i].comps.splice(+d.j,1);done();break;
+    case'xboxes':{const x=c.extras[i].comps[+d.j],n=Math.min(8,Math.max(1,x.b.length+(+d.d)));x.b=x.b.slice(0,n);while(x.b.length<n)x.b.push(0);done();break}
+    case'xstress':{const x=c.extras[i].comps[+d.j];x.b[+d.v]=x.b[+d.v]?0:1;done();break}
+    case'stress':c.stress[d.k][+d.v]=c.stress[d.k][+d.v]?0:1;done();break;
+    case'clearStress':c.stress={p:[0,0,0,0],m:[0,0,0,0]};c.extras.forEach(x=>x.comps.forEach(k=>{if(k.k==='stress')k.b=k.b.map(()=>0)}));done();toast('Stress cleared');break;
+    case'cqRec':c.cq[d.k].rec=!c.cq[d.k].rec;done();break;
+    case'cqClear':c.cq[d.k]={t:'',rec:false};done();break;
+    case'fp':c.fp=Math.max(0,c.fp+(+d.d));save();upd();break;
+    case'fpReset':{const v=Math.max(1,refreshInfo(c).val);if(c.fp>v)toast(`You keep all ${c.fp}: extra fate points carry over.`);c.fp=Math.max(c.fp,v);save();upd();break}
+    case'refAuto':c.ro=null;done();break;
+    case'char':S.cur=d.id;openDrawer(false);save(false);render();scrollTo(0,0);break;
+    case'newChar':{const n=newChar();S.list.push(n);S.cur=n.id;S.mode='build';openDrawer(false);done();scrollTo(0,0);setTimeout(()=>{const f=$('#f-name');f&&f.focus()},260);break}
+    case'dupChar':{const n=JSON.parse(JSON.stringify(c));n.id=cuid();n.sample=false;n.synced=false;n.name=(c.name||'Unnamed')+' (copy)';S.list.splice(S.list.indexOf(c)+1,0,n);S.cur=n.id;done();renderDrawer();toast('Character duplicated');break}
+    case'delChar':
+      if(!delArm){delArm=1;renderDrawer();setTimeout(()=>{if(delArm){delArm=0;if($('#drw').classList.contains('open'))renderDrawer()}},3500);break}
+      delArm=0;cloudForget(c);S.list=S.list.filter(x=>x!==c);if(!S.list.length){S.list.push(newChar());S.cur=S.list[0].id;done()}else{S.cur=S.list[0].id;save(false);render()}renderDrawer();toast('Character deleted');break;
+    case'print':doPrint();break;
+    case'msOpen':openDrawer(false);openMs();break;
+    case'msTab':ms=d.k;renderMs();break;
+    case'msSkills':msGo('skills');break;
+    case'msStunt':c.stunts.push(newStunt('bonus'));msDone.push('Bought a new stunt');closeModal();if(S.mode==='play')S.mode='build';done();focusLast('stunts');break;
+    case'msRec':c.cq[d.k].rec=true;msDone.push(`Started recovery: ${c.cq[d.k].t}`);done();renderMs();break;
+    case'msRefresh':c.set.base++;if(c.ro!=null)c.ro++;msDone.push(`+1 refresh (now ${refreshInfo(c).val})`);done();renderMs();break;
+    case'msCap':c.set.cap=Math.min(8,c.set.cap+1);msDone.push(`Skill cap raised to ${lad(c.set.cap)}`);done();renderMs();break;
+    case'msHC':msGo('aspects',()=>{const t=$('[data-sec="aspects"] textarea');t&&t.focus()});break;
+    case'msLog':{c.notes.unshift({id:uid(),at:Date.now(),title:`${MS[ms].l} milestone`,body:msDone.length?msDone.join('\n')+'\n':''});c.notesOpen=true;msDone=[];closeModal();done();
+      const n=$('[data-sec="notes"] .note .nta');if(n){n.scrollIntoView({block:'center'});n.focus({preventScroll:true});n.setSelectionRange(n.value.length,n.value.length)}toast('Milestone logged in notes');break}
+    case'toggleNotes':c.notesOpen=c.notesOpen===false;done();break;
+    case'addNote':c.notes.unshift({id:uid(),at:Date.now(),title:'',body:''});c.notesOpen=true;done();{const f=$('[data-sec="notes"] .note .cname');if(f){f.scrollIntoView({block:'center'});f.focus({preventScroll:true})}}break;
+    case'delNote':
+      if(noteArm!==d.id){$$('.ndel.arm').forEach(x=>{x.classList.remove('arm');x.textContent='×'});noteArm=d.id;t.classList.add('arm');t.textContent='Delete?';setTimeout(()=>{if(noteArm===d.id){noteArm='';t.classList.remove('arm');t.textContent='×'}},3500);break}
+      noteArm='';c.notes=c.notes.filter(x=>x.id!==d.id);done();toast('Note deleted');break;
+    case'rmod':rmod(d.k,+d.v||0,!!d.r);break;
+    case'rUndo':rundo();break;
+    case'rAgain':roll(R.label,R.base);break;
+    case'rollClose':R=null;$('#roll').classList.remove('open');break;
+    case'signIn':signIn(d.p);break;
+    case'signOut':signOut();break;
+    case'impOpen':openDrawer(false);offerImport(true);break;
+    case'impYes':importGuest();break;
+    case'impNo':S.noImport=true;save(false);closeModal();if(!S.list.length){S.list.push(newChar());S.cur=S.list[0].id;done()}break;
+    case'leaveCamp':
+      if(leaveArm!==d.id){leaveArm=d.id;renderDrawer();setTimeout(()=>{if(leaveArm===d.id){leaveArm='';if($('#drw').classList.contains('open'))renderDrawer()}},3500);break}
+      leaveArm='';leaveCamp(d.id);break;
+  }
+});
+
+/* ---------- online: Supabase sign-in, sync and campaigns ---------- */
+const SUPA_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
+const CFG=window.FATE_CONFIG||{};
+const ONLINE=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+let SB=null,USER=null,authSeq=0;
+const CLOUD={st:'off',msg:'',dirty:new Map(),t:0,busy:false,camps:[],pulledAt:0};
+const ST={saved:'Saved online',saving:'Saving…',loading:'Loading…',offline:'Offline, will sync',error:'Sync problem'};
+const campName=id=>{const k=id&&CLOUD.camps.find(x=>x.id===id);return k?k.name:''};
+function setSt(st,msg){CLOUD.st=st;CLOUD.msg=msg||'';const el=$('#sync');if(!el)return;el.hidden=!USER;el.className='sync '+st;el.title=CLOUD.msg||ST[st]||'';el.querySelector('span').textContent=ST[st]||'';const a=$('#acctSt');if(a)a.textContent=ST[st]||''}
+function markDirty(id){if(!USER||!id)return;CLOUD.dirty.set(id,(CLOUD.dirty.get(id)||0)+1);schedulePush()}
+function schedulePush(ms){clearTimeout(CLOUD.t);CLOUD.t=setTimeout(push,ms==null?1200:ms);if(CLOUD.st!=='offline'&&CLOUD.st!=='loading')setSt('saving')}
+const rowOf=(c,uid)=>({id:c.id,owner_id:uid,campaign_id:c.campaign||null,name:String(c.name||'').slice(0,200),data:c,updated_at:new Date(c.upd||Date.now()).toISOString()});
+async function push(){
+  if(!SB||!USER)return;
+  if(CLOUD.busy){schedulePush(600);return}
+  const delq=S.delq||[],snap=[...CLOUD.dirty.entries()];
+  if(!snap.length&&!delq.length){setSt('saved');return}
+  if(!navigator.onLine){setSt('offline');return}
+  CLOUD.busy=true;const uid=USER.id;let err=null;
+  try{
+    if(delq.length){const ids=delq.slice();const r=await SB.from('characters').delete().in('id',ids);if(r.error)err=r.error;else S.delq=(S.delq||[]).filter(x=>!ids.includes(x))}
+    const rows=snap.map(([id])=>S.list.find(x=>x.id===id)).filter(Boolean).map(c=>rowOf(c,uid));
+    if(!err&&rows.length){const r=await SB.from('characters').upsert(rows);if(r.error)err=r.error}
+  }catch(e){err=e}
+  CLOUD.busy=false;
+  if(!USER||USER.id!==uid)return;
+  if(err){setSt(navigator.onLine?'error':'offline',err.message||String(err));clearTimeout(CLOUD.t);CLOUD.t=setTimeout(push,15000);return}
+  for(const[id,v]of snap){if(CLOUD.dirty.get(id)===v)CLOUD.dirty.delete(id);const c=S.list.find(x=>x.id===id);if(c)c.synced=true}
+  save(false);
+  if(CLOUD.dirty.size)schedulePush(300);else setSt('saved');
+}
+function cloudForget(c){CLOUD.dirty.delete(c.id);if(USER&&c.synced){S.delq=(S.delq||[]).concat(c.id);schedulePush(200)}}
+async function pull(){
+  const r=await SB.from('characters').select('id,name,data,campaign_id,updated_at').eq('owner_id',USER.id);
+  if(r.error){setSt(navigator.onLine?'error':'offline',r.error.message);return false}
+  const seen=new Set(),dq=S.delq||[];let changed=false;
+  for(const row of r.data||[]){
+    if(dq.includes(row.id))continue;
+    seen.add(row.id);
+    const t=Date.parse(row.updated_at)||0,i=S.list.findIndex(c=>c.id===row.id);
+    const fresh=fix({...(row.data||{}),id:row.id,campaign:row.campaign_id,upd:t,synced:true});
+    if(i<0){S.list.push(fresh);changed=true}
+    else if(!CLOUD.dirty.has(row.id)&&t>(S.list[i].upd||0)+500){S.list[i]=fresh;changed=true}
+    else S.list[i].synced=true;
+  }
+  S.list=S.list.filter(c=>{
+    if(seen.has(c.id))return true;
+    if(c.synced&&!CLOUD.dirty.has(c.id)){changed=true;return false}
+    if(!isUUID(c.id)){const old=c.id;c.id=cuid();if(S.cur===old)S.cur=c.id}
+    c.upd=c.upd||Date.now();CLOUD.dirty.set(c.id,(CLOUD.dirty.get(c.id)||0)+1);return true;
+  });
+  CLOUD.pulledAt=Date.now();
+  return changed;
+}
+async function loadCamps(){
+  const r=await SB.from('campaign_members').select('role,campaign:campaigns(id,name,code)').eq('user_id',USER.id);
+  if(!r.error)CLOUD.camps=(r.data||[]).filter(x=>x.campaign).map(x=>({...x.campaign,role:x.role})).sort((a,b)=>a.name.localeCompare(b.name));
+}
+const importable=()=>{if(!USER)return[];const g=load(KEY);return g?g.list.filter(c=>!c.sample):[]};
+async function setUser(user){
+  if((user&&user.id)===(USER&&USER.id))return;
+  const seq=++authSeq;
+  flush();clearTimeout(CLOUD.t);CLOUD.dirty.clear();CLOUD.camps=[];
+  USER=user||null;
+  if(USER){
+    LK=KEY+':'+USER.id;
+    S=load(LK)||{v:1,cur:null,mode:'build',list:[]};
+    S.list.forEach(fix);
+    setSt('loading');
+    if(S.list.length){if(!S.list.some(c=>c.id===S.cur))S.cur=S.list[0].id;render()}
+    const ok=await pull().then(()=>true,()=>false);if(seq!==authSeq)return;
+    await loadCamps().catch(()=>{});if(seq!==authSeq)return;
+    const imp=importable();
+    if(!S.list.length&&!imp.length){const n=newChar();n.upd=Date.now();S.list.push(n);CLOUD.dirty.set(n.id,1)}
+    if(S.list.length&&!S.list.some(c=>c.id===S.cur))S.cur=S.list[0].id;
+    if(S.list.length){save(false);render()}
+    if(CLOUD.st==='loading')setSt('saved');
+    if(CLOUD.dirty.size)schedulePush(200);
+    if(imp.length&&(!S.noImport||!S.list.length))offerImport();
+  }else{
+    LK=KEY;
+    S=load(KEY)||seed();S.list.forEach(fix);
+    if(!S.list.some(c=>c.id===S.cur))S.cur=S.list[0].id;
+    setSt('off');render();
+  }
+  if(S.list.length&&$('#drw').classList.contains('open'))renderDrawer();
+}
+function offerImport(){
+  const list=importable();if(!list.length)return;
+  pick=null;
+  $('#mdl').innerHTML=`<div class="mh"><div><b>Characters on this device</b><span>Saved here without an account</span></div><button class="x" data-act="impNo" aria-label="Not now">×</button></div>
+  <p class="hint">Add them to your account so they sync online and can join campaigns. They move out of this device’s guest list.</p>
+  <ul class="msl" style="margin-top:10px">${list.map(c=>`<li class="msi"><div><b>${esc(c.name||'Unnamed character')}</b><span>${esc((c.aspects&&c.aspects[0]&&c.aspects[0].t)||'No high concept yet')}</span></div></li>`).join('')}</ul>
+  <div class="mact"><button class="btn pri" data-act="impYes">Add ${list.length} to my account</button><button class="btn" data-act="impNo">Not now</button></div>`;
+  $('#mdl').setAttribute('aria-label','Import characters');$('#mdl').classList.add('open');$('#ov2').classList.add('open');
+}
+function importGuest(){
+  const g=load(KEY);if(!g||!USER){closeModal();return}
+  const moving=g.list.filter(c=>!c.sample);
+  moving.forEach(c=>{const n=fix(JSON.parse(JSON.stringify(c)));n.id=cuid();n.synced=false;n.campaign=null;n.upd=Date.now();S.list.push(n);CLOUD.dirty.set(n.id,1)});
+  g.list=g.list.filter(c=>c.sample);
+  try{if(g.list.length){g.cur=g.list[0].id;localStorage.setItem(KEY,JSON.stringify(g))}else localStorage.removeItem(KEY)}catch(e){}
+  if(moving.length)S.cur=S.list[S.list.length-moving.length].id;
+  closeModal();save(false);render();schedulePush(200);
+  toast(`${moving.length} character${moving.length===1?'':'s'} added to your account`);
+}
+async function signIn(provider){
+  if(!SB){toast('Online sign-in isn’t available right now.');return}
+  const r=await SB.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+location.pathname}});
+  if(r.error)toast(r.error.message);
+}
+async function signOut(){
+  if(!USER||!SB)return;
+  if(CLOUD.dirty.size||(S.delq&&S.delq.length)){clearTimeout(CLOUD.t);await push()}
+  if((CLOUD.dirty.size||(S.delq&&S.delq.length))&&!outArm){outArm=1;renderDrawer();toast('Some changes haven’t reached the cloud. Tap Sign out again to sign out anyway.');setTimeout(()=>{outArm=0},5000);return}
+  outArm=0;const uid=USER.id;
+  openDrawer(false);
+  await setUser(null);
+  try{localStorage.removeItem(KEY+':'+uid)}catch(e){}
+  try{await SB.auth.signOut()}catch(e){}
+  toast('Signed out. Your characters stay safe in your account.');
+}
+async function joinCamp(code){
+  const r=await SB.rpc('join_campaign',{p_code:code});
+  if(r.error){toast(r.error.message);return}
+  await loadCamps();
+  const c=C();if(c&&!c.campaign){c.campaign=r.data.id;save()}
+  render();renderDrawer();toast(`Joined ${r.data.name}`);
+}
+async function createCamp(name){
+  const r=await SB.rpc('create_campaign',{p_name:name});
+  if(r.error){toast(r.error.message);return}
+  await loadCamps();renderDrawer();toast(`Campaign created. Join code: ${r.data.code}`);
+}
+async function leaveCamp(id){
+  const r=await SB.rpc('leave_campaign',{p_campaign:id});
+  if(r.error){toast(r.error.message);return}
+  S.list.forEach(c=>{if(c.campaign===id){c.campaign=null;c.upd=Date.now();CLOUD.dirty.set(c.id,(CLOUD.dirty.get(c.id)||0)+1)}});
+  await loadCamps();save(false);render();renderDrawer();schedulePush(200);toast('Left the campaign');
+}
+function accountHTML(c){
+  if(!ONLINE)return'';
+  if(!USER)return`<section><div class="bar">Account</div>
+    <p class="hint" style="margin:0 0 10px">Sign in to keep your characters online, use them on any device and join your GM’s campaign.</p>
+    <div class="btns col"><button class="btn sso g" data-act="signIn" data-p="google">Continue with Google</button><button class="btn sso d" data-act="signIn" data-p="discord">Continue with Discord</button></div>
+    <p class="hint">Without an account, characters stay in this browser only.</p></section>`;
+  const m=USER.user_metadata||{},cc=m.custom_claims||{},name=m.full_name||cc.global_name||m.name||m.user_name||(USER.email||'Player').split('@')[0];
+  const prov=(USER.app_metadata&&USER.app_metadata.provider)||'',av=m.avatar_url||m.picture||'',imp=importable().length;
+  return`<section><div class="bar">Account</div>
+    <div class="acct">${/^https:\/\//.test(av)?`<img src="${esc(av)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc((name[0]||'?').toUpperCase())}</span>`}<div><b>${esc(name)}</b><span>${prov?`${esc(prov[0].toUpperCase()+prov.slice(1))} · `:''}<em id="acctSt" style="font-style:normal">${esc(ST[CLOUD.st]||'')}</em></span></div></div>
+    ${imp?`<button class="btn wide" data-act="impOpen" style="margin-bottom:8px">Add ${imp} character${imp===1?'':'s'} from this device</button>`:''}
+    <button class="btn" data-act="signOut">${outArm?'Tap again to sign out':'Sign out'}</button></section>`;
+}
+function campaignsHTML(c){
+  if(!ONLINE||!USER)return'';
+  return`<section><div class="bar">Campaigns</div>
+    <label class="setr"><span>${esc(c.name||'This character')} plays in</span><select data-f="campaign" data-rr aria-label="Campaign for this character"><option value="">No campaign</option>${CLOUD.camps.map(k=>`<option value="${esc(k.id)}"${k.id===c.campaign?' selected':''}>${esc(k.name)}</option>`).join('')}</select></label>
+    ${CLOUD.camps.length?`<ul class="cl">${CLOUD.camps.map(k=>`<li><div><b>${esc(k.name)}</b><span>${k.role==='gm'?'You run this · code':'Code'} <code>${esc(k.code)}</code></span></div>${k.role==='gm'?'':`<button class="tbtn" data-act="leaveCamp" data-id="${esc(k.id)}">${leaveArm===k.id?'Tap to leave':'Leave'}</button>`}</li>`).join('')}</ul>`:'<p class="hint" style="margin:0 0 4px">No campaigns yet. Ask your GM for a join code.</p>'}
+    <form class="addc" data-form="join"><input id="joinCode" placeholder="Join code from your GM" maxlength="12" autocomplete="off" autocapitalize="characters" aria-label="Join code"><button class="btn pri">Join</button></form>
+    <details class="gmx"><summary>Running a game?</summary><form class="addc" data-form="camp"><input id="campName" placeholder="Campaign name" maxlength="80" aria-label="Campaign name"><button class="btn">Create</button></form><p class="hint">You’ll get a code to share with your players. The GM app will manage campaigns later.</p></details>
+  </section>`;
+}
+function loadScript(src){return new Promise((ok,no)=>{if(window.supabase&&window.supabase.createClient)return ok();const t=document.createElement('script');t.src=src;t.onload=()=>ok();t.onerror=()=>no(new Error('load'));document.head.appendChild(t)})}
+async function cloudInit(){
+  const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
+  const oauthErr=q.get('error_description')||h.get('error_description');
+  if(q.get('code'))toast('Signing you in…');
+  try{await loadScript(SUPA_JS)}catch(e){toast('Couldn’t reach the sign-in service. Working offline for now.');return}
+  SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  SB.auth.onAuthStateChange((ev,session)=>{
+    setTimeout(()=>{
+      setUser(session&&session.user||null);
+      if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'){if(/[?&](code|error)=/.test(location.search)||/access_token|error=/.test(location.hash))history.replaceState(null,'',location.pathname)}
+    },0);
+  });
+  if(oauthErr)toast(oauthErr);
+  addEventListener('online',()=>{if(USER&&(CLOUD.dirty.size||(S.delq&&S.delq.length)))push()});
+  document.addEventListener('visibilitychange',async()=>{
+    if(document.visibilityState!=='visible'||!USER||CLOUD.busy||CLOUD.dirty.size||Date.now()-CLOUD.pulledAt<30000)return;
+    const uid=USER.id;const changed=await pull().catch(()=>false);
+    if(USER&&USER.id===uid&&changed){if(!S.list.some(c=>c.id===S.cur))S.cur=S.list[0].id;save(false);render()}
+    if(CLOUD.dirty.size)schedulePush(200);
+  });
+}
+
+/* ---------- boot ---------- */
+try{const cl=window.claude;if(cl&&cl.use)cl.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+const start=d=>{
+  S=load()||((d&&Array.isArray(d.list)&&d.list.length)?d:seed());
+  S.list.forEach(fix);
+  if(!S.list.some(c=>c.id===S.cur))S.cur=S.list[0].id;
+  if(S.mode!=='play')S.mode='build';
+  render();
+};
+try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>S)}catch(e){}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||null);
+if(ONLINE)cloudInit();
+}
+</script>
+</body>
+</html>
