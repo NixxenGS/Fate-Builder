@@ -471,6 +471,26 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
 @media (max-width:420px){.tabs{padding:0 8px}.tabs button{padding:0 7px;font-size:16px}.tabs button .n{display:none}}
 
 #main.sheet{display:block}
+.dls{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.dl.gm{border-style:dashed}
+.dl.new{border-color:var(--ember)}
+.dl.hid{opacity:.65}
+.dlm b{display:block;font:700 17px/1.2 var(--cond)}
+.dlm span{display:block;font-size:13px;color:var(--mute)}
+.dld{display:flex;gap:3px}
+.dld i{width:22px;height:22px;border-radius:5px;background:#ededee;color:#111;display:grid;place-items:center;font:800 17px/1 var(--cond);font-style:normal}
+.dld i.p{background:var(--ember);color:#1a0900}
+.dld i.m{background:#2c2c32;color:#fff;border:1px solid var(--line2)}
+.dlt{text-align:right;min-width:64px}
+.dlt b{display:block;font:800 26px/1 var(--cond)}
+.dlt span{font-size:13px;color:var(--mute)}
+.dlx{grid-column:1/-1;margin:0;font-size:13px;color:var(--mute)}
+.dlm .gmt{display:inline-block}
+.gmt{font:600 12px/1.6 var(--sans);color:var(--ember2);border:1px solid var(--line2);border-radius:9px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.glog{margin-top:30px}
+.glog .cf{justify-content:space-between}
+@media (max-width:420px){.dl{grid-template-columns:minmax(0,1fr) auto}.dld{grid-column:1/-1;order:3}}
 </style>
 </head>
 <body>
@@ -524,10 +544,10 @@ const fmtDate=t=>{try{return new Date(t).toLocaleDateString(undefined,{weekday:'
 const CFG=window.FATE_CONFIG||{};
 const ONLINE=!!(CFG.supabaseUrl&&CFG.supabaseKey);
 const SUPA_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
-let SB=null,USER=null,CH=null,CAMPS=[],CID=null,CAMP=null,TAB='party',PARTY=[],MEMBERS=[],PROF={},SCENE=[],EVENTS=[],G=null;
+let SB=null,USER=null,CH=null,CAMPS=[],CID=null,CAMP=null,TAB='party',PARTY=[],MEMBERS=[],PROF={},SCENE=[],EVENTS=[],ROLLS=[],G=null,LOGOPEN=true;
 let authReady=false,gT=0,R=null,arm='',armT=0,live=false,loading=false,authSeq=0,CTYPE='physical',CSEL=null,tT=0;
 const OPEN=new Set(),soonT={},typeT={};
-try{CID=localStorage.getItem('fategm-cid');TAB=localStorage.getItem('fategm-tab')||'party'}catch(e){}
+try{CID=localStorage.getItem('fategm-cid');TAB=localStorage.getItem('fategm-tab')||'party';LOGOPEN=localStorage.getItem('fategm-log')!=='0'}catch(e){}
 
 /* ---------- status ---------- */
 const STX={live:'Live',saving:'Saving…',saved:'Saved',offline:'Offline',error:'Sync problem',loading:'Loading…'};
@@ -568,6 +588,10 @@ async function loadEvents(){
   const r=await SB.from('campaign_events').select('*').eq('campaign_id',CID).order('created_at',{ascending:false}).limit(20);
   if(!r.error)EVENTS=r.data||[];
 }
+async function loadRolls(){
+  const r=await SB.from('rolls').select('id,who,label,base,dice,mods,total,gm,hidden,created_at').eq('campaign_id',CID).order('created_at',{ascending:false}).limit(40);
+  if(!r.error)ROLLS=r.data||[];
+}
 async function loadG(){
   const r=await SB.from('gm_state').select('data').eq('campaign_id',CID).maybeSingle();
   G=fixG(!r.error&&r.data?r.data.data:null);
@@ -577,7 +601,7 @@ async function openCampaign(id){
   CAMP=CAMPS.find(c=>c.id===id)||null;CSEL=null;
   loading=true;render();setSt('loading');
   await loadParty();
-  await Promise.all([loadMembers(),loadScene(),loadEvents(),loadG()]);
+  await Promise.all([loadMembers(),loadScene(),loadEvents(),loadG(),loadRolls()]);
   if(CID!==id)return;
   loading=false;subscribe();render();
 }
@@ -589,6 +613,7 @@ function soon(kind){
     else if(kind==='members')await loadMembers();
     else if(kind==='scene')await loadScene();
     else if(kind==='events')await loadEvents();
+    else if(kind==='rolls'){await loadRolls();if(cid===CID)renderGLog();return}
     if(cid===CID)render();
   },250);
 }
@@ -601,6 +626,7 @@ function subscribe(){
     .on('postgres_changes',{event:'*',schema:'public',table:'campaign_members',filter:f},()=>soon('party'))
     .on('postgres_changes',{event:'*',schema:'public',table:'scene_aspects',filter:f},()=>soon('scene'))
     .on('postgres_changes',{event:'*',schema:'public',table:'campaign_events',filter:f},()=>soon('events'))
+    .on('postgres_changes',{event:'*',schema:'public',table:'rolls',filter:f},()=>soon('rolls'))
     .subscribe(st=>{if(cid!==CID)return;live=st==='SUBSCRIBED';if(stNow!=='saving')idle()});
 }
 function saveG(){
@@ -643,7 +669,7 @@ function pcCard(ch){
   const asp=d.aspects||[],hc=asp[0]&&asp[0].t,tr=asp[1]&&asp[1].t;
   const byR={};(d.skills||[]).forEach(s=>(byR[s.r]=byR[s.r]||[]).push(s.n));
   const sk=Object.keys(byR).map(Number).sort((a,b)=>b-a).map(r=>`<p>${lad(r)}: ${esc(byR[r].join(', '))}</p>`).join('');
-  const comp=x=>x.k==='skill'?`${x.n||'Skill'} ${sg(x.r||0)}`:x.k==='rating'?`${x.kind}:${x.v}`:x.k==='stress'?`${x.n||'Stress'} ${(x.b||[]).length} boxes`:(x.t||'');
+  const comp=x=>x.k==='acts'?(()=>{const a=x.a||{},on=[['o','overcome'],['c','create an advantage'],['a','attack'],['d','defend']].filter(([k])=>a[k]).map(([,l])=>l);return on.length?`can ${on.join(', ')}${x.s?` with ${x.s}`:''}`:''})():x.k==='skill'?`${x.n||'Skill'} ${sg(x.r||0)}`:x.k==='rating'?`${x.kind}:${x.v}`:x.k==='stress'?`${x.n||'Stress'} ${(x.b||[]).length} boxes`:(x.t||'');
   const ok='pc:'+ch.id;
   return`<article class="card pc">
     <div class="pch"><div class="pcn"><b>${esc(d.name||ch.name||'Unnamed character')}</b><span>${esc(pname(ch.owner_id))}</span></div>
@@ -791,6 +817,7 @@ function render(){
   if(!gate)tabs.innerHTML=TABS.map(([t,l])=>`<button role="tab" data-act="tab" data-k="${t}" aria-selected="${t===TAB}">${l}${t==='party'&&PARTY.length?`<span class="n">${PARTY.length}</span>`:t==='npcs'&&G&&G.npcs.length?`<span class="n">${G.npcs.length}</span>`:t==='conflict'&&G&&G.conflict?'<span class="n">live</span>':''}</button>`).join('');
   let html=gate;
   if(!gate)html=loading||!G||!CAMP?'<p class="hint">Loading the campaign…</p>':TAB==='scene'?sceneView():TAB==='npcs'?npcView():TAB==='conflict'?conflictView():TAB==='session'?sessionView():partyView();
+  if(!gate&&!loading&&G&&CAMP)html+=gLogHTML();
   $('#main').innerHTML=html;
   $$('#main textarea.grow').forEach(grow);
   if(k){const n=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(n){if(val!==undefined)n.value=val;n.focus({preventScroll:true});try{n.setSelectionRange(s0,s1)}catch(e){}if(n.classList.contains('grow'))grow(n)}}
@@ -811,7 +838,34 @@ function openDrawer(o){if(o)renderDrawer();$('#drw').classList.toggle('open',o);
 
 /* ---------- dice ---------- */
 const rollD=()=>Array.from({length:4},()=>Math.floor(Math.random()*3)-1);
-function roll(label,base){R={label,base,d:rollD(),log:[]};renderRoll(true)}
+function roll(label,base,who){R={id:crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==='x'?r:(r&3|8)).toString(16)}),label,base,who:who||'GM',d:rollD(),log:[],at:Date.now(),cid:CID};renderRoll(true);recordRoll(true)}
+let logT=0;
+function recordRoll(isNew){
+  if(!R||!R.cid||!SB||!USER)return;
+  const sum=R.d.reduce((a,v)=>a+v,0),total=R.base+sum+R.log.reduce((a,e)=>a+e.amt,0);
+  const row={id:R.id,campaign_id:R.cid,user_id:USER.id,who:R.who,label:R.label,base:R.base,dice:R.d.slice(),mods:R.log.map(e=>({k:e.kind,a:e.amt,r:!!e.prevD})),total,gm:true,hidden:!!(G&&G.hideRolls)};
+  if(R.cid===CID){const i=ROLLS.findIndex(x=>x.id===row.id);if(i<0)ROLLS.unshift({...row,created_at:new Date(R.at).toISOString()});else Object.assign(ROLLS[i],row);renderGLog()}
+  if(isNew){R.ins=SB.from('rolls').insert(row).then(r=>{if(r.error)toast('Couldn’t log that roll: '+r.error.message)},()=>{})}
+  else{const ins=R.ins||Promise.resolve();clearTimeout(logT);logT=setTimeout(()=>ins.then(()=>SB.from('rolls').update({dice:row.dice,mods:row.mods,total:row.total}).eq('id',row.id)).then(()=>{},()=>{}),350)}
+}
+const MODL={fp:'invoked',free:'free invoke',stunt:'stunt'};
+function logItems(list,fresh){
+  return list.map(x=>{
+    const sum=(x.dice||[]).reduce((a,v)=>a+v,0),mods=x.mods||[],rr=mods.filter(m=>m.r).length;
+    const bits=mods.filter(m=>!m.r&&m.a).map(m=>`${MODL[m.k]||m.k} ${sg(m.a)}`);if(rr)bits.push(`rerolled ×${rr}`);if(x.hidden)bits.push('hidden from players');
+    const when=(()=>{try{return new Date(x.created_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}catch(e){return''}})();
+    return`<li class="dl${x.gm?' gm':''}${x.hidden?' hid':''}${x.id===fresh?' new':''}"><div class="dlm"><b>${esc(x.who||'Someone')}${x.gm?'<span class="gmt">GM</span>':''}</b><span>${x.label?`${esc(x.label)} ${sg(x.base||0)}`:'Plain roll'} · dice ${sg(sum)} · ${esc(when)}</span></div>
+      <div class="dld" aria-label="Dice">${(x.dice||[]).map(v=>`<i class="${v>0?'p':v<0?'m':''}">${v>0?'+':v<0?'−':''}</i>`).join('')}</div>
+      <div class="dlt"><b>${sg(x.total||0)}</b><span>${nm(x.total||0)}</span></div>${bits.length?`<p class="dlx">${esc(bits.join(' · '))}</p>`:''}</li>`}).join('');
+}
+function gLogHTML(){
+  return`<section class="sec glog" id="glog"><button class="bar nbar" data-act="toggleLog" aria-expanded="${LOGOPEN}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>Dice log<span class="bm">${ROLLS.length?`${ROLLS.length} recent`:'Shared with the table'}</span></button>
+  <div class="nbody"${LOGOPEN?'':' hidden'}>
+    ${ROLLS.length?`<ul class="dls">${logItems(ROLLS.slice(0,40),R&&R.id)}</ul>`:'<p class="empty">No rolls yet. Player rolls show up here live, along with yours.</p>'}
+    <div class="cf"><label class="ck"><input type="checkbox" data-hiderolls${G&&G.hideRolls?' checked':''}> Hide my rolls from players</label>${ROLLS.length?`<button class="tbtn dng" data-act="clearRolls">${arm==='clearRolls'?'Tap again to clear':'Clear log'}</button>`:''}</div>
+  </div></section>`;
+}
+function renderGLog(){const el=$('#glog');if(el)el.outerHTML=gLogHTML()}
 function renderRoll(anim){
   const sum=R.d.reduce((a,v)=>a+v,0),by=k=>R.log.filter(e=>e.kind===k).reduce((a,e)=>a+e.amt,0);
   const inv=by('fp'),fr=by('free'),st=by('stunt'),rr=R.log.filter(e=>e.prevD).length,tot=R.base+sum+inv+fr+st,pool=G?G.pool:0,no=pool<1?' disabled':'';
@@ -831,9 +885,9 @@ function renderRoll(anim){
 function rmod(kind,amt,reroll){
   if(kind==='fp'){if(!G||G.pool<1)return;G.pool--;saveG();render()}
   const e={kind,amt:reroll?0:amt};if(reroll){e.prevD=R.d;R.d=rollD()}
-  R.log.push(e);renderRoll(!!reroll);
+  R.log.push(e);renderRoll(!!reroll);recordRoll(false);
 }
-function rundo(){const e=R.log.pop();if(!e)return;if(e.prevD)R.d=e.prevD;if(e.kind==='fp'&&G){G.pool++;saveG();render()}renderRoll(false)}
+function rundo(){const e=R.log.pop();if(!e)return;if(e.prevD)R.d=e.prevD;if(e.kind==='fp'&&G){G.pool++;saveG();render()}renderRoll(false);recordRoll(false)}
 
 /* ---------- auth ---------- */
 async function setUser(user){
@@ -841,7 +895,7 @@ async function setUser(user){
   authReady=true;
   const seq=++authSeq;USER=user||null;
   if(CH){try{SB.removeChannel(CH)}catch(e){}CH=null}
-  CAMPS=[];PARTY=[];MEMBERS=[];SCENE=[];EVENTS=[];G=null;CAMP=null;
+  CAMPS=[];PARTY=[];MEMBERS=[];SCENE=[];EVENTS=[];ROLLS=[];G=null;CAMP=null;
   if(!USER){CID=null;render();setSt('off');return}
   loading=true;render();setSt('loading');
   await loadCamps();if(seq!==authSeq)return;
@@ -878,6 +932,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const el=e.target;
   if(el.dataset.np&&el.tagName==='SELECT'){const n=npcOf(el.dataset.np);if(!n)return;setPath(n,el.dataset.p,'num' in el.dataset?parseInt(el.value,10):el.value);saveG();render();return}
+  if(el.dataset.hiderolls!==undefined){G.hideRolls=el.checked;saveG();return}
   if(el.dataset.cref){if(!CSEL)CSEL=new Set();el.checked?CSEL.add(el.dataset.cref):CSEL.delete(el.dataset.cref);return}
   if(el.dataset.np&&'num' in el.dataset)render();
 });
@@ -907,7 +962,11 @@ document.addEventListener('click',async e=>{
       toast(`Deleted ${CAMP?CAMP.name:'the campaign'}`);CID=null;try{localStorage.removeItem('fategm-cid')}catch(err){}
       await loadCamps();openDrawer(false);if(CAMPS.length)openCampaign(CAMPS[0].id);else render()}break;
     case'copyCode':try{await navigator.clipboard.writeText(CAMP.code);toast('Join code copied')}catch(err){toast(`Join code: ${CAMP.code}`)}break;
-    case'dice':roll('',0);break;
+    case'dice':roll('',0,'GM');break;
+    case'toggleLog':LOGOPEN=!LOGOPEN;try{localStorage.setItem('fategm-log',LOGOPEN?'1':'0')}catch(err){}renderGLog();break;
+    case'clearRolls':
+      if(arm!=='clearRolls'){armIt('clearRolls');renderGLog();break}
+      arm='';{ROLLS=[];renderGLog();const r=await SB.from('rolls').delete().eq('campaign_id',CID);if(r.error)toast(r.error.message);else toast('Dice log cleared')}break;
     /* party */
     case'pcFp':{const ch=PARTY.find(c=>c.id===d.id);if(ch)setPlay(ch.id,{fp:Math.max(0,(ch.data.fp||0)+(+d.d))});break}
     case'pcStress':{const ch=PARTY.find(c=>c.id===d.id);if(!ch)break;const st=JSON.parse(JSON.stringify(ch.data.stress||{p:[0,0,0,0],m:[0,0,0,0]}));st[d.k]=st[d.k]||[0,0,0,0];st[d.k][+d.v]=st[d.k][+d.v]?0:1;setPlay(ch.id,{stress:st});break}
@@ -929,7 +988,7 @@ document.addEventListener('click',async e=>{
     case'npcDelItem':{const n=npcOf(d.id);if(!n)break;n[d.arr].splice(+d.j,1);saveG();render();break}
     case'npcBox':{const n=npcOf(d.id);if(!n)break;const b=n.stress[+d.t].b;b[+d.v]=b[+d.v]?0:1;saveG();render();break}
     case'npcBoxes':{const n=npcOf(d.id);if(!n)break;const tr=n.stress[+d.t],len=Math.max(1,Math.min(8,tr.b.length+(+d.d)));tr.b=tr.b.slice(0,len);while(tr.b.length<len)tr.b.push(0);saveG();render();break}
-    case'npcRoll':{const n=npcOf(d.id);if(!n)break;const s=n.skills[+d.j];roll(`${n.name||'NPC'}: ${s.n||'Skill'}`,s.r);break}
+    case'npcRoll':{const n=npcOf(d.id);if(!n)break;const s=n.skills[+d.j];roll(s.n||'Skill',s.r,n.name||'Unnamed NPC');break}
     case'npcDup':{const n=npcOf(d.id);if(!n)break;const c=JSON.parse(JSON.stringify(n));c.id=uid();c.name=(n.name||'NPC')+' (copy)';G.npcs.splice(G.npcs.indexOf(n)+1,0,c);OPEN.add('npc:'+c.id);saveG();render();break}
     case'npcDel':
       if(arm!=='npc:'+d.id){armIt('npc:'+d.id);render();break}
@@ -961,7 +1020,7 @@ document.addEventListener('click',async e=>{
     /* dice */
     case'rmod':rmod(d.k,+d.v||0,!!d.r);break;
     case'rUndo':rundo();break;
-    case'rAgain':roll(R.label,R.base);break;
+    case'rAgain':roll(R.label,R.base,R.who);break;
     case'rollClose':R=null;$('#roll').classList.remove('open');break;
   }
 });

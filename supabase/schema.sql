@@ -310,11 +310,57 @@ create trigger characters_keep_gm before update on public.characters
 revoke execute on function public.gm_set_play(uuid, jsonb) from public, anon;
 grant  execute on function public.gm_set_play(uuid, jsonb) to authenticated;
 
+-- Shared dice log: rolls made by characters in a campaign and by the GM.
+create table if not exists public.rolls (
+  id          uuid primary key,
+  campaign_id uuid not null references public.campaigns (id) on delete cascade,
+  user_id     uuid not null references auth.users (id) on delete cascade,
+  who         text not null default '',
+  label       text not null default '',
+  base        integer not null default 0,
+  dice        jsonb not null default '[]'::jsonb,
+  mods        jsonb not null default '[]'::jsonb,
+  total       integer not null default 0,
+  gm          boolean not null default false,
+  hidden      boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+create index if not exists rolls_campaign_idx on public.rolls (campaign_id, created_at desc);
+alter table public.rolls enable row level security;
+
+drop policy if exists "rolls read"   on public.rolls;
+drop policy if exists "rolls insert" on public.rolls;
+drop policy if exists "rolls update" on public.rolls;
+drop policy if exists "rolls delete" on public.rolls;
+create policy "rolls read"   on public.rolls for select to authenticated
+  using (public.is_campaign_gm(campaign_id) or (public.is_campaign_member(campaign_id) and not hidden));
+create policy "rolls insert" on public.rolls for insert to authenticated
+  with check (user_id = auth.uid() and public.is_campaign_member(campaign_id)
+              and ((not gm and not hidden) or public.is_campaign_gm(campaign_id)));
+create policy "rolls update" on public.rolls for update to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid() and public.is_campaign_member(campaign_id)
+              and ((not gm and not hidden) or public.is_campaign_gm(campaign_id)));
+create policy "rolls delete" on public.rolls for delete to authenticated
+  using (user_id = auth.uid() or public.is_campaign_gm(campaign_id));
+
+-- Keep only the newest 200 rolls per campaign.
+create or replace function public.trim_rolls()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  delete from rolls where id in (
+    select id from rolls where campaign_id = new.campaign_id order by created_at desc offset 200);
+  return null;
+end $$;
+drop trigger if exists rolls_trim on public.rolls;
+create trigger rolls_trim after insert on public.rolls
+  for each row execute function public.trim_rolls();
+
 -- Live updates: let the apps hear about changes to these tables.
 do $$
 declare t text;
 begin
-  foreach t in array array['characters', 'campaigns', 'campaign_members', 'scene_aspects', 'campaign_events'] loop
+  foreach t in array array['characters', 'campaigns', 'campaign_members', 'scene_aspects', 'campaign_events', 'rolls'] loop
     begin
       execute format('alter publication supabase_realtime add table public.%I', t);
     exception when duplicate_object or undefined_object then null;

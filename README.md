@@ -74,7 +74,10 @@ Sign in at `gm.html` with the same Google or Discord account. Everything updates
 - **Scene:** name the scene and add situation aspects, boosts and zones with free invokes. Players see them on their sheets right away. Hidden aspects stay secret until you reveal them.
 - **NPCs:** nameless mooks (with group size for mobs), supporting and main NPCs, each with aspects, skills you can roll, stunts, stress and consequences. Only you see them.
 - **Conflict:** pick who's in it, and turn order starts from Notice (physical) or Empathy (mental). Mark stress, take people out, step through turns and rounds. Ending the conflict clears stress.
+- **Dice log:** at the bottom of every tab. Player rolls show up live, with invokes, rerolls and the final total. You can hide your own rolls from players or clear the log.
 - **Session:** your GM fate point pool, refresh everyone's fate points at the start of a session, clear all stress, send milestones (players get a banner and choose their own benefits), and a private session log.
+
+On the player sheet, the **Dice log** sits at the bottom. Rolls from a character in a campaign are shared with everyone in it; otherwise they stay on that device. Extras can have an **Actions** element: tick overcome, create an advantage, attack or defend, name the skill it rolls with, and in Play mode those become roll buttons.
 
 Updating from an earlier version? Run `supabase/schema.sql` again in the SQL Editor. It adds the GM tables and keeps everything you already have.
 
@@ -97,4 +100,5 @@ Free Supabase projects pause after about a week with no database activity. The d
 
 - Every table has row-level security on. Players can only read and change their own characters. A GM can read characters attached to their campaign and change only fate points, stress and consequences, through a database function that ignores anything else. People outside a campaign see nothing.
 - NPCs, the conflict tracker and the session log are visible only to the campaign's GM.
+- Anyone in a campaign can log rolls; only the GM can make hidden rolls. Each campaign keeps its newest 200 rolls.
 - Joining, creating and leaving campaigns go through database functions, so nobody can add themselves to a campaign without the code.

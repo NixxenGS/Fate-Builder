@@ -232,6 +232,29 @@ body:not(.play) .cname:focus{border-bottom-color:var(--ember)}
 .sasp em{font:700 14px var(--cond);font-style:normal;color:var(--ember2)}
 .sasp.boost{border-style:dashed}
 .sasp i{font-style:normal;color:var(--ember2);letter-spacing:2px;font-size:12px}
+.dls{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.dl.gm{border-style:dashed}
+.dl.new{border-color:var(--ember)}
+.dlm b{display:block;font:700 17px/1.2 var(--cond)}
+.dlm span{display:block;font-size:13px;color:var(--mute)}
+.dld{display:flex;gap:3px}
+.dld i{width:22px;height:22px;border-radius:5px;background:#ededee;color:#111;display:grid;place-items:center;font:800 17px/1 var(--cond);font-style:normal}
+.dld i.p{background:var(--ember);color:#1a0900}
+.dld i.m{background:#2c2c32;color:#fff;border:1px solid var(--line2)}
+.dlt{text-align:right;min-width:64px}
+.dlt b{display:block;font:800 26px/1 var(--cond)}
+.dlt span{font-size:13px;color:var(--mute)}
+.dlx{grid-column:1/-1;margin:0;font-size:13px;color:var(--mute)}
+.dlm .gmt{display:inline-block}
+.gmt{font:600 12px/1.6 var(--sans);color:var(--ember2);border:1px solid var(--line2);border-radius:9px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.actk{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid var(--line2);border-radius:17px;font:600 14px var(--sans);cursor:pointer;color:var(--mute)}
+.comp .actk input,.cw .actk input{width:16px;height:16px;flex:none;margin:0;padding:0;accent-color:var(--ember)}
+.actk:has(input:checked){border-color:var(--ember);background:var(--emberbg);color:var(--ember2)}
+.actb,.actc{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border:1px solid var(--ember);border-radius:17px;background:var(--emberbg);color:var(--ember2);font:600 14px var(--sans)}
+.actc{border-color:var(--line2);background:transparent;color:var(--ink)}
+.actb:hover{background:var(--ember);color:#1a0900}
+@media (max-width:420px){.dl{grid-template-columns:minmax(0,1fr) auto}.dld{grid-column:1/-1;order:3}}
 .ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}
 .ov.open{opacity:1;pointer-events:auto}
 .drw{position:fixed;top:0;bottom:0;left:0;z-index:41;width:min(350px,90vw);overflow-y:auto;background:#18181b;border-right:1px solid var(--line);padding:14px 16px 40px;display:flex;flex-direction:column;gap:24px;transform:translateX(-102%);transition:transform .22s ease;visibility:hidden}
@@ -400,8 +423,8 @@ const PYR={4:1,3:2,2:3,1:4};
 const TYPES={bonus:'+2 bonus',action:'New action',exception:'Rules exception',free:'Freeform'};
 const CQ=[['mild',2,'Mild','Fair (+2)','a full scene'],['mod',4,'Moderate','Great (+4)','a full session'],['sev',6,'Severe','Fantastic (+6)','a full scenario']];
 const COSTS={free:'Free',refresh:'Refresh',stunt:'Stunt slot',aspect:'Aspect slot',skill:'Skill slot',other:'Other'};
-const COMPK={aspect:'Aspect',skill:'Skill',stunt:'Stunt',stress:'Stress track',cq:'Consequence',rating:'Weapon / Armor',note:'Note'};
-const DEF={aspect:()=>({t:''}),skill:()=>({n:'',r:1}),stunt:()=>({t:''}),stress:()=>({n:'',b:[0,0,0]}),cq:()=>({v:2,t:''}),rating:()=>({kind:'Weapon',v:2}),note:()=>({t:''})};
+const COMPK={aspect:'Aspect',skill:'Skill',stunt:'Stunt',acts:'Actions',stress:'Stress track',cq:'Consequence',rating:'Weapon / Armor',note:'Note'};
+const DEF={acts:()=>({a:{o:false,c:false,a:false,d:false},s:''}),aspect:()=>({t:''}),skill:()=>({n:'',r:1}),stunt:()=>({t:''}),stress:()=>({n:'',b:[0,0,0]}),cq:()=>({v:2,t:''}),rating:()=>({kind:'Weapon',v:2}),note:()=>({t:''})};
 const mk=(k,o)=>({id:uid(),k,...DEF[k](),...(o?JSON.parse(JSON.stringify(o)):{})});
 const CATS={
   gear:{l:'Gear',perm:'An aspect that explains why you have it',hint:'Gear mostly justifies what you can attempt. If it matters in play, give it an aspect or a stunt.',pre:[['aspect']]},
@@ -517,7 +540,8 @@ function sheetHTML(c){
 <div class="row r3">${extrasHTML(c,b)}${stuntsHTML(c,b,ri)}</div>
 <div class="row r4">${stressHTML(c,b)}${cqHTML(c)}</div>
 <div class="row r5">${notesHTML(c)}</div>
-<datalist id="dlAspects">${dlA(c)}</datalist><datalist id="dlSkills">${allSkills(c).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
+<div class="row r6">${logHTML(c)}</div>
+<datalist id="dlAspects">${dlA(c)}</datalist><datalist id="dlSkills">${[...new Set(allSkills(c).concat(c.extras.flatMap(e=>e.comps.filter(k=>k.k==='skill'&&k.n).map(k=>k.n))))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
 }
 const dlA=c=>c.aspects.filter(a=>a.t.trim()).map(a=>`<option value="${esc(a.t)}">`).join('');
 
@@ -635,6 +659,9 @@ function compHTML(x,i,j,b){
     case'cq':body=`<div class="cw">${sel('v',[[2,'2 · Mild'],[4,'4 · Moderate'],[6,'6 · Severe']],x.v,1)}<input data-a="${p}" data-f="t" value="${esc(x.t)}" placeholder="Unmarked" aria-label="Consequence"></div>`;break;
     case'rating':body=`<div class="cw">${sel('kind',[['Weapon','Weapon'],['Armor','Armor']],x.kind)}<b class="k2">:</b>${sel('v',[[1,'1'],[2,'2'],[3,'3'],[4,'4']],x.v,1)}</div>`;break;
     case'note':body=ta('Anything else worth noting');break;
+    case'acts':{const e=C().extras[i],on=ACTS.filter(([,L])=>x.a&&x.a[L.toLowerCase()]),r=xSkill(e,x.s);
+      body=b?`<div class="cw">${ACTS.map(([an,L])=>`<label class="actk"><input type="checkbox" data-a="${p}.a" data-f="${L.toLowerCase()}"${x.a&&x.a[L.toLowerCase()]?' checked':''}><span>${an}</span></label>`).join('')}<input data-a="${p}" data-f="s" list="dlSkills" value="${esc(x.s)}" placeholder="Rolls with (skill, optional)" aria-label="Skill this extra rolls with" style="flex:1 1 160px"></div>`
+        :(on.length?`<div class="cw">${on.map(([an])=>r==null?`<span class="actc">${an}</span>`:`<button class="actb" data-act="xRoll" data-i="${i}" data-j="${j}" data-an="${an}">${an} ${sg(r)}</button>`).join('')}${x.s?`<span class="hint" style="margin:0">with ${esc(x.s)}</span>`:''}</div>`:'<span class="hint" style="margin:0">No actions picked</span>');break}
   }
   return `<div class="comp"><span class="ct">${x.k==='rating'?'Rating':COMPK[x.k]}</span>${body}${del}</div>`;
 }
@@ -792,19 +819,61 @@ function msGo(sec,fn){closeModal();if(S.mode==='play')S.mode='build';done();cons
 
 /* ---------- dice ---------- */
 const rollD=()=>Array.from({length:4},()=>Math.floor(Math.random()*3)-1);
-function roll(label,base){R={label,base,d:rollD(),log:[]};renderRoll(true)}
+function roll(label,base){const c=C();R={id:cuid(),label,base,d:rollD(),log:[],who:(c&&c.name)||'Unnamed character',at:Date.now(),cid:(ONLINE&&USER&&c&&c.campaign)||null};renderRoll(true);recordRoll(true)}
+function xSkill(e,name){
+  const n=String(name||'').trim().toLowerCase();if(!n)return null;
+  const own=e&&e.comps.find(k=>k.k==='skill'&&String(k.n||'').trim().toLowerCase()===n);if(own)return +own.r||0;
+  const cs=C().skills.find(k=>k.n.toLowerCase()===n);return cs?cs.r:0;
+}
+const rollEntry=()=>{const sum=R.d.reduce((a,v)=>a+v,0);return{id:R.id,who:R.who,label:R.label,base:R.base,dice:R.d.slice(),mods:R.log.map(e=>({k:e.kind,a:e.amt,r:!!e.prevD})),total:R.base+sum+R.log.reduce((a,e)=>a+e.amt,0),at:R.at}};
+let logT=0;
+function recordRoll(isNew){
+  const e=rollEntry();
+  if(R.cid&&SB&&USER){
+    const T=TBL[R.cid]||(TBL[R.cid]={aspects:[],events:[],name:'',rolls:[]});T.rolls=T.rolls||[];
+    const row={id:e.id,campaign_id:R.cid,user_id:USER.id,who:e.who,label:e.label,base:e.base,dice:e.dice,mods:e.mods,total:e.total,gm:false,hidden:false};
+    const i=T.rolls.findIndex(x=>x.id===e.id);if(i<0)T.rolls.unshift({...row,created_at:new Date(e.at).toISOString()});else Object.assign(T.rolls[i],row);
+    renderLog();
+    if(isNew){R.ins=SB.from('rolls').insert(row).then(r=>{if(r.error)toast('Couldn’t share that roll: '+r.error.message)},()=>{})}
+    else{const ins=R.ins||Promise.resolve();clearTimeout(logT);logT=setTimeout(()=>ins.then(()=>SB.from('rolls').update({dice:row.dice,mods:row.mods,total:row.total}).eq('id',row.id)).then(()=>{},()=>{}),350)}
+    return;
+  }
+  S.dlog=S.dlog||[];const i=S.dlog.findIndex(x=>x.id===e.id);if(i<0)S.dlog.unshift(e);else S.dlog[i]=e;S.dlog=S.dlog.slice(0,30);save(false);renderLog();
+}
+const MODL={fp:'invoked',free:'free invoke',stunt:'stunt'};
+function logItems(list,fresh){
+  return list.map(x=>{
+    const sum=(x.dice||[]).reduce((a,v)=>a+v,0),mods=x.mods||[],rr=mods.filter(m=>m.r).length;
+    const bits=mods.filter(m=>!m.r&&m.a).map(m=>`${MODL[m.k]||m.k} ${sg(m.a)}`);if(rr)bits.push(`rerolled ×${rr}`);
+    const when=(()=>{try{return new Date(x.at||x.created_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}catch(e){return''}})();
+    return`<li class="dl${x.gm?' gm':''}${x.id===fresh?' new':''}"><div class="dlm"><b>${esc(x.who||'Someone')}${x.gm?'<span class="gmt">GM</span>':''}</b><span>${x.label?`${esc(x.label)} ${sg(x.base||0)}`:'Plain roll'} · dice ${sg(sum)} · ${esc(when)}</span></div>
+      <div class="dld" aria-label="Dice">${(x.dice||[]).map(v=>`<i class="${v>0?'p':v<0?'m':''}">${v>0?'+':v<0?'−':''}</i>`).join('')}</div>
+      <div class="dlt"><b>${sg(x.total||0)}</b><span>${nm(x.total||0)}</span></div>${bits.length?`<p class="dlx">${esc(bits.join(' · '))}</p>`:''}</li>`}).join('');
+}
+function logHTML(c){
+  const shared=!!(ONLINE&&USER&&c&&c.campaign),open=S.logOpen!==false;
+  const list=shared?((TBL[c.campaign]&&TBL[c.campaign].rolls)||[]):(S.dlog||[]);
+  return`<section class="sec np" data-sec="dlog">
+  <button class="bar nbar" data-act="toggleLog" aria-expanded="${open}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>Dice log<span class="bm">${shared?`Shared · ${esc(campName(c.campaign)||'campaign')}`:'This device'}</span></button>
+  <div class="nbody"${open?'':' hidden'}>
+    ${list.length?`<ul class="dls">${logItems(list.slice(0,30),R&&R.id)}</ul>`:`<p class="empty">No rolls yet. Tap a skill in Play mode, or the dice button up top.</p>`}
+    ${!shared&&list.length?'<div class="cf"><button class="tbtn" data-act="clearLog">Clear log</button></div>':''}
+    ${shared?'<p class="hint">Everyone in this campaign sees these rolls, and the GM does too.</p>':''}
+  </div></section>`;
+}
+function renderLog(){const el=$('[data-sec="dlog"]');if(el&&S&&C())el.outerHTML=logHTML(C())}
 function rmod(kind,amt,reroll){
   const c=C();
   if(kind==='fp'){if(c.fp<1)return;c.fp--;save();upd()}
   const e={kind,amt:reroll?0:amt};
   if(reroll){e.prevD=R.d;R.d=rollD()}
-  R.log.push(e);renderRoll(!!reroll);
+  R.log.push(e);renderRoll(!!reroll);recordRoll(false);
 }
 function rundo(){
   const e=R.log.pop();if(!e)return;
   if(e.prevD)R.d=e.prevD;
   if(e.kind==='fp'){C().fp++;save();upd()}
-  renderRoll(false);
+  renderRoll(false);recordRoll(false);
 }
 function renderRoll(anim){
   const c=C(),sum=R.d.reduce((a,v)=>a+v,0);
@@ -969,6 +1038,9 @@ document.addEventListener('click',e=>{
     case'rAgain':roll(R.label,R.base);break;
     case'rollClose':R=null;$('#roll').classList.remove('open');break;
     case'evOpen':{const T=TBL[c.campaign],ev=T&&T.events.find(x=>x.id===d.id);c.msSeen=(c.msSeen||[]).concat(d.id);save();render();if(ev){ms=(ev.payload&&ev.payload.level)||'minor';openMs()}break}
+    case'toggleLog':S.logOpen=S.logOpen===false;save(false);renderLog();break;
+    case'clearLog':S.dlog=[];save(false);renderLog();break;
+    case'xRoll':{const e=c.extras[i],x=e&&e.comps[+d.j];if(!x)break;roll(`${e.name||'Extra'}: ${d.an}`,xSkill(e,x.s)||0);break}
     case'evSeen':c.msSeen=(c.msSeen||[]).concat(d.id);save();render();break;
     case'signIn':signIn(d.p);break;
     case'signOut':signOut();break;
@@ -1182,13 +1254,18 @@ function tableHTML(c){
 }
 async function loadTable(cid){
   if(!SB||!USER||!cid)return;
-  const [a,e,k]=await Promise.all([
+  const [a,e,k,rl]=await Promise.all([
     SB.from('scene_aspects').select('id,text,kind,free_invokes,sort,created_at').eq('campaign_id',cid).order('sort').order('created_at'),
     SB.from('campaign_events').select('id,kind,payload,created_at').eq('campaign_id',cid).order('created_at',{ascending:false}).limit(10),
-    SB.from('campaigns').select('scene_name').eq('id',cid).maybeSingle()]);
-  TBL[cid]={aspects:a.error?[]:(a.data||[]),events:e.error?[]:(e.data||[]),name:k.error||!k.data?'':(k.data.scene_name||'')};
+    SB.from('campaigns').select('scene_name').eq('id',cid).maybeSingle(),
+    SB.from('rolls').select('id,who,label,base,dice,mods,total,gm,created_at').eq('campaign_id',cid).order('created_at',{ascending:false}).limit(30)]);
+  TBL[cid]={aspects:a.error?[]:(a.data||[]),events:e.error?[]:(e.data||[]),name:k.error||!k.data?'':(k.data.scene_name||''),rolls:rl.error?[]:(rl.data||[])};
 }
 function soonTable(){clearTimeout(tblT);tblT=setTimeout(async()=>{const c=S&&C();if(!c||!c.campaign||!USER)return;const id=c.campaign;await loadTable(id).catch(()=>{});const c2=C();if(c2&&c2.campaign===id)softRender()},250)}
+let slT=0;
+function soonLog(){clearTimeout(slT);slT=setTimeout(async()=>{const c=S&&C();if(!c||!c.campaign||!SB||!USER)return;const id=c.campaign;
+  const r=await SB.from('rolls').select('id,who,label,base,dice,mods,total,gm,created_at').eq('campaign_id',id).order('created_at',{ascending:false}).limit(30).then(x=>x,()=>({error:1}));
+  if(r.error)return;const T=TBL[id]||(TBL[id]={aspects:[],events:[],name:''});T.rolls=r.data||[];const c2=C();if(c2&&c2.campaign===id)renderLog()},300)}
 function softRender(){
   const a=document.activeElement;let key=null,val,s0,s1;
   if(a&&a.dataset&&a.dataset.f!==undefined&&$('#sheet').contains(a)){key=[a.dataset.a||'',a.dataset.f];val=a.isContentEditable?a.textContent:a.value;try{s0=a.selectionStart;s1=a.selectionEnd}catch(e){}}
@@ -1215,6 +1292,7 @@ function subscribeP(){
     .on('postgres_changes',{event:'*',schema:'public',table:'scene_aspects'},()=>soonTable())
     .on('postgres_changes',{event:'*',schema:'public',table:'campaign_events'},()=>soonTable())
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'campaigns'},()=>soonTable())
+    .on('postgres_changes',{event:'*',schema:'public',table:'rolls'},()=>soonLog())
     .subscribe();
 }
 function loadScript(src){return new Promise((ok,no)=>{if(window.supabase&&window.supabase.createClient)return ok();const t=document.createElement('script');t.src=src;t.onload=()=>ok();t.onerror=()=>no(new Error('load'));document.head.appendChild(t)})}
