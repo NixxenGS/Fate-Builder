@@ -74,10 +74,25 @@ Sign in at `gm.html` with the same Google or Discord account. Everything updates
 
 - **Party:** every character in the campaign. You can give or take fate points, mark stress and write consequences. Everything else on a sheet stays the player's to change.
 - **Scene:** name the scene and add situation aspects, boosts and zones with free invokes. Players see them on their sheets right away. Hidden aspects stay secret until you reveal them.
-- **NPCs:** nameless mooks (with group size for mobs), supporting and main NPCs, each with aspects, skills you can roll, stunts, stress and consequences. Only you see them.
-- **Conflict:** pick who's in it, and turn order starts from Notice (physical) or Empathy (mental). Mark stress, take people out, step through turns and rounds. Ending the conflict clears stress.
+- **NPCs:** nameless mooks in Average, Fair or Good quality (with group size for mobs), supporting and main NPCs, each with aspects, skills you can roll, stunts, stress and consequences. Only you see them.
+- **Conflict:** pick who's in it, and turn order starts from Notice (physical) or Empathy (mental). Mark stress, take people out, step through turns and rounds. Ending the conflict clears stress. **Concede** gives a PC (or your GM pool, for an NPC) 1 fate point plus 1 for each consequence taken in that conflict.
+- **Contest:** sides race to three victories. Enter each side's result and score the exchange: highest gets a victory, two if it wins by 3 or more, and a tie for highest adds a twist to the scene.
+- **Challenge:** a list of tasks, each with a skill, a difficulty and its outcome, with a running tally.
+- **Rolls:** pick the action and what you're rolling against to see the Fate Core outcome, put the boost or new aspect on the scene, and spend scene free invokes right from the roll.
 - **Dice log:** at the bottom of every tab. Player rolls show up live, with invokes, rerolls and the final total. You can hide your own rolls from players or clear the log.
 - **Session:** your GM fate point pool, refresh everyone's fate points at the start of a session, clear all stress, send milestones (players get a banner and choose their own benefits), and a private session log.
+
+## Fate Core rules built in
+
+On the player sheet:
+
+- **Outcomes:** in the roll panel, choose overcome, create an advantage, attack or defend and enter the difficulty or opposing roll. It tells you whether you failed, tied, succeeded or succeeded with style, and what that gets you.
+- **Boosts and advantages:** take the boost or aspect you earned with one tap. It lands in **Advantages & boosts** with its free invokes, ready to spend in the next roll. Boosts go away once used.
+- **Take a hit:** shows the ways to absorb the shifts (a stress box, consequences, or both) and fills them in for you.
+- **Concede:** adds 1 fate point plus 1 for each consequence taken in this conflict.
+- **Extreme consequence:** absorbs 8, replaces one of your aspects (not your high concept), and can be used once between major milestones.
+- **Fate points:** compel buttons (+1 / −1), New session (top up to refresh) and New scenario (reset to refresh).
+- **Stunts** can be marked as costing a fate point, with a Use it button in Play mode.
 
 On the player sheet, the **Dice log** sits at the bottom. Rolls from a character in a campaign are shared with everyone in it; otherwise they stay on that device. Extras can have an **Actions** element: tick overcome, create an advantage, attack or defend, name the skill it rolls with, and in Play mode those become roll buttons.
 

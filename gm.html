@@ -479,6 +479,48 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
 @media (max-width:420px){.tabs{padding:0 8px}.tabs button{padding:0 7px;font-size:16px}.tabs button .n{display:none}}
 
 #main.sheet{display:block}
+.msban{display:block;padding:12px 14px;border:1px solid var(--ember);border-radius:8px;background:var(--emberbg)}
+.msban b{font:800 22px var(--cond)}
+.rvs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.rvs input::-webkit-inner-spin-button,.rvs input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.rvs input{-moz-appearance:textfield}
+.rvs select{max-width:168px;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 6px;font:600 15px var(--sans)}
+.rvs input{width:64px;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--field);text-align:center;font:700 17px var(--cond)}
+.rvs button{width:32px;height:36px;border:1px solid var(--line);border-radius:6px;background:transparent;font:700 18px/1 var(--sans)}
+.rvs span{font-size:14px;color:var(--mute)}
+.rout{margin:0 0 10px;padding:8px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--field)}
+.rout b{display:block;font:800 18px/1.2 var(--cond)}
+.rout.fail b{color:#ff9a9a}.rout.tie b{color:var(--warn)}.rout.style b{color:var(--ember2)}
+.rout p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.rout .btns,.rout .addc{margin-top:6px}
+.rad{display:flex;align-items:center;gap:6px;margin-top:6px}
+.rad span{flex:1;font:600 14px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rad span i{font-style:normal;color:var(--ember2);letter-spacing:2px;font-size:11px;margin-left:4px}
+.rad button{min-height:34px;padding:0 10px;border:1px solid var(--ember);border-radius:8px;background:var(--emberbg);color:var(--ember2);font:700 15px var(--cond)}
+.rmore{max-height:min(46vh,420px);overflow-y:auto}
+.mseg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;max-width:480px;margin-bottom:18px}
+.mseg button{flex:1;height:44px;border:0;background:transparent;font:700 17px var(--cond);color:var(--mute)}
+.mseg button[aria-pressed=true]{background:var(--ember);color:#1a0900}
+.side{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.side.win{border:2px solid var(--ember);background:var(--emberbg)}
+.side b{font:800 20px/1.1 var(--cond)}
+.vic{display:flex;align-items:center;gap:4px}
+.vic i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2)}
+.vic i.on{background:var(--ember);border-color:var(--ember)}
+.vic button{width:30px;height:30px;border:1px solid var(--line);border-radius:6px;background:transparent;font:700 16px/1 var(--sans)}
+.sroll{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sroll input{width:64px;height:38px;border:1px solid var(--line);border-radius:6px;background:var(--field);text-align:center;font:700 17px var(--cond)}
+.sroll span{font-size:13px;color:var(--mute)}
+.task{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 74px auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.task input{height:40px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 8px;font-size:16px;min-width:0}
+.task .ores{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.ores button{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:17px;background:transparent;font:600 14px var(--sans);color:var(--mute)}
+.ores button.on.fail{background:#5a2020;border-color:#7a3838;color:#ffb0b0}
+.ores button.on.tie{background:rgba(255,184,102,.15);border-color:var(--warn);color:var(--warn)}
+.ores button.on.succ{background:var(--panel);border-color:var(--ink);color:var(--ink)}
+.ores button.on.style{background:var(--ember);border-color:var(--ember);color:#1a0900}
+.xlog{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:14px;color:var(--mute)}
+@media (max-width:599px){.task{grid-template-columns:minmax(0,1fr) 74px auto}.task .tsk{grid-column:1/-1}}
 .dls{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .dl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .dl.gm{border-style:dashed}
@@ -553,9 +595,9 @@ const CFG=window.FATE_CONFIG||{};
 const ONLINE=!!(CFG.supabaseUrl&&CFG.supabaseKey);
 const SUPA_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
 let SB=null,USER=null,CH=null,CAMPS=[],CID=null,CAMP=null,TAB='party',PARTY=[],MEMBERS=[],PROF={},SCENE=[],EVENTS=[],ROLLS=[],G=null,LOGOPEN=true;
-let NOCONN=false,authReady=false,gT=0,R=null,arm='',armT=0,live=false,loading=false,authSeq=0,CTYPE='physical',CSEL=null,tT=0;
+let CTSET=[],MODE='conflict',NOCONN=false,authReady=false,gT=0,R=null,arm='',armT=0,live=false,loading=false,authSeq=0,CTYPE='physical',CSEL=null,tT=0;
 const OPEN=new Set(),soonT={},typeT={};
-try{CID=localStorage.getItem('fategm-cid');TAB=localStorage.getItem('fategm-tab')||'party';LOGOPEN=localStorage.getItem('fategm-log')!=='0'}catch(e){}
+try{MODE=localStorage.getItem('fategm-mode')||'conflict';CID=localStorage.getItem('fategm-cid');TAB=localStorage.getItem('fategm-tab')||'party';LOGOPEN=localStorage.getItem('fategm-log')!=='0'}catch(e){}
 
 /* ---------- status ---------- */
 const STX={live:'Live',saving:'Saving…',saved:'Saved',offline:'Offline',error:'Sync problem',loading:'Loading…'};
@@ -568,7 +610,7 @@ function armIt(k){arm=k;clearTimeout(armT);armT=setTimeout(()=>{if(arm===k){arm=
 /* ---------- data ---------- */
 const pcs=()=>PARTY.slice().sort((a,b)=>(a.data.name||a.name||'').localeCompare(b.data.name||b.name||''));
 const pname=id=>{const p=PROF[id];return p&&p.display_name||'A player'};
-const newG=()=>({pool:0,npcs:[],conflict:null,log:[]});
+const newG=()=>({pool:0,npcs:[],conflict:null,contest:null,challenge:null,log:[]});
 function fixG(g){g=g&&typeof g==='object'?g:{};const d=newG();for(const k in d)if(g[k]===undefined)g[k]=d[k];return g}
 async function loadCamps(){
   const r=await SB.from('campaign_members').select('role,campaign:campaigns(id,name,code,scene_name)').eq('user_id',USER.id).eq('role','gm');
@@ -674,6 +716,7 @@ function pcCard(ch){
   const slots=[['mild',2,'Mild'],['mod',4,'Moderate'],['sev',6,'Severe']];
   if(skillR(d,ss.p)>=5)slots.push(['xp',2,'Mild, physical']);
   if(skillR(d,ss.m)>=5)slots.push(['xm',2,'Mild, mental']);
+  if(cq.ext&&cq.ext.t)slots.push(['ext',8,'Extreme']);
   const cqh=slots.map(([k,v,l])=>{const q=cq[k]||{t:'',rec:false};return`<div class="gcq"><span class="cqn">${v}</span><input data-k="cq:${id}:${k}" data-cq="${id}" data-slot="${k}" value="${esc(q.t)}" placeholder="${l} consequence" aria-label="${l} consequence">${q.t?`<button class="tbtn${q.rec?' on':''}" data-act="pcRec" data-id="${id}" data-slot="${k}">${q.rec?'Healing':'Recover'}</button>`:''}</div>`}).join('');
   const asp=d.aspects||[],hc=asp[0]&&asp[0].t,tr=asp[1]&&asp[1].t;
   const byR={};(d.skills||[]).forEach(s=>(byR[s.r]=byR[s.r]||[]).push(s.n));
@@ -686,6 +729,7 @@ function pcCard(ch){
     ${hc?`<p class="pchc">${esc(hc)}</p>`:''}${tr?`<p class="pctr">Trouble: ${esc(tr)}</p>`:''}
     ${trk('p','Physical')}${trk('m','Mental')}
     <div class="gcqs">${cqh}</div>
+    ${(d.adv||[]).length?`<div class="mblk" style="margin:0"><b>Their advantages &amp; boosts</b><p>${d.adv.map(a=>`${esc(a.t)}${a.k==='boost'?' (boost)':''} ${'●'.repeat(Math.min(a.inv||0,9))}`).join(' · ')}</p></div>`:''}
     <details class="more" data-ok="${esc(ok)}"${OPEN.has(ok)?' open':''}><summary>Full sheet</summary>
       ${asp.some(a=>a.t)?`<div class="mblk"><b>Aspects</b><ul>${asp.filter(a=>a.t).map(a=>`<li>${a.l?`<em>${esc(a.l)}:</em> `:''}${esc(a.t)}</li>`).join('')}</ul></div>`:''}
       ${sk?`<div class="mblk"><b>Skills</b>${sk}</div>`:''}
@@ -719,9 +763,12 @@ function sceneView(){
 const NPC_HINT={nameless:'Quick opposition with one or two aspects and one shared stress track. Average: one or two Average skills, no stress boxes. Fair: one Fair and one or two Average skills, one box. Good: one Good, one Fair and one or two Average skills, two boxes. Raise the group size for a mob; extra shifts from a hit carry over to the next member.',
   supporting:'A named face: high concept, trouble and another aspect or two, four or five skills in a column (one at each step below the top), one stunt, two stress tracks of two boxes (plus any bonus boxes from Physique or Will), a mild consequence and, if they’re tough, a moderate one.',
   main:'Built like a player character: full aspects, skills, stunts, stress and all three consequences.'};
-function newNpc(kind){
+function newNpc(kind,q){
   const n={id:uid(),name:'',kind,group:1,aspects:[],skills:[],stunts:[],stress:[],cq:[],notes:''};
-  if(kind==='nameless'){n.aspects=[''];n.skills=[{n:'',r:2}];n.stress=[{n:'Stress',b:[0]}]}
+  if(kind==='nameless'){n.q=q||'fair';
+    if(n.q==='average'){n.aspects=[''];n.skills=[{n:'',r:1}];n.stress=[]}
+    else if(n.q==='good'){n.aspects=['',''];n.skills=[{n:'',r:3},{n:'',r:2},{n:'',r:1}];n.stress=[{n:'Stress',b:[0,0]}]}
+    else{n.aspects=[''];n.skills=[{n:'',r:2},{n:'',r:1}];n.stress=[{n:'Stress',b:[0]}]}}
   if(kind==='supporting'){n.aspects=['','',''];n.skills=[{n:'',r:4},{n:'',r:3},{n:'',r:2},{n:'',r:1}];n.stunts=[''];n.stress=[{n:'Physical',b:[0,0]},{n:'Mental',b:[0,0]}];n.cq=[{v:2,t:''}]}
   if(kind==='main'){n.aspects=['','','','',''];n.skills=[{n:'',r:4},{n:'',r:3},{n:'',r:3},{n:'',r:2},{n:'',r:2},{n:'',r:2},{n:'',r:1},{n:'',r:1},{n:'',r:1},{n:'',r:1}];n.stunts=['','',''];n.stress=[{n:'Physical',b:[0,0,0]},{n:'Mental',b:[0,0,0]}];n.cq=[{v:2,t:''},{v:4,t:''},{v:6,t:''}]}
   return n;
@@ -731,7 +778,7 @@ function npcCard(n){
   const box=(t,ti)=>`<div class="nrow"><input data-k="n:${id}:st:${ti}" data-np="${id}" data-p="stress.${ti}.n" value="${esc(t.n)}" placeholder="Track" style="flex:0 1 120px"><div class="sbs sm">${t.b.map((on,v)=>`<button class="sb sm${on?' on':''}" data-act="npcBox" data-id="${id}" data-t="${ti}" data-v="${v}" aria-label="${esc(t.n)} box ${v+1}"><b>${v+1}</b><span></span></button>`).join('')}</div><span class="pm"><button data-act="npcBoxes" data-id="${id}" data-t="${ti}" data-d="-1" aria-label="Fewer boxes">−</button><button data-act="npcBoxes" data-id="${id}" data-t="${ti}" data-d="1" aria-label="More boxes">+</button></span><button class="x" data-act="npcDelItem" data-id="${id}" data-arr="stress" data-j="${ti}" aria-label="Remove track">×</button></div>`;
   const marked=n.stress.reduce((a,t)=>a+t.b.filter(Boolean).length,0),total=n.stress.reduce((a,t)=>a+t.b.length,0),cqs=n.cq.filter(q=>q.t).length;
   return`<details class="card npc" data-ok="${esc(ok)}"${OPEN.has(ok)?' open':''}>
-    <summary><b>${esc(n.name||'Unnamed NPC')}</b><span class="chip">${NPCK[n.kind]}${n.kind==='nameless'&&n.group>1?` ×${n.group}`:''}</span><span class="ss">${total?`stress ${marked}/${total}`:'no stress'}${cqs?` · ${cqs} cons.`:''}</span></summary>
+    <summary><b>${esc(n.name||'Unnamed NPC')}</b><span class="chip">${NPCK[n.kind]}${n.kind==='nameless'&&n.q?` · ${n.q[0].toUpperCase()+n.q.slice(1)}`:''}${n.kind==='nameless'&&n.group>1?` ×${n.group}`:''}</span><span class="ss">${total?`stress ${marked}/${total}`:'no stress'}${cqs?` · ${cqs} cons.`:''}</span></summary>
     <div class="npcb">
       <div class="row2"><label class="mini" style="flex:1 1 180px"><span>Name</span><input data-k="n:${id}:name" data-np="${id}" data-p="name" value="${esc(n.name)}"></label>
         <label class="mini"><span>Type</span><select data-np="${id}" data-p="kind" data-rr>${Object.entries(NPCK).map(([k,l])=>`<option value="${k}"${k===n.kind?' selected':''}>${l}</option>`).join('')}</select></label>
@@ -748,7 +795,7 @@ function npcCard(n){
 }
 function npcView(){
   return`<div class="gmhead"><div><h1>NPCs &amp; opposition</h1><p class="hint">Only you can see these. Templates are starting points; change anything.</p></div>
-    <div class="adds" style="margin:0"><span>Add</span>${Object.entries(NPCK).map(([k,l])=>`<button class="add" data-act="npcAdd" data-k="${k}">${l}</button>`).join('')}</div></div>
+    <div class="adds" style="margin:0"><span>Nameless</span>${[['average','Average'],['fair','Fair'],['good','Good']].map(([q,l])=>`<button class="add" data-act="npcAdd" data-k="nameless" data-q="${q}">${l}</button>`).join('')}<span style="margin-left:6px">Named</span><button class="add" data-act="npcAdd" data-k="supporting">Supporting</button><button class="add" data-act="npcAdd" data-k="main">Main NPC</button></div></div>
   ${G.npcs.length?`<div class="grid" style="margin-top:16px">${G.npcs.map(npcCard).join('')}</div>`:'<p class="empty" style="margin-top:16px">No NPCs yet. Add a nameless mook, a supporting face or a main villain.</p>'}`;
 }
 /* conflict helpers */
@@ -763,6 +810,8 @@ function initOf(w,t){return rOf(w,initSkill(t))}
 const TIE={physical:['Notice','Athletics','Physique'],mental:['Empathy','Rapport','Will']};
 const initKey=(w,t)=>TIE[t].map(s=>rOf(w,s));
 function npcTrack(n,t){if(!n.stress.length)return -1;const i=n.stress.findIndex(x=>/mental/i.test(x.n));if(t==='mental')return i>=0?i:0;const j=n.stress.findIndex(x=>!/mental/i.test(x.n));return j>=0?j:0}
+function snapRef(ref){const w=who(ref);if(!w)return null;return w.kind==='pc'?Object.keys(w.d.cq||{}).filter(k=>w.d.cq[k]&&w.d.cq[k].t):w.n.cq.filter(q=>q.t).length}
+function newConsOf(p){const w=who(p.ref);if(!w)return 0;if(w.kind==='pc'){const before=p.cq0||[];return Object.keys(w.d.cq||{}).filter(k=>w.d.cq[k]&&w.d.cq[k].t&&!before.includes(k)).length}return Math.max(0,w.n.cq.filter(q=>q.t).length-(p.cq0||0))}
 function conflictView(){
   const c=G.conflict;
   if(!c){
@@ -786,7 +835,7 @@ function conflictView(){
     return`<div class="crow${i===c.turn?' cur':''}${p.out?' out':''}">
       <span class="cord">${i+1}</span>
       <div class="cn"><b>${esc(w.name)}</b><span>${w.kind==='pc'?'Player':'NPC'} · ${esc(w.sub)} · ${initSkill(c.type)} ${sg(initOf(w,c.type))}${cons?` · ${cons} consequence${cons>1?'s':''}`:''}</span></div>
-      <div class="cbtn"><button data-act="cMove" data-i="${i}" data-d="-1" aria-label="Move up"${i?'':' disabled'}>↑</button><button data-act="cMove" data-i="${i}" data-d="1" aria-label="Move down"${i<c.list.length-1?'':' disabled'}>↓</button><button class="${p.out?'on':''}" data-act="cOut" data-i="${i}" aria-pressed="${p.out}">${p.out?'Taken out':'Take out'}</button><button data-act="cRemove" data-i="${i}" aria-label="Remove from conflict">×</button></div>
+      <div class="cbtn"><button data-act="cMove" data-i="${i}" data-d="-1" aria-label="Move up"${i?'':' disabled'}>↑</button><button data-act="cMove" data-i="${i}" data-d="1" aria-label="Move down"${i<c.list.length-1?'':' disabled'}>↓</button>${p.con?'<button class="on" disabled>Conceded</button>':`<button class="${p.out?'on':''}" data-act="cOut" data-i="${i}" aria-pressed="${p.out}">${p.out?'Taken out':'Take out'}</button><button data-act="cConcede" data-i="${i}" title="Gives 1 fate point plus 1 per consequence taken in this conflict">Concede</button>`}<button data-act="cRemove" data-i="${i}" aria-label="Remove from conflict">×</button></div>
       <div class="cbx"><div class="sbs sm">${bx}</div></div></div>`;
   }).join('');
   const absent=[...pcs().map(p=>['pc:'+p.id,p.data.name||p.name||'Character']),...G.npcs.map(n=>['npc:'+n.id,n.name||'Unnamed NPC'])].filter(([r])=>!c.list.some(p=>p.ref===r));
@@ -821,6 +870,43 @@ function sessionView(){
 }
 
 /* ---------- render ---------- */
+function modeSeg(){return`<div class="mseg" role="group" aria-label="Kind of scene">${[['conflict','Conflict'],['contest','Contest'],['challenge','Challenge']].map(([k,l])=>`<button data-act="mode" data-k="${k}" aria-pressed="${MODE===k}">${l}${k==='conflict'&&G.conflict?' ●':k==='contest'&&G.contest?' ●':k==='challenge'&&G.challenge?' ●':''}</button>`).join('')}</div>`}
+const sideOpts=()=>[...pcs().map(p=>p.data.name||p.name||'Character'),...G.npcs.map(n=>n.name||'Unnamed NPC')];
+function contestView(){
+  const C2=G.contest;
+  if(!C2)return`<div class="gmhead"><div><h1>Contest</h1><p class="hint">Two or more sides race for the same goal without hurting each other. Each exchange, the highest roll scores a victory (two if they succeed with style and nobody else does). A tie for highest means no victory and an unexpected twist. First to three victories wins.</p></div></div>
+    <div class="card" style="margin-top:14px"><label class="fld"><span class="lbl">What’s the contest?</span><input id="ctName" maxlength="120" placeholder=" "></label>
+    <p class="msub">Sides</p><p class="hint" style="margin:0 0 6px">Several characters on one side roll together with teamwork: the best skill rolls, +1 for each helper with at least Average (+1).</p>
+    <div class="adds" style="margin:0 0 10px">${sideOpts().map(n=>`<button class="add" data-act="ctPick" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+    <form class="addc" data-form="ctSide"><input id="ctSideName" maxlength="60" placeholder="Side name (e.g. The PCs, The Syndicate)"><button class="btn">Add side</button></form>
+    <ul class="xlog">${(CTSET||[]).map((n,i)=>`<li>${esc(n)} <button class="x" data-act="ctUnpick" data-i="${i}" aria-label="Remove">×</button></li>`).join('')}</ul>
+    <button class="btn pri" data-act="ctStart" style="margin-top:10px"${(CTSET||[]).length<2?' disabled':''}>Start contest</button></div>`;
+  const win=C2.sides.find(s=>s.v>=3);
+  return`<div class="gmhead"><div><h1>${esc(C2.name||'Contest')}</h1><p class="hint">Exchange ${C2.ex}. Enter each side’s result (or roll for NPC sides), then score the exchange. Creating an advantage first is allowed; if it fails, that side forfeits its roll this exchange.</p></div>
+    <div class="cbar">${win?'':'<button class="btn pri" data-act="ctScore">Score the exchange</button>'}<button class="btn dng" data-act="ctEnd">${arm==='ctEnd'?'Tap again to end':'End contest'}</button></div></div>
+  ${win?`<p class="msban" style="margin-top:14px"><b>Contest won: ${esc(win.name)}</b></p>`:''}
+  <div class="clist">${C2.sides.map((s,i)=>`<div class="side${win===s?' win':''}"><b>${esc(s.name)}</b>
+    <div class="vic" aria-label="${s.v} victories">${[0,1,2].map(k=>`<i class="${s.v>k?'on':''}"></i>`).join('')}<button data-act="ctV" data-i="${i}" data-d="-1" aria-label="Remove a victory">−</button><button data-act="ctV" data-i="${i}" data-d="1" aria-label="Add a victory">+</button></div>
+    <div class="sroll"><span>Result</span><input data-ctres="${i}" type="number" inputmode="numeric" value="${s.res??''}" placeholder="—" aria-label="${esc(s.name)} result"><span>or roll</span><input data-ctr="${i}" type="number" inputmode="numeric" value="${s.r??''}" placeholder="skill" aria-label="${esc(s.name)} skill"><button class="rollb" data-act="ctRoll" data-i="${i}">Roll</button></div></div>`).join('')}</div>
+  ${C2.twist?`<form class="addc" data-form="ctTwist"><input id="ctTwistText" maxlength="200" placeholder="Name the twist as a situation aspect"><button class="btn pri">Add to scene</button></form>`:''}
+  ${C2.log.length?`<ul class="xlog">${C2.log.slice().reverse().map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`;
+}
+const ORES=[['fail','Fail'],['tie','Tie'],['succ','Succeed'],['style','With style']];
+function challengeView(){
+  const H=G.challenge;
+  if(!H)return`<div class="gmhead"><div><h1>Challenge</h1><p class="hint">A series of overcome rolls for a complicated situation. Each task uses a different skill. Read the results together to decide how it all turns out.</p></div></div>
+    <div class="card" style="margin-top:14px"><form class="addc" data-form="chStart"><input id="chName" maxlength="120" placeholder="What’s the challenge? (e.g. Escape the burning hangar)"><button class="btn pri">Start challenge</button></form></div>`;
+  const cnt=k=>H.tasks.filter(t=>t.res===k).length;
+  return`<div class="gmhead"><div><h1>${esc(H.name||'Challenge')}</h1><p class="hint">${H.tasks.length} task${H.tasks.length===1?'':'s'} · ${cnt('succ')+cnt('style')} succeeded${cnt('style')?` (${cnt('style')} with style)`:''} · ${cnt('tie')} tied · ${cnt('fail')} failed</p></div>
+    <div class="cbar"><button class="btn dng" data-act="chEnd">${arm==='chEnd'?'Tap again to clear':'Clear challenge'}</button></div></div>
+  <div class="clist">${H.tasks.map((t,i)=>`<div class="task"><input class="tsk" data-k="ch:${esc(t.id)}:t" data-ch="${i}" data-p="t" value="${esc(t.t)}" placeholder="Task or obstacle" aria-label="Task">
+    <input data-k="ch:${esc(t.id)}:s" data-ch="${i}" data-p="s" value="${esc(t.s)}" list="dlSkills" placeholder="Skill" aria-label="Skill">
+    <input data-k="ch:${esc(t.id)}:d" data-ch="${i}" data-p="d" type="number" inputmode="numeric" value="${t.d??''}" placeholder="Diff." aria-label="Difficulty">
+    <button class="x" data-act="chDel" data-i="${i}" aria-label="Remove task">×</button>
+    <div class="ores">${ORES.map(([k,l])=>`<button class="${k}${t.res===k?' on':''}" data-act="chRes" data-i="${i}" data-k="${k}">${l}</button>`).join('')}<span class="hint vsl" style="margin:0;align-self:center">${t.d!=null&&t.d!==''&&!isNaN(t.d)?`vs ${esc(lad(+t.d))}`:''}</span></div></div>`).join('')}</div>
+  <button class="add" data-act="chAdd">+ Task</button>
+  <p class="hint">Failures can mean success at a serious cost; ties are success at a minor cost; success with style earns a boost for a later task.</p>`;
+}
 const TABS=[['party','Party'],['scene','Scene'],['npcs','NPCs'],['conflict','Conflict'],['session','Session']];
 function render(){
   const a=document.activeElement,k=a&&a.dataset&&a.dataset.k;let s0,s1,val;
@@ -830,7 +916,7 @@ function render(){
   const tabs=$('#tabs');tabs.hidden=!!gate;
   if(!gate)tabs.innerHTML=TABS.map(([t,l])=>`<button role="tab" data-act="tab" data-k="${t}" aria-selected="${t===TAB}">${l}${t==='party'&&PARTY.length?`<span class="n">${PARTY.length}</span>`:t==='npcs'&&G&&G.npcs.length?`<span class="n">${G.npcs.length}</span>`:t==='conflict'&&G&&G.conflict?'<span class="n">live</span>':''}</button>`).join('');
   let html=gate;
-  if(!gate)html=loading||!G||!CAMP?'<p class="hint">Loading the campaign…</p>':TAB==='scene'?sceneView():TAB==='npcs'?npcView():TAB==='conflict'?conflictView():TAB==='session'?sessionView():partyView();
+  if(!gate)html=loading||!G||!CAMP?'<p class="hint">Loading the campaign…</p>':TAB==='scene'?sceneView():TAB==='npcs'?npcView():TAB==='conflict'?modeSeg()+(MODE==='contest'?contestView():MODE==='challenge'?challengeView():conflictView()):TAB==='session'?sessionView():partyView();
   if(!gate&&!loading&&G&&CAMP)html+=gLogHTML();
   $('#main').innerHTML=html;
   $$('#main textarea.grow').forEach(grow);
@@ -853,12 +939,12 @@ function openDrawer(o){if(o)renderDrawer();$('#drw').classList.toggle('open',o);
 
 /* ---------- dice ---------- */
 const rollD=()=>Array.from({length:4},()=>Math.floor(Math.random()*3)-1);
-function roll(label,base,who){R={id:crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==='x'?r:(r&3|8)).toString(16)}),label,base,who:who||'GM',d:rollD(),log:[],at:Date.now(),cid:CID};renderRoll(true);recordRoll(true)}
+function roll(label,base,who,act){R={act:act||'overcome',opp:null,adding:'',id:crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==='x'?r:(r&3|8)).toString(16)}),label,base,who:who||'GM',d:rollD(),log:[],at:Date.now(),cid:CID};renderRoll(true);recordRoll(true)}
 let logT=0;
 function recordRoll(isNew){
   if(!R||!R.cid||!SB||!USER)return;
   const sum=R.d.reduce((a,v)=>a+v,0),total=R.base+sum+R.log.reduce((a,e)=>a+e.amt,0);
-  const row={id:R.id,campaign_id:R.cid,user_id:USER.id,who:R.who,label:R.label,base:R.base,dice:R.d.slice(),mods:R.log.map(e=>({k:e.kind,a:e.amt,r:!!e.prevD})),total,gm:true,hidden:!!(G&&G.hideRolls)};
+  const row={id:R.id,campaign_id:R.cid,user_id:USER.id,who:R.who,label:R.label,base:R.base,dice:R.d.slice(),mods:R.log.map(e=>({k:e.kind,a:e.amt,r:!!e.prevD})).concat(R.opp!=null?[{k:'vs',a:R.opp,act:R.act}]:[]),total,gm:true,hidden:!!(G&&G.hideRolls)};
   if(R.cid===CID){const i=ROLLS.findIndex(x=>x.id===row.id);if(i<0)ROLLS.unshift({...row,created_at:new Date(R.at).toISOString()});else Object.assign(ROLLS[i],row);renderGLog()}
   if(isNew){R.ins=SB.from('rolls').insert(row).then(r=>{if(r.error)toast('Couldn’t log that roll: '+r.error.message)},()=>{})}
   else{const ins=R.ins||Promise.resolve();clearTimeout(logT);logT=setTimeout(()=>ins.then(()=>SB.from('rolls').update({dice:row.dice,mods:row.mods,total:row.total}).eq('id',row.id)).then(()=>{},()=>{}),350)}
@@ -867,7 +953,7 @@ const MODL={fp:'invoked',free:'free invoke',stunt:'stunt'};
 function logItems(list,fresh){
   return list.map(x=>{
     const sum=(x.dice||[]).reduce((a,v)=>a+v,0),mods=x.mods||[],rr=mods.filter(m=>m.r).length;
-    const bits=mods.filter(m=>!m.r&&m.a).map(m=>`${MODL[m.k]||m.k} ${sg(m.a)}`);if(rr)bits.push(`rerolled ×${rr}`);if(x.hidden)bits.push('hidden from players');
+    const bits=mods.filter(m=>!m.r&&m.a&&m.k!=='vs').map(m=>`${MODL[m.k]||m.k} ${sg(m.a)}`);if(rr)bits.push(`rerolled ×${rr}`);const vs=mods.find(m=>m.k==='vs');if(vs){const sh=(x.total||0)-vs.a;bits.unshift(`${vs.act||'roll'} vs ${sg(vs.a)}: ${OUTN[outKey(sh)]}${sh>0?` by ${sh}`:''}`)}if(x.hidden)bits.push('hidden from players');
     const when=(()=>{try{return new Date(x.created_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}catch(e){return''}})();
     return`<li class="dl${x.gm?' gm':''}${x.hidden?' hid':''}${x.id===fresh?' new':''}"><div class="dlm"><b>${esc(x.who||'Someone')}${x.gm?'<span class="gmt">GM</span>':''}</b><span>${x.label?`${esc(x.label)} ${sg(x.base||0)}`:'Plain roll'} · dice ${sg(sum)} · ${esc(when)}</span></div>
       <div class="dld" aria-label="Dice">${(x.dice||[]).map(v=>`<i class="${v>0?'p':v<0?'m':''}">${v>0?'+':v<0?'−':''}</i>`).join('')}</div>
@@ -881,6 +967,25 @@ function gLogHTML(){
   </div></section>`;
 }
 function renderGLog(){const el=$('#glog');if(el)el.outerHTML=gLogHTML()}
+const ACTS=['overcome','create an advantage','attack','defend'];
+const OUTN={fail:'fail',tie:'tie',succ:'success',style:'success with style'};
+const outKey=sh=>sh<0?'fail':sh===0?'tie':sh<3?'succ':'style';
+const OT={
+  'overcome':{fail:'They fail, or succeed at a serious cost.',tie:'They succeed at a minor cost.',succ:'They succeed.',style:'They succeed and get a boost.'},
+  'create an advantage':{fail:'No new aspect, or it lands but the other side gets the free invoke.',tie:'A boost instead of a new aspect (or one free invoke on an existing aspect).',succ:'New situation aspect with one free invoke.',style:'New situation aspect with two free invokes.'},
+  'attack':{fail:'No harm done.',tie:'No harm, but they get a boost.',succ:'A hit for {n} shifts.',style:'A hit for {n} shifts, or one less plus a boost.'},
+  'defend':{fail:'It gets through: {n} shifts.',tie:'They hold, but the attacker gets a boost.',succ:'They avoid it.',style:'They avoid it and get a boost.'}};
+const GETS={'overcome':{style:'boost'},'create an advantage':{tie:'boost',succ:'adv1',style:'adv2'},'attack':{tie:'boost',style:'boost'},'defend':{style:'boost'}};
+const rollTotal=()=>R.base+R.d.reduce((a,v)=>a+v,0)+R.log.reduce((a,e)=>a+e.amt,0);
+function outHTML(){
+  if(R.opp==null)return'';
+  const sh=rollTotal()-R.opp,k=outKey(sh),txt=OT[R.act][k].replace('{n}',Math.abs(sh)),gt=(GETS[R.act]||{})[k];
+  let act='';
+  if(gt&&!R.adding)act=`<div class="btns"><button class="btn" data-act="rGet" data-k="${gt}">${gt==='boost'?'Put the boost on the scene':gt==='adv1'?'Add the aspect to the scene (1 free invoke)':'Add the aspect to the scene (2 free invokes)'}</button></div>`;
+  if(R.adding)act=`<form class="addc" data-form="radv"><input id="rAdvName" maxlength="200" placeholder="${R.adding==='boost'?'Name the boost':'Name the aspect'}"><button class="btn pri">Add</button></form>`;
+  return`<div class="rout ${k}"><b>${OUTN[k][0].toUpperCase()+OUTN[k].slice(1)}${sh?` by ${Math.abs(sh)}`:''}</b><p>${txt}</p>${act}</div>`;
+}
+function renderOut(){const o=$('#rOut');if(o)o.innerHTML=outHTML()}
 function renderRoll(anim){
   const sum=R.d.reduce((a,v)=>a+v,0),by=k=>R.log.filter(e=>e.kind===k).reduce((a,e)=>a+e.amt,0);
   const inv=by('fp'),fr=by('free'),st=by('stunt'),rr=R.log.filter(e=>e.prevD).length,tot=R.base+sum+inv+fr+st,pool=G?G.pool:0,no=pool<1?' disabled':'';
@@ -889,10 +994,15 @@ function renderRoll(anim){
   el.innerHTML=`<div class="rlh"><span>${R.label?esc(R.label)+' · '+lad(R.base):'Fate dice'}</span><button class="x" data-act="rollClose" aria-label="Close roll">×</button></div>
   <div class="rlb"><div class="dice">${R.d.map((v,k)=>`<span class="die${v>0?' p':v<0?' m':''}${anim?' spin':''}" style="animation-delay:${k*70}ms">${v>0?'+':v<0?'−':''}</span>`).join('')}</div><div class="rlt"><b>${sg(tot)}</b><span>${nm(tot)}</span></div></div>
   <p class="rlx">${parts.join(' · ')}</p>
+  <div class="rmore">
+  <div class="rvs"><select data-ract aria-label="Action">${ACTS.map(a=>`<option${a===R.act?' selected':''}>${a}</option>`).join('')}</select><span>vs</span><button data-act="ropp" data-d="-1" aria-label="Lower">−</button><input id="rOpp" type="number" inputmode="numeric" value="${R.opp??''}" placeholder="—" aria-label="Opposition"><button data-act="ropp" data-d="1" aria-label="Higher">+</button><span>${R.opp!=null?esc(nm(R.opp)):'difficulty or their roll'}</span></div>
+  <div id="rOut">${outHTML()}</div>
   <div class="rrows">
     <span class="rl">GM point<small>${pool} in pool</small></span><button data-act="rmod" data-k="fp" data-v="2"${no}>+2</button><button data-act="rmod" data-k="fp" data-r="1"${no}>Reroll</button>
     <span class="rl">Free invoke<small>no cost</small></span><button data-act="rmod" data-k="free" data-v="2">+2</button><button data-act="rmod" data-k="free" data-r="1">Reroll</button>
     <span class="rl">Stunt<small>bonus</small></span><button class="st" data-act="rmod" data-k="stunt" data-v="1">+1</button><button class="st" data-act="rmod" data-k="stunt" data-v="2">+2</button>
+  </div>
+  ${SCENE.filter(a=>a.free_invokes>0).map(a=>`<div class="rad"><span title="${esc(a.text)}">${esc(a.text)}<i>${'●'.repeat(Math.min(a.free_invokes,9))}</i></span><button data-act="saUse" data-id="${esc(a.id)}" data-m="2">+2</button><button data-act="saUse" data-id="${esc(a.id)}" data-m="r">Reroll</button></div>`).join('')}
   </div>
   <div class="rft"><button class="tbtn" data-act="rUndo"${R.log.length?'':' disabled'}>Undo last</button><button class="tbtn" data-act="rAgain">New roll</button></div>`;
   el.classList.add('open');
@@ -937,6 +1047,10 @@ function setPath(o,path,v){const ks=path.split('.');for(let i=0;i<ks.length-1;i+
 function debounce(key,ms,fn){clearTimeout(typeT[key]);typeT[key]=setTimeout(fn,ms)}
 document.addEventListener('input',e=>{
   const el=e.target;
+  if(el.id==='rOpp'&&R){R.opp=el.value===''?null:Math.max(-4,Math.min(14,parseInt(el.value,10)||0));R.adding='';renderOut();recordRoll(false);return}
+  if(el.dataset&&el.dataset.ctres!==undefined&&G.contest){const s=G.contest.sides[+el.dataset.ctres];s.res=el.value===''?null:parseInt(el.value,10);saveG();return}
+  if(el.dataset&&el.dataset.ctr!==undefined&&G.contest){const s=G.contest.sides[+el.dataset.ctr];s.r=el.value===''?null:parseInt(el.value,10);saveG();return}
+  if(el.dataset&&el.dataset.ch!==undefined&&G.challenge){const t=G.challenge.tasks[+el.dataset.ch];if(!t)return;t[el.dataset.p]=el.dataset.p==='d'?(el.value===''?null:parseInt(el.value,10)):el.value;saveG();if(el.dataset.p==='d'){const v=el.closest('.task').querySelector('.vsl');if(v)v.textContent=t.d==null||isNaN(t.d)?'':`vs ${lad(t.d)}`}return}
   if(el.classList&&el.classList.contains('grow'))grow(el);
   if(el.id==='sceneName'){CAMP.scene_name=el.value;setSt('saving');const cid=CID,v=el.value;debounce('scene',600,async()=>{const r=await SB.from('campaigns').update({scene_name:v}).eq('id',cid);r.error?setSt('error',r.error.message):idle()});return}
   if(el.dataset.sa){const a=SCENE.find(x=>x.id===el.dataset.sa);if(!a)return;a.text=el.value;setSt('saving');const v=el.value.trim();if(!v)return;debounce('sa'+a.id,600,async()=>{const r=await SB.from('scene_aspects').update({text:v}).eq('id',a.id);r.error?setSt('error',r.error.message):idle()});return}
@@ -946,6 +1060,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const el=e.target;
+  if(el.dataset&&el.dataset.ract!==undefined&&R){R.act=el.value;R.adding='';renderOut();recordRoll(false);return}
   if(el.dataset.np&&el.tagName==='SELECT'){const n=npcOf(el.dataset.np);if(!n)return;setPath(n,el.dataset.p,'num' in el.dataset?parseInt(el.value,10):el.value);saveG();render();return}
   if(el.dataset.hiderolls!==undefined){G.hideRolls=el.checked;saveG();return}
   if(el.dataset.cref){if(!CSEL)CSEL=new Set();el.checked?CSEL.add(el.dataset.cref):CSEL.delete(el.dataset.cref);return}
@@ -958,7 +1073,14 @@ document.addEventListener('submit',async e=>{
   if(f==='sa'){const t=$('#saText').value.trim(),k=$('#saKind').value;if(!t)return;
     const r=await SB.from('scene_aspects').insert({campaign_id:CID,text:t,kind:k,free_invokes:k==='boost'?1:0,sort:SCENE.length}).select().single();
     if(r.error){toast(r.error.message);return}SCENE.push(r.data);render();const i=$('#saText');if(i)i.focus();return}
-  if(f==='cAdd'){const ref=$('#cAddSel').value;if(ref&&G.conflict){G.conflict.list.push({ref,out:false});saveG();render()}return}
+  if(f==='radv'){const t=$('#rAdvName').value.trim();if(!t||!R)return;const inv=R.adding==='adv2'?2:1,k=R.adding==='boost'?'boost':'situation';
+    const r=await SB.from('scene_aspects').insert({campaign_id:CID,text:t,kind:k,free_invokes:inv,sort:SCENE.length}).select().single();
+    if(r.error){toast(r.error.message);return}SCENE.push(r.data);R.adding='';render();renderRoll(false);toast(`${t} is on the scene`);return}
+  if(f==='ctSide'){const v=$('#ctSideName').value.trim();if(v){CTSET.push(v);render();const i=$('#ctSideName');i&&i.focus()}return}
+  if(f==='ctTwist'){const t=$('#ctTwistText').value.trim();if(!t)return;const r=await SB.from('scene_aspects').insert({campaign_id:CID,text:t,kind:'situation',free_invokes:0,sort:SCENE.length}).select().single();
+    if(r.error){toast(r.error.message);return}SCENE.push(r.data);G.contest.twist=false;saveG();render();toast('Twist added to the scene');return}
+  if(f==='chStart'){const v=$('#chName').value.trim();G.challenge={name:v,tasks:[{id:uid(),t:'',s:'',d:null,res:''},{id:uid(),t:'',s:'',d:null,res:''},{id:uid(),t:'',s:'',d:null,res:''}]};saveG();render();return}
+  if(f==='cAdd'){const ref=$('#cAddSel').value;if(ref&&G.conflict){G.conflict.list.push({ref,out:false,cq0:snapRef(ref)});saveG();render()}return}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){openDrawer(false);if(R){R=null;$('#roll').classList.remove('open')}}});
 document.addEventListener('click',async e=>{
@@ -1003,7 +1125,7 @@ document.addEventListener('click',async e=>{
       if(arm!=='clearScene'){armIt('clearScene');render();break}
       arm='';{SCENE=[];render();const r=await SB.from('scene_aspects').delete().eq('campaign_id',CID);if(r.error)toast(r.error.message);else toast('Scene cleared')}break;
     /* npcs */
-    case'npcAdd':{const n=newNpc(d.k);G.npcs.unshift(n);OPEN.add('npc:'+n.id);saveG();render();const f=document.querySelector(`[data-k="n:${n.id}:name"]`);if(f){f.scrollIntoView({block:'center'});f.focus({preventScroll:true})}break}
+    case'npcAdd':{const n=newNpc(d.k,d.q);G.npcs.unshift(n);OPEN.add('npc:'+n.id);saveG();render();const f=document.querySelector(`[data-k="n:${n.id}:name"]`);if(f){f.scrollIntoView({block:'center'});f.focus({preventScroll:true})}break}
     case'npcAddItem':{const n=npcOf(d.id);if(!n)break;const add={aspects:'',skills:{n:'',r:1},stunts:'',stress:{n:'Stress',b:[0,0]},cq:{v:2,t:''}}[d.arr];n[d.arr].push(JSON.parse(JSON.stringify(add)));saveG();render();break}
     case'npcDelItem':{const n=npcOf(d.id);if(!n)break;n[d.arr].splice(+d.j,1);saveG();render();break}
     case'npcBox':{const n=npcOf(d.id);if(!n)break;const b=n.stress[+d.t].b;b[+d.v]=b[+d.v]?0:1;saveG();render();break}
@@ -1013,14 +1135,40 @@ document.addEventListener('click',async e=>{
     case'npcDel':
       if(arm!=='npc:'+d.id){armIt('npc:'+d.id);render();break}
       arm='';G.npcs=G.npcs.filter(n=>n.id!==d.id);if(G.conflict)G.conflict.list=G.conflict.list.filter(p=>p.ref!=='npc:'+d.id);saveG();render();break;
-    case'npcToConflict':if(G.conflict&&!G.conflict.list.some(p=>p.ref==='npc:'+d.id)){G.conflict.list.push({ref:'npc:'+d.id,out:false});saveG();render();toast('Added to the conflict')}break;
+    case'npcToConflict':if(G.conflict&&!G.conflict.list.some(p=>p.ref==='npc:'+d.id)){G.conflict.list.push({ref:'npc:'+d.id,out:false,cq0:snapRef('npc:'+d.id)});saveG();render();toast('Added to the conflict')}break;
     /* conflict */
     case'ctype':CTYPE=d.k;render();break;
     case'cStart':{const refs=[...(CSEL||[])].filter(r=>who(r));if(!refs.length){toast('Pick at least one participant');break}
-      const list=refs.map(ref=>({ref,out:false,k:initKey(who(ref),CTYPE)})).sort((a,b)=>b.k[0]-a.k[0]||b.k[1]-a.k[1]||b.k[2]-a.k[2]).map(({ref,out})=>({ref,out}));
+      const list=refs.map(ref=>({ref,out:false,k:initKey(who(ref),CTYPE)})).sort((a,b)=>b.k[0]-a.k[0]||b.k[1]-a.k[1]||b.k[2]-a.k[2]).map(({ref,out})=>({ref,out,cq0:snapRef(ref)}));
       G.conflict={type:CTYPE,round:1,turn:0,list};CSEL=null;saveG();render();break}
     case'cNext':{const c=G.conflict,n=c.list.length;if(!n)break;let x=c.turn,wrap=false;for(let k=0;k<n;k++){x++;if(x>=n){x=0;wrap=true}if(!c.list[x].out)break}if(wrap)c.round++;c.turn=x;saveG();render();break}
     case'cMove':{const c=G.conflict,j=i+(+d.d);if(j<0||j>=c.list.length)break;const cur=c.list[c.turn];[c.list[i],c.list[j]]=[c.list[j],c.list[i]];c.turn=c.list.indexOf(cur);saveG();render();break}
+    case'mode':MODE=d.k;try{localStorage.setItem('fategm-mode',MODE)}catch(err){}render();break;
+    case'ropp':R.opp=Math.max(-4,Math.min(14,(R.opp==null?2:R.opp+(+d.d))));R.adding='';renderRoll(false);recordRoll(false);break;
+    case'rGet':R.adding=d.k;renderOut();{const f=$('#rAdvName');f&&f.focus()}break;
+    case'saUse':{const a=SCENE.find(x=>x.id===d.id);if(!a||!R)break;a.free_invokes--;const gone=a.kind==='boost'&&a.free_invokes<=0;if(gone)SCENE=SCENE.filter(x=>x!==a);
+      rmod('free',2,d.m==='r');render();toast(`Invoked ${a.text}`);
+      const r=gone?await SB.from('scene_aspects').delete().eq('id',a.id):await SB.from('scene_aspects').update({free_invokes:a.free_invokes}).eq('id',a.id);if(r.error)toast(r.error.message);break}
+    case'ctPick':CTSET.push(d.n);render();break;
+    case'ctUnpick':CTSET.splice(i,1);render();break;
+    case'ctStart':{const nm2=($('#ctName')&&$('#ctName').value.trim())||'';G.contest={name:nm2,ex:1,sides:CTSET.map(n=>({id:uid(),name:n,v:0,res:null,r:null})),log:[],twist:false};CTSET=[];saveG();render();break}
+    case'ctV':{const s=G.contest.sides[i];s.v=Math.max(0,Math.min(3,s.v+(+d.d)));saveG();render();break}
+    case'ctRoll':{const s=G.contest.sides[i],base=s.r||0,dice=rollD(),tot=base+dice.reduce((a,v)=>a+v,0);s.res=tot;saveG();render();
+      R={act:'overcome',opp:null,adding:'',id:crypto.randomUUID?crypto.randomUUID():uid(),label:'Contest',base,who:s.name,d:dice,log:[],at:Date.now(),cid:CID};renderRoll(true);recordRoll(true);break}
+    case'ctScore':{const C2=G.contest,in2=C2.sides.filter(s=>s.res!=null&&!isNaN(s.res));if(in2.length<2){toast('Enter results for at least two sides');break}
+      const sorted=in2.slice().sort((a,b)=>b.res-a.res),top=sorted[0],second=sorted[1],line=in2.map(s=>`${s.name} ${sg(s.res)}`).join(', ');
+      if(top.res===second.res){C2.twist=true;C2.log.push(`Exchange ${C2.ex}: ${line}. Tie for highest: no victory, a twist happens.`)}
+      else{const two=top.res-second.res>=3,g2=two?2:1;top.v=Math.min(3,top.v+g2);C2.log.push(`Exchange ${C2.ex}: ${line}. Victory${g2>1?' ×2 (with style)':''}: ${top.name}.`)}
+      C2.ex++;C2.sides.forEach(s=>s.res=null);saveG();render();break}
+    case'ctEnd':if(arm!=='ctEnd'){armIt('ctEnd');render();break}arm='';G.contest=null;saveG();render();break;
+    case'chAdd':G.challenge.tasks.push({id:uid(),t:'',s:'',d:null,res:''});saveG();render();break;
+    case'chDel':G.challenge.tasks.splice(i,1);saveG();render();break;
+    case'chRes':{const t=G.challenge.tasks[i];t.res=t.res===d.k?'':d.k;saveG();render();break}
+    case'chEnd':if(arm!=='chEnd'){armIt('chEnd');render();break}arm='';G.challenge=null;saveG();render();break;
+    case'cConcede':{const p=G.conflict.list[i],w=who(p.ref);if(!w)break;const n=newConsOf(p),gain=1+n;p.con=true;p.out=true;
+      if(w.kind==='pc'){await setPlay(w.id,{fp:(w.d.fp||0)+gain});toast(`${w.name} conceded: +${gain} fate point${gain>1?'s':''}`)}
+      else{G.pool+=gain;toast(`${w.name} conceded: +${gain} to your GM fate points`)}
+      saveG();render();break}
     case'cOut':G.conflict.list[i].out=!G.conflict.list[i].out;saveG();render();break;
     case'cRemove':{const c=G.conflict,cur=c.list[c.turn];c.list.splice(i,1);c.turn=Math.max(0,c.list.indexOf(cur));if(c.turn>=c.list.length)c.turn=0;saveG();render();break}
     case'cEnd':
@@ -1040,7 +1188,7 @@ document.addEventListener('click',async e=>{
     /* dice */
     case'rmod':rmod(d.k,+d.v||0,!!d.r);break;
     case'rUndo':rundo();break;
-    case'rAgain':roll(R.label,R.base,R.who);break;
+    case'rAgain':roll(R.label,R.base,R.who,R.act);break;
     case'rollClose':R=null;$('#roll').classList.remove('open');break;
   }
 });

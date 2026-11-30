@@ -263,6 +263,40 @@ body:not(.play) .cname:focus{border-bottom-color:var(--ember)}
 .actc{border-color:var(--line2);background:transparent;color:var(--ink)}
 .actb:hover{background:var(--ember);color:#1a0900}
 @media (max-width:420px){.dl{grid-template-columns:minmax(0,1fr) auto}.dld{grid-column:1/-1;order:3}}
+.advl{display:grid;gap:6px;margin-bottom:8px}
+.adv{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 6px 6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.adv.boost{border-style:dashed}
+.adv b{flex:1 1 140px;font:600 16px/1.3 var(--sans)}
+.adv .inv button{width:30px;height:30px}
+.addc select{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:0 8px;font-size:16px}
+.rvs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.rvs input::-webkit-inner-spin-button,.rvs input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.rvs input{-moz-appearance:textfield}
+.rvs select{max-width:168px;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 6px;font:600 15px var(--sans)}
+.rvs input{width:64px;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--field);text-align:center;font:700 17px var(--cond)}
+.rvs button{width:32px;height:36px;border:1px solid var(--line);border-radius:6px;background:transparent;font:700 18px/1 var(--sans)}
+.rvs span{font-size:14px;color:var(--mute)}
+.rout{margin:0 0 10px;padding:8px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--field)}
+.rout b{display:block;font:800 18px/1.2 var(--cond)}
+.rout.fail b{color:#ff9a9a}.rout.tie b{color:var(--warn)}.rout.succ b{color:var(--ink)}.rout.style b{color:var(--ember2)}
+.rout p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.rout .btns{margin-top:6px}
+.rout .addc{margin-top:6px}
+.rad{display:flex;align-items:center;gap:6px;margin-top:6px}
+.rad span{flex:1;font:600 14px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rad span i{font-style:normal;color:var(--ember2);letter-spacing:2px;font-size:11px;margin-left:4px}
+.rad button{min-height:34px;padding:0 10px;border:1px solid var(--ember);border-radius:8px;background:var(--emberbg);color:var(--ember2);font:700 15px var(--cond)}
+.rmore{max-height:min(46vh,420px);overflow-y:auto}
+.hopt{display:grid;gap:6px;margin:10px 0}
+.hopt button{text-align:left;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font:600 15px var(--sans)}
+.hopt button.on{border:2px solid var(--ember);background:var(--emberbg)}
+.hopt small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.hnames{display:grid;gap:8px;margin:8px 0}
+.hnames input{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:0 10px;font-size:16px}
+.stbtns{display:flex;flex-wrap:wrap;gap:8px}
+.cq.ext .cqn{color:var(--ember2)}
+.cqm select{max-width:100%;height:34px;border:1px solid var(--line);border-radius:6px;background:var(--field);font-size:14px}
+.fpc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}
 .ov.open{opacity:1;pointer-events:auto}
 .drw{position:fixed;top:0;bottom:0;left:0;z-index:41;width:min(350px,90vw);overflow-y:auto;background:#18181b;border-right:1px solid var(--line);padding:14px 16px 40px;display:flex;flex-direction:column;gap:24px;transform:translateX(-102%);transition:transform .22s ease;visibility:hidden}
@@ -454,9 +488,9 @@ const B=()=>S.mode!=='play';
 const newChar=()=>({id:cuid(),name:'',desc:'',fp:3,ro:null,
   set:{powered:false,cap:4,base:3,free:3,hints:true},
   aspects:['High Concept','Trouble','','',''].map(l=>({id:uid(),l,t:''})),
-  custom:[],skills:[],stunts:[],extras:[],
+  custom:[],skills:[],stunts:[],extras:[],adv:[],
   stress:{p:[0,0,0,0],m:[0,0,0,0]},ss:{p:'Physique',m:'Will'},
-  cq:{mild:{t:'',rec:false},mod:{t:'',rec:false},sev:{t:'',rec:false},xp:{t:'',rec:false},xm:{t:'',rec:false}},
+  cq:{mild:{t:'',rec:false},mod:{t:'',rec:false},sev:{t:'',rec:false},xp:{t:'',rec:false},xm:{t:'',rec:false},ext:{t:'',rec:false,used:false,was:''}},
   notes:[],notesOpen:true});
 const newStunt=type=>({id:uid(),name:'',type,because:'',skill:'',action:type==='action'?'attack':'overcome',when:'',effect:'',text:'',once:type==='exception',used:false});
 const newExtra=cat=>{const d=CATS[cat]||CATS.custom;return{id:uid(),cat,name:'',perm:'',costT:d.cost?d.cost[0]:'free',costN:d.cost?d.cost[1]:1,costX:'',comps:d.pre.map(([k,o])=>mk(k,o))}};
@@ -540,11 +574,12 @@ function sheetHTML(c){
   <section class="sec"><div class="bar">Fate points</div>
     <div class="fpp">
       <div class="fpb"><button data-act="fp" data-d="-1" aria-label="Spend a fate point">−</button><output id="fpVal" class="fpv">${c.fp}</output><button data-act="fp" data-d="1" aria-label="Gain a fate point">+</button></div>
+      <div class="fpc"><button class="tbtn" data-act="compel" data-d="1" title="You accepted a complication from one of your aspects">Accept compel +1</button><button class="tbtn" data-act="compel" data-d="-1"${c.fp<1?' disabled':''} title="Pay a fate point to avoid the complication">Refuse compel −1</button></div>
       <div class="btns" style="justify-content:center"><button id="fpReset" class="tbtn" data-act="fpReset" title="Start of a session: go up to your refresh. Extra points carry over.">New session</button><button class="tbtn" data-act="fpScenario" title="End of a scenario: reset to your refresh, even if you have more.">New scenario</button></div><span class="hint" id="fpHint" style="margin:0">Refresh ${Math.max(1,ri.val)}</span>
     </div>
   </section>
 </div>
-<div class="row r2">${aspectsHTML(c,b,ro)}${skillsHTML(c,b)}</div>
+<div class="row r2"><div class="sec" style="gap:28px">${aspectsHTML(c,b,ro)}${advHTML(c)}</div>${skillsHTML(c,b)}</div>
 <div class="row r3">${extrasHTML(c,b)}${stuntsHTML(c,b,ri)}</div>
 <div class="row r4">${stressHTML(c,b)}${cqHTML(c)}</div>
 <div class="row r5">${notesHTML(c)}</div>
@@ -553,6 +588,13 @@ function sheetHTML(c){
 }
 const dlA=c=>c.aspects.filter(a=>a.t.trim()).map(a=>`<option value="${esc(a.t)}">`).join('');
 
+function advHTML(c){
+  const list=c.adv||[];
+  return`<section class="sec" data-sec="adv"><div class="bar">Advantages &amp; boosts<span class="bm">free invokes you hold</span></div>
+  ${list.length?`<div class="advl">${list.map(a=>`<div class="adv ${a.k==='boost'?'boost':''}"><span class="chip">${a.k==='boost'?'Boost':'Aspect'}</span><b>${esc(a.t)}</b><span class="inv"><button data-act="advInv" data-id="${esc(a.id)}" data-d="-1" aria-label="One fewer free invoke">−</button><span class="pips" aria-label="${a.inv} free invokes">${a.inv?'●'.repeat(Math.min(a.inv,9)):'0'}</span><button data-act="advInv" data-id="${esc(a.id)}" data-d="1" aria-label="One more free invoke">+</button></span><button class="x" data-act="advDel" data-id="${esc(a.id)}" aria-label="Remove">×</button></div>`).join('')}</div>`:''}
+  <form class="addc np" data-form="adv"><select id="advKind" aria-label="Kind"><option value="aspect">Aspect</option><option value="boost">Boost</option></select><input id="advText" maxlength="120" placeholder="${list.length?'Add another':'An advantage or boost you hold'}" aria-label="Advantage name"><button class="btn">Add</button></form>
+  ${c.set.hints?'<p class="hint">Spend these from the roll panel. Boosts vanish after one use. Free invokes stack, and you can pass them to an ally.</p>':''}</section>`;
+}
 function aspectsHTML(c,b,ro){
   return `<section class="sec" data-sec="aspects"><div class="bar">Aspects</div>
   <div class="asps">${c.aspects.map((a,i)=>`<div class="fld asp">
@@ -611,12 +653,12 @@ function stuntCard(c,s,i,b,all){
   else if(s.type==='exception')body=`<p class="sent">Because I ${because}, ${s.once?'once per session ':''}I can ${bl('effect','do something that bends the rules')}.</p>`;
   else body=`<textarea class="grow ta" rows="2" data-a="${p}" data-f="text" ${ro} placeholder="${b?'Write it your way. Usual shape: Because I…, I get +2 when I use [skill] to [action] when…':''}">${esc(s.text)}</textarea>`;
   const hint=b&&c.set.hints?stuntHint(s):'';
-  const foot=b?`<label class="ck np"><input type="checkbox" data-a="${p}" data-f="once" data-rr${s.once?' checked':''}> Once per session</label>`
-    :(s.once?`<label class="ck"><input type="checkbox" data-a="${p}" data-f="used"${s.used?' checked':''}> Used this session</label>`:'');
+  const foot=b?`<label class="ck np"><input type="checkbox" data-a="${p}" data-f="once" data-rr${s.once?' checked':''}> Once per session</label><label class="ck np"><input type="checkbox" data-a="${p}" data-f="fpc" data-rr${s.fpc?' checked':''}> Costs a fate point</label>`
+    :(s.fpc?`<button class="tbtn" data-act="stuntUse" data-i="${i}"${c.fp<1||(s.once&&s.used)?' disabled':''}>Use it: −1 fate point</button>`:'')+(s.once?`<label class="ck"><input type="checkbox" data-a="${p}" data-f="used"${s.used?' checked':''}> Used this session</label>`:'');
   return `<article class="card">
   <div class="ch"><input class="cname" data-a="${p}" data-f="name" value="${esc(s.name)}" placeholder="${b?'Name this stunt':''}" ${ro} aria-label="Stunt name">
   ${b?`<select class="csel" data-a="${p}" data-f="type" data-rr aria-label="Stunt type">${Object.entries(TYPES).map(([k,l])=>`<option value="${k}"${k===s.type?' selected':''}>${l}</option>`).join('')}</select><button class="x np" data-act="delStunt" data-i="${i}" aria-label="Remove stunt">×</button>`
-     :`<span class="chip">${TYPES[s.type]}${s.once?' · 1/session':''}</span>`}</div>
+     :`<span class="chip">${TYPES[s.type]}${s.once?' · 1/session':''}${s.fpc?' · 1 FP':''}</span>`}</div>
   ${body}${hint?`<p class="hint w">${hint}</p>`:''}${foot?`<div class="cf">${foot}</div>`:''}</article>`;
 }
 function stuntHint(s){
@@ -682,7 +724,7 @@ function stressHTML(c,b){
     const hint=c.set.hints&&n<4?`<p class="hint">${n===2?`Box 3 opens at Average (+1) ${esc(sk)}, box 4 at Good (+3).`:`Box 4 opens at Good (+3) ${esc(sk)}.`}</p>`:'';
     return`<div class="trk"><div class="bar">${title}<span class="bsub">(${b?osel('bsel',`data-a="ss" data-f="${k}" data-rr aria-label="Skill for ${title}"`,opts(all,sk),esc(sk)):esc(sk)})</span></div><div class="sbs">${bx}</div>${hint}</div>`;
   };
-  return`<section class="sec">${trk('p','Physical stress')}${trk('m','Mental stress')}<div><button class="tbtn np" data-act="clearStress">Clear all stress</button></div></section>`;
+  return`<section class="sec">${trk('p','Physical stress')}${trk('m','Mental stress')}<div class="stbtns np"><button class="tbtn" data-act="hitOpen">Take a hit</button><button class="tbtn" data-act="concedeOpen">Concede</button><button class="tbtn" data-act="clearStress">Clear all stress</button></div></section>`;
 }
 function cqHTML(c){
   const slot=(key,num,label,diff,dur,lock)=>{
@@ -696,6 +738,10 @@ function cqHTML(c){
   if(rp>=5)ex+=slot('xp',2,'Mild · physical only','Fair (+2)','a full scene');
   if(rm>=5)ex+=slot('xm',2,'Mild · mental only','Fair (+2)','a full scene');
   if(!ex)ex=slot('xp',2,'Mild','','',`Opens at Superb (+5) ${esc(c.ss.p)} or ${esc(c.ss.m)}`);
+  const X=c.cq.ext||{t:'',used:false,was:''};
+  if(X.used&&!X.t)ex+=slot('ext',8,'Extreme','','',`Used. Another opens at your next major milestone.`);
+  else ex+=`<div class="cq ext"><span class="cqn">8</span><div class="fld"><label class="lbl" for="cq-ext">Extreme · once between major milestones</label><input id="cq-ext" data-a="cq.ext" data-f="t" value="${esc(X.t)}" placeholder=" " autocomplete="off">
+    <div class="cqm">${X.was?`<span class="hint">Replaced “${esc(X.was)}”. No recovery: rename it at your next major milestone.</span>`:`<select id="extRep" aria-label="Aspect it replaces">${c.aspects.map((a,i)=>i===0||!a.t?'':`<option value="${i}">${esc(a.l||'Aspect')}: ${esc(a.t)}</option>`).join('')}</select><button class="tbtn" data-act="extApply">Replace that aspect</button>${c.set.hints?'<span class="hint">Absorbs 8 shifts and replaces one aspect (never your high concept).</span>':''}`}</div></div></div>`;
   return`<section class="sec"><div class="bar">Consequences</div><div class="cqg"><div class="cqc">${CQ.map(([k,n,l,d,u])=>slot(k,n,l,d,u)).join('')}</div><div class="cqc">${ex}</div></div></section>`;
 }
 
@@ -814,7 +860,7 @@ function renderMs(){
     row('+1 refresh','Spend it on a new stunt right away, or keep the extra fate point each session.',`<button class="btn" data-act="msRefresh">+1 refresh</button>`),
     row('Go past the skill cap',cap<8?`Advance one skill beyond ${lad(cap)}, which raises the cap. Use Raise past cap on a skill, or raise the cap here.`:'The cap is already at Legendary (+8), the top of the ladder.',cap<8?`<button class="btn" data-act="msCap">Cap to ${nm(cap+1)}</button>`:''),
     row('Rename your high concept','If the story has changed who you are.',`<button class="btn" data-act="msHC">Edit</button>`),
-    row('Extreme consequence','If you have one, rename it to show you’ve moved past the worst of it.')];
+    row('Extreme consequence','If you have one, rename it to show you’ve moved past the worst of it. This also opens the slot again.',(c.cq.ext&&(c.cq.ext.used||c.cq.ext.t))?`<button class="btn" data-act="extReset">Reopen slot</button>`:'')];
   const list=(t,a)=>`<p class="msub">${t}</p><ul class="msl">${a.join('')}</ul>`;
   let body=ms==='minor'?list('Choose one',minor)
     :ms==='significant'?list('Significant benefits',sig)+list('Plus one minor benefit',minor)
@@ -826,15 +872,59 @@ function renderMs(){
 }
 function msGo(sec,fn){closeModal();if(S.mode==='play')S.mode='build';done();const el=$(`[data-sec="${sec}"]`);if(el)el.scrollIntoView({block:'start',behavior:'smooth'});if(fn)setTimeout(fn,350)}
 
+/* ---------- hits and concessions ---------- */
+let HIT=null;
+function hitOptions(c,n,k){
+  const ss=c.ss,nb=boxes(rating(c,ss[k])),free=[1,2,3,4].filter(v=>v<=nb&&!c.stress[k][v-1]);
+  const slots=[['mild',2,'Mild'],['mod',4,'Moderate'],['sev',6,'Severe']];
+  if(k==='p'&&rating(c,ss.p)>=5)slots.push(['xp',2,'Extra mild']);
+  if(k==='m'&&rating(c,ss.m)>=5)slots.push(['xm',2,'Extra mild']);
+  const X=c.cq.ext||{};if(!X.used&&!X.t)slots.push(['ext',8,'Extreme']);
+  const open=slots.filter(([key])=>!(c.cq[key]&&c.cq[key].t)),maxBox=free.length?Math.max(...free):0,out=[];
+  const b0=free.find(v=>v>=n);if(b0)out.push({box:b0,cq:[]});
+  for(let m=1;m<(1<<open.length);m++){
+    const sub=open.filter((_,i)=>m&(1<<i)),s=sub.reduce((a,x)=>a+x[1],0);
+    if(s>=n){if(sub.every(x=>s-x[1]<n))out.push({box:0,cq:sub})}
+    else{const bx=free.find(v=>v+s>=n);if(bx&&sub.every(x=>s-x[1]+maxBox<n))out.push({box:bx,cq:sub})}
+  }
+  const w=o=>o.cq.length*100+o.cq.reduce((a,x)=>a+x[1],0)*2+o.box;
+  return out.sort((a,b)=>w(a)-w(b)).slice(0,6);
+}
+const hitLabel=o=>[o.box?`Stress box ${o.box}`:'',...o.cq.map(x=>`${x[2]} consequence (${x[1]})`)].filter(Boolean).join(' + ');
+function openHit(n,k){HIT={n:n||'',k:k||'p',pick:-1};pick=null;renderHit();$('#mdl').setAttribute('aria-label','Take a hit');$('#mdl').classList.add('open');$('#ov2').classList.add('open');setTimeout(()=>{const i=$('#hitN');if(i&&!HIT.n)i.focus()},80)}
+function renderHit(){
+  const c=C(),n=+HIT.n||0,opts=n>0?hitOptions(c,n,HIT.k):[],o=opts[HIT.pick];
+  $('#mdl').innerHTML=`<div class="mh"><div><b>Take a hit</b><span>Absorb the shifts, or you’re taken out</span></div><button class="x" data-act="mClose" aria-label="Close">×</button></div>
+  <div class="rvs" style="margin-top:12px"><span>Shifts</span><button data-act="hitN" data-d="-1" aria-label="Fewer">−</button><input id="hitN" type="number" inputmode="numeric" min="1" max="30" value="${esc(HIT.n)}" aria-label="Shifts"><button data-act="hitN" data-d="1" aria-label="More">+</button>
+    <span class="ctype" style="display:inline-flex;margin-left:6px"><button data-act="hitK" data-k="p" aria-pressed="${HIT.k==='p'}" style="padding:0 12px">Physical</button><button data-act="hitK" data-k="m" aria-pressed="${HIT.k==='m'}" style="padding:0 12px">Mental</button></span></div>
+  ${n>0?(opts.length?`<div class="hopt">${opts.map((x,i)=>`<button class="${i===HIT.pick?'on':''}" data-act="hitPick" data-i="${i}">${hitLabel(x)}${x.cq.some(q=>q[0]==='ext')?'<small>Replaces one of your aspects. Once between major milestones.</small>':''}</button>`).join('')}</div>`
+    :`<p class="empty" style="margin-top:10px">Nothing left can absorb ${n} shifts: you’re taken out. Next time, concede before the roll to keep some control and earn fate points.</p>`):'<p class="hint">Enter how many shifts the hit is worth.</p>'}
+  ${o?`${o.cq.length?`<div class="hnames">${o.cq.map(x=>`<label class="mini"><span>Name the ${x[2].toLowerCase()} consequence</span><input data-hname="${x[0]}" maxlength="120" placeholder="e.g. Bruised Ribs"></label>`).join('')}</div>`:''}<button class="btn pri wide" data-act="hitApply">Take it</button>`:''}
+  <p class="hint">Rules: check one stress box worth at least the hit, or take consequences (one box can help cover the rest). Whoever hit you gets a free invoke on each new consequence.</p>`;
+}
+function concedeCount(c){return['mild','mod','sev','xp','xm','ext'].filter(k=>c.cq[k]&&c.cq[k].t&&(c.cq[k].at||0)>(c.confAt||0)).length}
+function openConcede(){
+  const c=C();HIT={con:concedeCount(c)};pick=null;renderConcede();
+  $('#mdl').setAttribute('aria-label','Concede');$('#mdl').classList.add('open');$('#ov2').classList.add('open');
+}
+function renderConcede(){
+  const n=HIT.con;
+  $('#mdl').innerHTML=`<div class="mh"><div><b>Concede the conflict</b><span>Do it before the dice are rolled</span></div><button class="x" data-act="mClose" aria-label="Close">×</button></div>
+  <p class="hint">You’re out of the conflict and the other side gets what they wanted, but you say how you lose (as long as the table agrees). You gain 1 fate point, plus 1 for each consequence you took in this conflict.</p>
+  <div class="rvs" style="margin-top:10px"><span>Consequences taken this conflict</span><button data-act="conN" data-d="-1" aria-label="Fewer">−</button><input id="conN" type="number" inputmode="numeric" min="0" max="6" value="${n}" aria-label="Consequences this conflict"><button data-act="conN" data-d="1" aria-label="More">+</button></div>
+  <button class="btn pri wide" data-act="concedeYes">Concede: +${1+n} fate point${n?'s':''}</button>
+  <p class="hint">Use them once the conflict is over.</p>`;
+}
+
 /* ---------- dice ---------- */
 const rollD=()=>Array.from({length:4},()=>Math.floor(Math.random()*3)-1);
-function roll(label,base){const c=C();R={id:cuid(),label,base,d:rollD(),log:[],who:(c&&c.name)||'Unnamed character',at:Date.now(),cid:(ONLINE&&USER&&c&&c.campaign)||null};renderRoll(true);recordRoll(true)}
+function roll(label,base,act){const c=C();R={id:cuid(),act:act||'overcome',opp:null,adding:'',label,base,d:rollD(),log:[],who:(c&&c.name)||'Unnamed character',at:Date.now(),cid:(ONLINE&&USER&&c&&c.campaign)||null};renderRoll(true);recordRoll(true)}
 function xSkill(e,name){
   const n=String(name||'').trim().toLowerCase();if(!n)return null;
   const own=e&&e.comps.find(k=>k.k==='skill'&&String(k.n||'').trim().toLowerCase()===n);if(own)return +own.r||0;
   const cs=C().skills.find(k=>k.n.toLowerCase()===n);return cs?cs.r:0;
 }
-const rollEntry=()=>{const sum=R.d.reduce((a,v)=>a+v,0);return{id:R.id,who:R.who,label:R.label,base:R.base,dice:R.d.slice(),mods:R.log.map(e=>({k:e.kind,a:e.amt,r:!!e.prevD})),total:R.base+sum+R.log.reduce((a,e)=>a+e.amt,0),at:R.at}};
+const rollEntry=()=>{const sum=R.d.reduce((a,v)=>a+v,0);return{id:R.id,who:R.who,label:R.label,base:R.base,dice:R.d.slice(),mods:R.log.map(e=>({k:e.kind,a:e.amt,r:!!e.prevD})).concat(R.opp!=null?[{k:'vs',a:R.opp,act:R.act}]:[]),total:R.base+sum+R.log.reduce((a,e)=>a+e.amt,0),at:R.at}};
 let logT=0;
 function recordRoll(isNew){
   const e=rollEntry();
@@ -853,7 +943,7 @@ const MODL={fp:'invoked',free:'free invoke',stunt:'stunt'};
 function logItems(list,fresh){
   return list.map(x=>{
     const sum=(x.dice||[]).reduce((a,v)=>a+v,0),mods=x.mods||[],rr=mods.filter(m=>m.r).length;
-    const bits=mods.filter(m=>!m.r&&m.a).map(m=>`${MODL[m.k]||m.k} ${sg(m.a)}`);if(rr)bits.push(`rerolled ×${rr}`);
+    const bits=mods.filter(m=>!m.r&&m.a&&m.k!=='vs').map(m=>`${MODL[m.k]||m.k} ${sg(m.a)}`);if(rr)bits.push(`rerolled ×${rr}`);const vs=mods.find(m=>m.k==='vs');if(vs){const sh=(x.total||0)-vs.a;bits.unshift(`${vs.act||'roll'} vs ${sg(vs.a)}: ${OUTN[outKey(sh)]}${sh>0?` by ${sh}`:''}`)}
     const when=(()=>{try{return new Date(x.at||x.created_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}catch(e){return''}})();
     return`<li class="dl${x.gm?' gm':''}${x.id===fresh?' new':''}"><div class="dlm"><b>${esc(x.who||'Someone')}${x.gm?'<span class="gmt">GM</span>':''}</b><span>${x.label?`${esc(x.label)} ${sg(x.base||0)}`:'Plain roll'} · dice ${sg(sum)} · ${esc(when)}</span></div>
       <div class="dld" aria-label="Dice">${(x.dice||[]).map(v=>`<i class="${v>0?'p':v<0?'m':''}">${v>0?'+':v<0?'−':''}</i>`).join('')}</div>
@@ -884,6 +974,25 @@ function rundo(){
   if(e.kind==='fp'){C().fp++;save();upd()}
   renderRoll(false);recordRoll(false);
 }
+const OUTN={fail:'fail',tie:'tie',succ:'success',style:'success with style'};
+const outKey=sh=>sh<0?'fail':sh===0?'tie':sh<3?'succ':'style';
+const OT={
+  'overcome':{fail:'You fail, or succeed at a serious cost.',tie:'You succeed at a minor cost.',succ:'You succeed.',style:'You succeed and get a boost.'},
+  'create an advantage':{fail:'No new aspect, or it lands but someone else gets the free invoke. On an existing aspect, someone else gets a free invoke.',tie:'You get a boost instead of a new aspect. On an existing aspect: one free invoke.',succ:'New situation aspect with one free invoke (or one free invoke on an existing aspect).',style:'New situation aspect with two free invokes (or two on an existing aspect).'},
+  'attack':{fail:'No harm done.',tie:'No harm, but you get a boost.',succ:'You hit for {n} shifts.',style:'You hit for {n} shifts. You can take one less to gain a boost.'},
+  'defend':{fail:'It gets through: {n} shifts against you.',tie:'You hold, but your opponent gets a boost.',succ:'You avoid it.',style:'You avoid it and get a boost.'}};
+const GETS={'overcome':{style:'boost'},'create an advantage':{tie:'boost',succ:'adv1',style:'adv2'},'attack':{tie:'boost',style:'boost'},'defend':{style:'boost'}};
+function rollTotal(){return R.base+R.d.reduce((a,v)=>a+v,0)+R.log.reduce((a,e)=>a+e.amt,0)}
+function outHTML(){
+  if(R.opp==null)return'';
+  const sh=rollTotal()-R.opp,k=outKey(sh),txt=(OT[R.act]||OT.overcome)[k].replace('{n}',Math.abs(sh)),g=(GETS[R.act]||{})[k];
+  let act='';
+  if(g&&!R.adding)act=`<div class="btns"><button class="btn" data-act="rGet" data-k="${g}">${g==='boost'?'Take the boost':g==='adv1'?'Add the advantage (1 free invoke)':'Add the advantage (2 free invokes)'}</button></div>`;
+  if(R.adding)act=`<form class="addc" data-form="radv"><input id="rAdvName" maxlength="120" placeholder="${R.adding==='boost'?'Name the boost':'Name the advantage'}" aria-label="Name"><button class="btn pri">Add</button></form>`;
+  if(R.act==='defend'&&k==='fail')act+=`<div class="btns"><button class="btn" data-act="hitOpen" data-n="${-sh}">Take the hit (${-sh})</button></div>`;
+  return`<div class="rout ${k}"><b>${OUTN[k][0].toUpperCase()+OUTN[k].slice(1)}${sh?` by ${Math.abs(sh)}`:''}</b><p>${txt}</p>${act}</div>`;
+}
+function renderOut(){const o=$('#rOut');if(o)o.innerHTML=outHTML()}
 function renderRoll(anim){
   const c=C(),sum=R.d.reduce((a,v)=>a+v,0);
   const by=k=>R.log.filter(e=>e.kind===k).reduce((a,e)=>a+e.amt,0);
@@ -895,10 +1004,15 @@ function renderRoll(anim){
   <div class="rlb"><div class="dice">${R.d.map((v,k)=>`<span class="die${v>0?' p':v<0?' m':''}${anim?' spin':''}" style="animation-delay:${k*70}ms" aria-label="${v>0?'plus':v<0?'minus':'blank'}">${v>0?'+':v<0?'−':''}</span>`).join('')}</div>
   <div class="rlt"><b>${sg(tot)}</b><span>${nm(tot)}</span></div></div>
   <p class="rlx">${parts.join(' · ')}</p>
+  <div class="rmore">
+  <div class="rvs"><select data-ract aria-label="Action">${ACTS.map(([a])=>`<option${a===R.act?' selected':''}>${a}</option>`).join('')}</select><span>vs</span><button data-act="ropp" data-d="-1" aria-label="Lower">−</button><input id="rOpp" type="number" inputmode="numeric" value="${R.opp??''}" placeholder="—" aria-label="Opposition"><button data-act="ropp" data-d="1" aria-label="Higher">+</button><span>${R.opp!=null?esc(nm(R.opp)):'difficulty or their roll'}</span></div>
+  <div id="rOut">${outHTML()}</div>
   <div class="rrows">
     <span class="rl">Fate point<small>${c.fp} left</small></span><button data-act="rmod" data-k="fp" data-v="2"${no} aria-label="Spend a fate point for +2">+2</button><button data-act="rmod" data-k="fp" data-r="1"${no} aria-label="Spend a fate point to reroll">Reroll</button>
     <span class="rl">Free invoke<small>no cost</small></span><button data-act="rmod" data-k="free" data-v="2" aria-label="Free invoke for +2">+2</button><button data-act="rmod" data-k="free" data-r="1" aria-label="Free invoke to reroll">Reroll</button>
     <span class="rl">Stunt<small>bonus</small></span><button class="st" data-act="rmod" data-k="stunt" data-v="1" aria-label="Add +1 from a stunt">+1</button><button class="st" data-act="rmod" data-k="stunt" data-v="2" aria-label="Add +2 from a stunt">+2</button>
+  </div>
+  ${(c.adv||[]).filter(a=>a.inv>0).map(a=>`<div class="rad"><span title="${esc(a.t)}">${esc(a.t)}<i>${'●'.repeat(Math.min(a.inv,9))}</i></span><button data-act="advUse" data-id="${esc(a.id)}" data-m="2">+2</button><button data-act="advUse" data-id="${esc(a.id)}" data-m="r">Reroll</button></div>`).join('')}
   </div>
   <div class="rft"><button class="tbtn" data-act="rUndo"${R.log.length?'':' disabled'}>Undo last</button><button class="tbtn" data-act="rAgain">New roll</button></div>`;
   el.classList.add('open');
@@ -946,6 +1060,8 @@ function setFrom(el){
   o[f]=v;
   if(!a&&f==='name')C().sample=false;
   if(!a&&f==='campaign'){C().campAt=Date.now();setTimeout(soonTable,0)}
+  if(a&&a.startsWith('cq.')&&f==='t'&&v&&!o.at)o.at=Date.now();
+  if(a&&a.startsWith('cq.')&&f==='t'&&!v)o.at=0;
   save();
 }
 function focusLast(sec){
@@ -953,7 +1069,11 @@ function focusLast(sec){
   if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}
 }
 document.addEventListener('input',e=>{
-  const el=e.target;if(!el.dataset||el.dataset.f===undefined)return;
+  const el=e.target;
+  if(el.id==='rOpp'&&R){R.opp=el.value===''?null:Math.max(-4,Math.min(14,parseInt(el.value,10)||0));R.adding='';renderOut();clearTimeout(logT);recordRoll(false);return}
+  if(el.id==='hitN'&&HIT){HIT.n=el.value;HIT.pick=-1;const k=document.activeElement;renderHit();const n=$('#hitN');if(n){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(err){}}return}
+  if(el.id==='conN'&&HIT){HIT.con=Math.max(0,Math.min(6,parseInt(el.value,10)||0));const b=$('[data-act="concedeYes"]');if(b)b.textContent=`Concede: +${1+HIT.con} fate point${HIT.con?'s':''}`;return}
+  if(!el.dataset||el.dataset.f===undefined)return;
   if(el.tagName==='SELECT'||el.type==='checkbox')return;
   setFrom(el);
   if(el.tagName==='TEXTAREA'&&el.classList.contains('grow'))grow(el);
@@ -961,6 +1081,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const el=e.target;
+  if(el.dataset&&el.dataset.ract!==undefined&&R){R.act=el.value;R.adding='';renderOut();recordRoll(false);return}
   if(el.dataset.addcomp!==undefined){if(el.value){C().extras[+el.dataset.addcomp].comps.push(mk(el.value));done()}return}
   if(el.dataset.f===undefined)return;
   if(el.tagName==='SELECT'||el.type==='checkbox'){setFrom(el);if('rr' in el.dataset)render();else upd()}
@@ -969,6 +1090,8 @@ document.addEventListener('focusout',e=>{if(e.target.id==='refVal')setTimeout(up
 document.addEventListener('submit',e=>{
   e.preventDefault();
   const fm=e.target.dataset.form;
+  if(fm==='adv'){const t=$('#advText').value.trim(),k=$('#advKind').value;if(!t)return;const c=C();c.adv=c.adv||[];c.adv.push({id:uid(),t,k,inv:1});save();render();const f=$('#advText');f&&f.focus();return}
+  if(fm==='radv'){const t=$('#rAdvName').value.trim();if(!t||!R)return;const c=C();c.adv=c.adv||[];const inv=R.adding==='adv2'?2:1;c.adv.push({id:uid(),t,k:R.adding==='boost'?'boost':'aspect',inv});R.adding='';save();render();renderRoll(false);toast(`Added ${t}`);return}
   if(fm==='join'){const v=$('#joinCode').value.trim();if(v)joinCamp(v);return}
   if(fm==='camp'){const v=$('#campName').value.trim();if(v)createCamp(v);return}
   if(fm!=='custom')return;
@@ -1014,7 +1137,7 @@ document.addEventListener('click',e=>{
     case'xboxes':{const x=c.extras[i].comps[+d.j],n=Math.min(8,Math.max(1,x.b.length+(+d.d)));x.b=x.b.slice(0,n);while(x.b.length<n)x.b.push(0);done();break}
     case'xstress':{const x=c.extras[i].comps[+d.j];x.b[+d.v]=x.b[+d.v]?0:1;done();break}
     case'stress':c.stress[d.k][+d.v]=c.stress[d.k][+d.v]?0:1;done();break;
-    case'clearStress':c.stress={p:[0,0,0,0],m:[0,0,0,0]};c.extras.forEach(x=>x.comps.forEach(k=>{if(k.k==='stress')k.b=k.b.map(()=>0)}));done();toast('Stress cleared');break;
+    case'clearStress':c.confAt=Date.now();c.stress={p:[0,0,0,0],m:[0,0,0,0]};c.extras.forEach(x=>x.comps.forEach(k=>{if(k.k==='stress')k.b=k.b.map(()=>0)}));done();toast('Stress cleared');break;
     case'cqRec':c.cq[d.k].rec=!c.cq[d.k].rec;done();break;
     case'cqClear':c.cq[d.k]={t:'',rec:false};done();break;
     case'fp':c.fp=Math.max(0,c.fp+(+d.d));save();upd();break;
@@ -1045,12 +1168,33 @@ document.addEventListener('click',e=>{
       noteArm='';c.notes=c.notes.filter(x=>x.id!==d.id);done();toast('Note deleted');break;
     case'rmod':rmod(d.k,+d.v||0,!!d.r);break;
     case'rUndo':rundo();break;
-    case'rAgain':roll(R.label,R.base);break;
+    case'rAgain':roll(R.label,R.base,R.act);break;
     case'rollClose':R=null;$('#roll').classList.remove('open');break;
     case'evOpen':{const T=TBL[c.campaign],ev=T&&T.events.find(x=>x.id===d.id);c.msSeen=(c.msSeen||[]).concat(d.id);save();render();if(ev){ms=(ev.payload&&ev.payload.level)||'minor';openMs()}break}
     case'toggleLog':S.logOpen=S.logOpen===false;save(false);renderLog();break;
     case'clearLog':S.dlog=[];save(false);renderLog();break;
-    case'xRoll':{const e=c.extras[i],x=e&&e.comps[+d.j];if(!x)break;roll(`${e.name||'Extra'}: ${d.an}`,xSkill(e,x.s)||0);break}
+    case'xRoll':{const e=c.extras[i],x=e&&e.comps[+d.j];if(!x)break;roll(`${e.name||'Extra'}: ${d.an}`,xSkill(e,x.s)||0,d.an);break}
+    case'compel':{if(+d.d<0&&c.fp<1)break;c.fp=Math.max(0,c.fp+(+d.d));save();upd();render();toast(+d.d>0?'Compel accepted: +1 fate point':'Compel refused: −1 fate point');break}
+    case'stuntUse':{const s=c.stunts[i];if(!s||c.fp<1)break;c.fp--;if(s.once)s.used=true;save();render();toast(`${s.name||'Stunt'} used: −1 fate point`);break}
+    case'advInv':{const a=(c.adv||[]).find(x=>x.id===d.id);if(!a)break;a.inv=Math.max(0,Math.min(9,a.inv+(+d.d)));if(a.k==='boost'&&a.inv===0)c.adv=c.adv.filter(x=>x!==a);save();render();break}
+    case'advDel':c.adv=(c.adv||[]).filter(x=>x.id!==d.id);save();render();break;
+    case'advUse':{const a=(c.adv||[]).find(x=>x.id===d.id);if(!a||!R)break;a.inv--;if(a.inv<=0&&a.k==='boost')c.adv=c.adv.filter(x=>x!==a);save();render();rmod('free',2,d.m==='r');toast(`Invoked ${a.t}`);break}
+    case'ropp':{R.opp=Math.max(-4,Math.min(14,(R.opp==null?2:R.opp+(+d.d))));R.adding='';renderRoll(false);recordRoll(false);break}
+    case'rGet':R.adding=d.k;renderOut();{const f=$('#rAdvName');f&&f.focus()}break;
+    case'hitOpen':openHit(d.n?+d.n:'',R&&R.act==='defend'&&R.label&&/will|rapport|empathy|deceive|provoke/i.test(R.label)?'m':'p');break;
+    case'hitN':HIT.n=Math.max(1,(+HIT.n||0)+(+d.d));HIT.pick=-1;renderHit();break;
+    case'hitK':HIT.k=d.k;HIT.pick=-1;renderHit();break;
+    case'hitPick':HIT.pick=i;renderHit();{const f=$('[data-hname]');f&&f.focus()}break;
+    case'hitApply':{const o=hitOptions(c,+HIT.n,HIT.k)[HIT.pick];if(!o)break;
+      if(o.box)c.stress[HIT.k][o.box-1]=1;
+      o.cq.forEach(x=>{const inp=$(`[data-hname="${x[0]}"]`),t=(inp&&inp.value.trim())||'Unnamed consequence';c.cq[x[0]]={...(c.cq[x[0]]||{}),t,rec:false,at:Date.now()}});
+      closeModal();done();toast(o.cq.length?`Took ${hitLabel(o).toLowerCase()}. Name it well; it can be invoked against you.`:`Marked stress box ${o.box}`);break}
+    case'concedeOpen':openConcede();break;
+    case'conN':HIT.con=Math.max(0,Math.min(6,HIT.con+(+d.d)));renderConcede();break;
+    case'concedeYes':{const g=1+HIT.con;c.fp+=g;closeModal();save();upd();render();toast(`You conceded: +${g} fate point${g>1?'s':''}`);break}
+    case'extApply':{const sel=$('#extRep'),X=c.cq.ext;if(!X||!X.t||!sel||!sel.value){toast('Name the extreme consequence first');break}
+      const a=c.aspects[+sel.value];X.was=a.t;a.t=X.t;X.used=true;X.at=X.at||Date.now();done();toast(`${a.l||'That aspect'} is now “${X.t}”`);break}
+    case'extReset':c.cq.ext={t:'',rec:false,used:false,was:''};done();renderMs();toast('Extreme consequence slot is open again');break;
     case'evSeen':c.msSeen=(c.msSeen||[]).concat(d.id);save();render();break;
     case'install':if(installEvt){const ev=installEvt;ev.prompt();ev.userChoice.finally(()=>{installEvt=null;renderDrawer()})}break;
     case'signIn':signIn(d.p);break;
