@@ -240,6 +240,7 @@ body:not(.play) .cname:focus{border-bottom-color:var(--ember)}
 .btn:hover{border-color:var(--ember)}
 .btn.pri{background:var(--ember);border-color:var(--ember);color:#1a0900}
 .btn.dng{color:#ff9a9a;border-color:#7a3838}
+.tbtn.dng{color:#ff9a9a;border-color:#7a3838}
 .btn.wide{width:100%}
 .setr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-size:16px;cursor:pointer}
 .setr small{display:block;color:var(--mute);font-size:13px}
@@ -963,6 +964,9 @@ document.addEventListener('click',e=>{
     case'impOpen':openDrawer(false);offerImport(true);break;
     case'impYes':importGuest();break;
     case'impNo':S.noImport=true;save(false);closeModal();if(!S.list.length){S.list.push(newChar());S.cur=S.list[0].id;done()}break;
+    case'delCamp':
+      if(leaveArm!==d.id){leaveArm=d.id;renderDrawer();setTimeout(()=>{if(leaveArm===d.id){leaveArm='';if($('#drw').classList.contains('open'))renderDrawer()}},3500);break}
+      leaveArm='';deleteCamp(d.id);break;
     case'leaveCamp':
       if(leaveArm!==d.id){leaveArm=d.id;renderDrawer();setTimeout(()=>{if(leaveArm===d.id){leaveArm='';if($('#drw').classList.contains('open'))renderDrawer()}},3500);break}
       leaveArm='';leaveCamp(d.id);break;
@@ -995,7 +999,9 @@ async function push(){
   }catch(e){err=e}
   CLOUD.busy=false;
   if(!USER||USER.id!==uid)return;
+  if(err&&(err.code==='23503'||err.code==='42501')&&!CLOUD.retried){CLOUD.retried=true;await loadCamps().catch(()=>{});schedulePush(300);return}
   if(err){setSt(navigator.onLine?'error':'offline',err.message||String(err));clearTimeout(CLOUD.t);CLOUD.t=setTimeout(push,15000);return}
+  CLOUD.retried=false;
   for(const[id,v]of snap){if(CLOUD.dirty.get(id)===v)CLOUD.dirty.delete(id);const c=S.list.find(x=>x.id===id);if(c)c.synced=true}
   save(false);
   if(CLOUD.dirty.size)schedulePush(300);else setSt('saved');
@@ -1012,7 +1018,7 @@ async function pull(){
     const fresh=fix({...(row.data||{}),id:row.id,campaign:row.campaign_id,upd:t,synced:true});
     if(i<0){S.list.push(fresh);changed=true}
     else if(!CLOUD.dirty.has(row.id)&&t>(S.list[i].upd||0)+500){S.list[i]=fresh;changed=true}
-    else S.list[i].synced=true;
+    else{S.list[i].synced=true;if(!CLOUD.dirty.has(row.id)&&(S.list[i].campaign||null)!==row.campaign_id){S.list[i].campaign=row.campaign_id;changed=true}}
   }
   S.list=S.list.filter(c=>{
     if(seen.has(c.id))return true;
@@ -1024,8 +1030,12 @@ async function pull(){
   return changed;
 }
 async function loadCamps(){
+  CLOUD.campsOK=false;
   const r=await SB.from('campaign_members').select('role,campaign:campaigns(id,name,code)').eq('user_id',USER.id);
-  if(!r.error)CLOUD.camps=(r.data||[]).filter(x=>x.campaign).map(x=>({...x.campaign,role:x.role})).sort((a,b)=>a.name.localeCompare(b.name));
+  if(r.error)return;
+  CLOUD.camps=(r.data||[]).filter(x=>x.campaign).map(x=>({...x.campaign,role:x.role})).sort((a,b)=>a.name.localeCompare(b.name));
+  CLOUD.campsOK=true;
+  S.list.forEach(c=>{if(c.campaign&&!CLOUD.camps.some(k=>k.id===c.campaign)){c.campaign=null;if(c.synced)CLOUD.dirty.set(c.id,(CLOUD.dirty.get(c.id)||0)+1)}});
 }
 const importable=()=>{if(!USER)return[];const g=load(KEY);return g?g.list.filter(c=>!c.sample):[]};
 async function setUser(user){
@@ -1103,6 +1113,13 @@ async function createCamp(name){
   if(r.error){toast(r.error.message);return}
   await loadCamps();renderDrawer();toast(`Campaign created. Join code: ${r.data.code}`);
 }
+async function deleteCamp(id){
+  const k=CLOUD.camps.find(x=>x.id===id);
+  const r=await SB.from('campaigns').delete().eq('id',id);
+  if(r.error){toast(r.error.message);return}
+  await loadCamps();save(false);render();renderDrawer();
+  toast(`Deleted ${k?k.name:'the campaign'}. Characters in it are kept, just unassigned.`);
+}
 async function leaveCamp(id){
   const r=await SB.rpc('leave_campaign',{p_campaign:id});
   if(r.error){toast(r.error.message);return}
@@ -1126,7 +1143,7 @@ function campaignsHTML(c){
   if(!ONLINE||!USER)return'';
   return`<section><div class="bar">Campaigns</div>
     <label class="setr"><span>${esc(c.name||'This character')} plays in</span><select data-f="campaign" data-rr aria-label="Campaign for this character"><option value="">No campaign</option>${CLOUD.camps.map(k=>`<option value="${esc(k.id)}"${k.id===c.campaign?' selected':''}>${esc(k.name)}</option>`).join('')}</select></label>
-    ${CLOUD.camps.length?`<ul class="cl">${CLOUD.camps.map(k=>`<li><div><b>${esc(k.name)}</b><span>${k.role==='gm'?'You run this · code':'Code'} <code>${esc(k.code)}</code></span></div>${k.role==='gm'?'':`<button class="tbtn" data-act="leaveCamp" data-id="${esc(k.id)}">${leaveArm===k.id?'Tap to leave':'Leave'}</button>`}</li>`).join('')}</ul>`:'<p class="hint" style="margin:0 0 4px">No campaigns yet. Ask your GM for a join code.</p>'}
+    ${CLOUD.camps.length?`<ul class="cl">${CLOUD.camps.map(k=>`<li><div><b>${esc(k.name)}</b><span>${k.role==='gm'?'You run this · code':'Code'} <code>${esc(k.code)}</code></span></div>${k.role==='gm'?`<button class="tbtn dng" data-act="delCamp" data-id="${esc(k.id)}">${leaveArm===k.id?'Tap to delete':'Delete'}</button>`:`<button class="tbtn" data-act="leaveCamp" data-id="${esc(k.id)}">${leaveArm===k.id?'Tap to leave':'Leave'}</button>`}</li>`).join('')}</ul>`:'<p class="hint" style="margin:0 0 4px">No campaigns yet. Ask your GM for a join code.</p>'}
     <form class="addc" data-form="join"><input id="joinCode" placeholder="Join code from your GM" maxlength="12" autocomplete="off" autocapitalize="characters" aria-label="Join code"><button class="btn pri">Join</button></form>
     <details class="gmx"><summary>Running a game?</summary><form class="addc" data-form="camp"><input id="campName" placeholder="Campaign name" maxlength="80" aria-label="Campaign name"><button class="btn">Create</button></form><p class="hint">You’ll get a code to share with your players. The GM app will manage campaigns later.</p></details>
   </section>`;

@@ -193,7 +193,7 @@ returns void language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'Sign in first'; end if;
   if exists (select 1 from campaigns where id = p_campaign and gm_id = auth.uid()) then
-    raise exception 'You run this campaign. Delete it from the GM app instead.';
+    raise exception 'You run this campaign. Delete it instead of leaving.';
   end if;
   update characters set campaign_id = null where owner_id = auth.uid() and campaign_id = p_campaign;
   delete from campaign_members where campaign_id = p_campaign and user_id = auth.uid();
