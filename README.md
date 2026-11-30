@@ -93,6 +93,7 @@ On the player sheet:
 - **Extreme consequence:** absorbs 8, replaces one of your aspects (not your high concept), and can be used once between major milestones.
 - **Fate points:** compel buttons (+1 / −1), New session (top up to refresh) and New scenario (reset to refresh).
 - **Stunts** can be marked as costing a fate point, with a Use it button in Play mode.
+- **Milestones:** minor, significant and major milestones follow *The Long Game* chapter. That includes banking skill points for later, the skill cap rising when a skill goes past it, and renaming an extreme consequence at a major milestone (not back to the aspect it replaced).
 
 On the player sheet, the **Dice log** sits at the bottom. Rolls from a character in a campaign are shared with everyone in it; otherwise they stay on that device. Extras can have an **Actions** element: tick overcome, create an advantage, attack or defend, name the skill it rolls with, and in Play mode those become roll buttons.
 

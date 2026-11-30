@@ -210,6 +210,8 @@ body:not(.play) .cname:focus{border-bottom-color:var(--ember)}
 .msi b,.mdone b{display:block;font:700 17px/1.2 var(--cond)}
 .msi span,.mdone span{display:block;font-size:14px;line-height:1.4;color:var(--mute)}
 .msi .btn,.mdone .btn{flex:none;min-height:40px;font-size:14px}
+.msi .btns{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:none;margin:0}
+.msi .chip{flex:none}
 .mdone{margin-top:16px;border-style:dashed;border-color:var(--line2)}
 .sync{display:inline-flex;align-items:center;gap:6px;font:500 13px var(--sans);color:var(--mute);white-space:nowrap}
 .sync[hidden]{display:none}
@@ -620,7 +622,7 @@ function skillsHTML(c,b){
     rows+=`<div class="lr${r>cap?' over':''}"><div class="ll">${lad(r)}</div><div class="slots">${sl}</div></div>`;
   }
   const w=c.set.hints?skillWarn(c):[];
-  return `<section class="sec" data-sec="skills"><div class="bar">Skills<span class="bm">cap ${lad(cap)}</span></div>
+  return `<section class="sec" data-sec="skills"><div class="bar">Skills<span class="bm">${c.bank?`${c.bank} banked · `:''}cap ${lad(cap)}</span></div>
   <div class="ladder">${rows}</div>
   ${w.length?`<ul class="warns">${w.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
   ${!b&&c.set.hints?'<p class="hint">Tap a skill to roll it.</p>':''}</section>`;
@@ -841,30 +843,33 @@ function doPick(n){
 
 /* ---------- milestones (Fate Core advancement) ---------- */
 const MS={minor:{l:'Minor',when:'Usually the end of a session, or when a piece of the story resolves. Pick one benefit.'},
-  significant:{l:'Significant',when:'Usually the end of a scenario or a big plot point. One minor benefit, plus these.'},
-  major:{l:'Major',when:'When the campaign shifts, after several scenarios. Everything below, plus these.'}};
+  significant:{l:'Significant',when:'Usually the end of a scenario or a big plot event (or every two or three sessions). One minor benefit, plus these.'},
+  major:{l:'Major',when:'When something shakes up the campaign: the end of a story arc (around three scenarios), a main villain’s death, or another big change. Everything below, plus these.'}};
 function openMs(){pick=null;renderMs();$('#mdl').setAttribute('aria-label','Milestones');$('#mdl').classList.add('open');$('#ov2').classList.add('open')}
 function renderMs(){
-  const c=C(),ri=refreshInfo(c),cap=c.set.cap,mod=c.cq.mod,sev=c.cq.sev;
+  const c=C(),ri=refreshInfo(c),cap=c.set.cap,mod=c.cq.mod,sev=c.cq.sev,freeSt=ri.count<c.set.free,bank=c.bank||0,X=c.cq.ext||{};
   const row=(t,d,btn)=>`<li class="msi"><div><b>${t}</b><span>${d}</span></div>${btn||''}</li>`;
   const minor=[
-    row('Swap skills','Switch the ranks of any two skills, or replace an Average (+1) skill with one that isn’t on your sheet. Tap a skill on the ladder and pick its replacement.',`<button class="btn" data-act="msSkills">Skills</button>`),
-    row('Change a stunt','Rewrite any one stunt into a different one.'),
-    row('Buy a new stunt',`Costs 1 refresh, and refresh can’t drop below 1. You have ${ri.val}.`,`<button class="btn" data-act="msStunt"${ri.val>1?'':' disabled'}>Add stunt</button>`),
-    row('Rename an aspect','Any aspect except your high concept.'),
-    row('Moderate consequence','Rename it to start recovery, if you haven’t already.',mod.t&&!mod.rec?`<button class="btn" data-act="msRec" data-k="mod">Start recovery</button>`:'')];
+    row('Swap skills','Switch the ranks of any two skills, or replace an Average (+1) skill with one that isn’t on your sheet. An extra’s skill can swap too. Tap a skill on the ladder and pick its replacement.',`<button class="btn" data-act="msSkills">Skills</button>`),
+    row('Change a stunt','Rewrite any one stunt into a different one, or swap out a stunt-based extra.'),
+    row('Buy a new stunt',freeSt?`You still have a free stunt slot, so this costs no refresh.`:`Costs 1 refresh, and refresh can’t drop below 1. You have ${ri.val}.`,`<button class="btn" data-act="msStunt"${freeSt||ri.val>1?'':' disabled'}>Add stunt</button>`),
+    row('Rename an aspect','Any aspect except your high concept. An extra’s aspect counts too (unless it’s tied to your high concept: that waits for a major milestone).')];
+  const minorPlus=[
+    row('Moderate consequence','Rename it to start recovery, if you haven’t already.',mod.t&&!mod.rec?`<button class="btn" data-act="msRec" data-k="mod">Start recovery</button>`:(mod.t?'<span class="chip">Recovering</span>':''))];
   const sig=[
-    row('One skill point','Raise a skill by one step, or add a new Average (+1) skill. Columns still apply: no step can hold more skills than the step below it.',`<button class="btn" data-act="msSkills">Skills</button>`),
-    row('Severe consequence','Rename it to start recovery, if you haven’t already.',sev.t&&!sev.rec?`<button class="btn" data-act="msRec" data-k="sev">Start recovery</button>`:'')];
+    row('One skill point','Raise a skill (an extra’s skill counts) by one step, or add a new Average (+1) skill. Columns still apply: no step can hold more skills than the step below it.',`<button class="btn" data-act="msSkills">Skills</button>`),
+    row('Or bank it',`Save the point for later. A new skill costs one point per step, so three banked points could buy a new Fair (+2) skill and raise another by one. ${bank?`You have ${bank} banked.`:'You have none banked.'}`,`<div class="btns"><button class="btn" data-act="msBank" data-d="1">Bank 1</button>${bank?`<button class="btn" data-act="msBank" data-d="-1">Spend 1</button>`:''}</div>`),
+    row('Severe consequence','Rename it to start recovery, if you haven’t already.',sev.t&&!sev.rec?`<button class="btn" data-act="msRec" data-k="sev">Start recovery</button>`:(sev.t?'<span class="chip">Recovering</span>':''))];
   const maj=[
-    row('+1 refresh','Spend it on a new stunt right away, or keep the extra fate point each session.',`<button class="btn" data-act="msRefresh">+1 refresh</button>`),
-    row('Go past the skill cap',cap<8?`Advance one skill beyond ${lad(cap)}, which raises the cap. Use Raise past cap on a skill, or raise the cap here.`:'The cap is already at Legendary (+8), the top of the ladder.',cap<8?`<button class="btn" data-act="msCap">Cap to ${nm(cap+1)}</button>`:''),
-    row('Rename your high concept','If the story has changed who you are.',`<button class="btn" data-act="msHC">Edit</button>`),
-    row('Extreme consequence','If you have one, rename it to show you’ve moved past the worst of it. This also opens the slot again.',(c.cq.ext&&(c.cq.ext.used||c.cq.ext.t))?`<button class="btn" data-act="extReset">Reopen slot</button>`:'')];
+    row('+1 refresh','Spend it on a new stunt right away (a stunt for an extra counts), or keep it for an extra fate point each session.',`<button class="btn" data-act="msRefresh">+1 refresh</button>`),
+    row('Go past the skill cap',cap<8?`Spend your skill point to raise one skill past ${lad(cap)} (Raise past cap on the ladder). That raises the campaign’s cap. If another character already raised it, match it here.`:'The cap is already at Legendary (+8), the top of the ladder.',cap<8?`<div class="btns"><button class="btn" data-act="msSkills">Skills</button><button class="btn" data-act="msCap">Cap to ${nm(cap+1)}</button></div>`:''),
+    row('Rename your high concept','If the story has changed who you are. Any extra aspect tied to it can change too.',`<button class="btn" data-act="msHC">Edit</button>`),
+    row('Extreme consequence',X.t||X.used?`It’s one of your aspects now. Rename it to show you’ve moved past the worst of it${X.was?`, but not back to “${esc(X.was)}”`:''}. That lets you take another extreme consequence later.`:'You haven’t taken one.',X.t||X.used?`<button class="btn" data-act="extReset">Rename it</button>`:'')];
   const list=(t,a)=>`<p class="msub">${t}</p><ul class="msl">${a.join('')}</ul>`;
   let body=ms==='minor'?list('Choose one',minor)
     :ms==='significant'?list('Significant benefits',sig)+list('Plus one minor benefit',minor)
     :list('Major benefits',maj)+list('Significant benefits',sig)+list('Plus one minor benefit',minor);
+  body+=list('Also, at any milestone',minorPlus);
   $('#mdl').innerHTML=`<div class="mh"><div><b>Milestones</b><span>Fate Core advancement</span></div><button class="x" data-act="mClose" aria-label="Close">×</button></div>
   <div class="mtabs" role="group" aria-label="Milestone type">${Object.entries(MS).map(([k,v])=>`<button data-act="msTab" data-k="${k}" aria-pressed="${k===ms}">${v.l}</button>`).join('')}</div>
   <p class="hint">${MS[ms].when}</p>${body}
@@ -1156,6 +1161,7 @@ document.addEventListener('click',e=>{
     case'msSkills':msGo('skills');break;
     case'msStunt':c.stunts.push(newStunt('bonus'));msDone.push('Bought a new stunt');closeModal();if(S.mode==='play')S.mode='build';done();focusLast('stunts');break;
     case'msRec':c.cq[d.k].rec=true;msDone.push(`Started recovery: ${c.cq[d.k].t}`);done();renderMs();break;
+    case'msBank':c.bank=Math.max(0,(c.bank||0)+(+d.d));msDone.push(+d.d>0?'Banked a skill point':'Spent a banked skill point');done();renderMs();break;
     case'msRefresh':c.set.base++;if(c.ro!=null)c.ro++;msDone.push(`+1 refresh (now ${refreshInfo(c).val})`);done();renderMs();break;
     case'msCap':c.set.cap=Math.min(8,c.set.cap+1);msDone.push(`Skill cap raised to ${lad(c.set.cap)}`);done();renderMs();break;
     case'msHC':msGo('aspects',()=>{const t=$('[data-sec="aspects"] textarea');t&&t.focus()});break;
@@ -1193,8 +1199,11 @@ document.addEventListener('click',e=>{
     case'conN':HIT.con=Math.max(0,Math.min(6,HIT.con+(+d.d)));renderConcede();break;
     case'concedeYes':{const g=1+HIT.con;c.fp+=g;closeModal();save();upd();render();toast(`You conceded: +${g} fate point${g>1?'s':''}`);break}
     case'extApply':{const sel=$('#extRep'),X=c.cq.ext;if(!X||!X.t||!sel||!sel.value){toast('Name the extreme consequence first');break}
-      const a=c.aspects[+sel.value];X.was=a.t;a.t=X.t;X.used=true;X.at=X.at||Date.now();done();toast(`${a.l||'That aspect'} is now “${X.t}”`);break}
-    case'extReset':c.cq.ext={t:'',rec:false,used:false,was:''};done();renderMs();toast('Extreme consequence slot is open again');break;
+      const a=c.aspects[+sel.value];X.was=a.t;X.i=+sel.value;a.t=X.t;X.used=true;X.at=X.at||Date.now();done();toast(`${a.l||'That aspect'} is now “${X.t}”`);break}
+    case'extReset':{const X=c.cq.ext||{},t=X.t;let i=t?c.aspects.findIndex(a=>a.t===t):-1;if(i<0&&X.i!=null)i=X.i;
+      c.cq.ext={t:'',rec:false,used:false,was:''};if(t)msDone.push(`Renamed the extreme consequence “${t}”`);
+      if(i!=null&&i>=0&&c.aspects[i]){msGo('aspects',()=>{const el=$(`textarea[data-a="aspects.${i}"]`);if(el){el.focus();el.select()}});toast('Rename it. The extreme slot is open again.')}
+      else{done();renderMs();toast('Extreme consequence slot is open again')}break}
     case'evSeen':c.msSeen=(c.msSeen||[]).concat(d.id);save();render();break;
     case'install':if(installEvt){const ev=installEvt;ev.prompt();ev.userChoice.finally(()=>{installEvt=null;renderDrawer()})}break;
     case'signIn':signIn(d.p);break;
