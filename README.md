@@ -13,6 +13,8 @@ A Fate Core character builder and sheet for players, plus a GM screen. Players c
 | `gm.html` | The GM app |
 | `config.js` | Your Supabase project address and public key (empty = offline mode) |
 | `supabase/schema.sql` | Database tables and the rules for who can see what |
+| `manifest.webmanifest`, `gm.webmanifest`, `icons/` | App names and icons for installing |
+| `sw.js` | Lets the apps install and open offline |
 | `.github/workflows/keepalive.yml` | Pings the database every 3 days so the free project doesn't pause |
 
 ## Setup (about 20 minutes)
@@ -80,6 +82,16 @@ Sign in at `gm.html` with the same Google or Discord account. Everything updates
 On the player sheet, the **Dice log** sits at the bottom. Rolls from a character in a campaign are shared with everyone in it; otherwise they stay on that device. Extras can have an **Actions** element: tick overcome, create an advantage, attack or defend, name the skill it rolls with, and in Play mode those become roll buttons.
 
 Updating from an earlier version? Run `supabase/schema.sql` again in the SQL Editor. It adds the GM tables and keeps everything you already have.
+
+## Installing as an app
+
+Both pages can be installed like regular apps, with their own icon and window.
+
+- **Chrome or Edge on a computer:** open the page, then the ⋮ menu → **Install Fate Builder** (or **Install Fate GM** on the GM page). There's also an **Install** button in each app's menu when the browser offers it.
+- **Android:** ⋮ menu → **Add to Home screen** / **Install app**.
+- **iPhone or iPad (Safari):** Share → **Add to Home Screen**.
+
+The player sheet opens without internet once it has been loaded at least once; online saving catches up when the connection returns. After an update is pushed, the apps pick it up the next time they're opened online.
 
 ## How saving works
 

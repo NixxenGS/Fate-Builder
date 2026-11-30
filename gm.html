@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141416">
+<link rel="manifest" href="gm.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/gm-32.png">
+<link rel="apple-touch-icon" href="icons/gm-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Fate GM">
 <title>Fate GM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -545,7 +553,7 @@ const CFG=window.FATE_CONFIG||{};
 const ONLINE=!!(CFG.supabaseUrl&&CFG.supabaseKey);
 const SUPA_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
 let SB=null,USER=null,CH=null,CAMPS=[],CID=null,CAMP=null,TAB='party',PARTY=[],MEMBERS=[],PROF={},SCENE=[],EVENTS=[],ROLLS=[],G=null,LOGOPEN=true;
-let authReady=false,gT=0,R=null,arm='',armT=0,live=false,loading=false,authSeq=0,CTYPE='physical',CSEL=null,tT=0;
+let NOCONN=false,authReady=false,gT=0,R=null,arm='',armT=0,live=false,loading=false,authSeq=0,CTYPE='physical',CSEL=null,tT=0;
 const OPEN=new Set(),soonT={},typeT={};
 try{CID=localStorage.getItem('fategm-cid');TAB=localStorage.getItem('fategm-tab')||'party';LOGOPEN=localStorage.getItem('fategm-log')!=='0'}catch(e){}
 
@@ -650,6 +658,7 @@ async function setPlay(id,patch){
 
 /* ---------- views ---------- */
 function gateView(){
+  if(NOCONN)return`<div class="gate"><h1>Fate GM</h1><p>Can’t reach the server right now. Check your connection, then reload.</p><div class="btns"><button class="btn pri" data-act="reload">Try again</button></div></div>`;
   if(ONLINE&&!authReady)return'<p class="hint">Loading…</p>';
   if(!ONLINE)return`<div class="gate"><h1>Fate GM</h1><p>The GM app needs the online setup. Fill in <b>config.js</b> with your Supabase project (see the README).</p><p><a href="index.html">Open the player sheet</a></p></div>`;
   if(!USER)return`<div class="gate"><h1>Fate GM</h1><p>Run your Fate Core table: see your players’ characters live, set the scene, build opposition and track conflicts.</p>
@@ -832,6 +841,7 @@ function renderDrawer(){
     <form class="addc" data-form="camp"><input id="campName" placeholder="New campaign name" maxlength="80" aria-label="New campaign name"><button class="btn pri">Create</button></form>
     ${CID?`<button class="btn dng" data-act="campDel" style="margin-top:10px">${arm==='campDel'?'Tap again to delete '+esc(CAMP?CAMP.name:'it'):'Delete this campaign'}</button><p class="hint">Deleting removes the scene, NPCs and log. Players keep their characters.</p>`:''}
   </section>`:''}
+  ${installHTML('Fate GM','')}
   <section><div class="bar">Player sheet</div><p class="hint" style="margin:0 0 8px">Your players build and play their characters here.</p><a class="btn wide" href="index.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Open the player sheet</a></section>`;
 }
 function openDrawer(o){if(o)renderDrawer();$('#drw').classList.toggle('open',o);$('#ov').classList.toggle('open',o)}
@@ -951,8 +961,10 @@ document.addEventListener('click',async e=>{
   const d=t.dataset,i=+d.i;
   switch(d.act){
     case'menu':openDrawer(true);break;
+    case'reload':location.reload();break;
     case'closeMenu':openDrawer(false);break;
     case'tab':TAB=d.k;try{localStorage.setItem('fategm-tab',TAB)}catch(err){}render();scrollTo(0,0);break;
+    case'install':if(installEvt){const ev=installEvt;ev.prompt();ev.userChoice.finally(()=>{installEvt=null;renderDrawer()})}break;
     case'signIn':signIn(d.p);break;
     case'signOut':openDrawer(false);await SB.auth.signOut();break;
     case'camp':openDrawer(false);if(d.id!==CID)openCampaign(d.id);break;
@@ -1025,6 +1037,23 @@ document.addEventListener('click',async e=>{
   }
 });
 
+/* ---------- install as an app ---------- */
+let installEvt=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function installHTML(name,extra){
+  let framed=false;try{framed=window.self!==window.top}catch(e){framed=true}
+  if(framed||isStandalone()||!('serviceWorker' in navigator))return'';
+  const how=installEvt?`<button class="btn wide pri" data-act="install">Install ${name}</button>`
+    :isIOS?'<p class="hint" style="margin:0">On iPhone or iPad: tap Share, then Add to Home Screen.</p>'
+    :`<p class="hint" style="margin:0">Open your browser’s ⋮ menu and choose Install ${name} (on a phone: Add to Home screen).</p>`;
+  return`<section><div class="bar">Install</div>${how}<p class="hint">It gets its own icon and window${extra}.</p></section>`;
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if($('#drw').classList.contains('open'))renderDrawer()});
+addEventListener('appinstalled',()=>{installEvt=null;toast('Installed. You’ll find it with your other apps.');if($('#drw').classList.contains('open'))renderDrawer()});
+if('serviceWorker' in navigator){let top=true;try{top=window.self===window.top}catch(e){top=false}
+  if(top&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+
 /* ---------- boot ---------- */
 $('#dlSkills').innerHTML=CORE.map(n=>`<option value="${n}">`).join('');
 function loadScript(src){return new Promise((ok,no)=>{if(window.supabase&&window.supabase.createClient)return ok();const s=document.createElement('script');s.src=src;s.onload=()=>ok();s.onerror=()=>no(new Error('load'));document.head.appendChild(s)})}
@@ -1033,7 +1062,7 @@ async function boot(){
   if(!ONLINE)return;
   const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),err=q.get('error_description')||h.get('error_description');
   if(q.get('code'))toast('Signing you in…');
-  try{await loadScript(SUPA_JS)}catch(e){toast('Couldn’t reach the sign-in service. Check your connection.');return}
+  try{await loadScript(SUPA_JS)}catch(e){NOCONN=true;render();return}
   SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   SB.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>{
     setUser(session&&session.user||null);

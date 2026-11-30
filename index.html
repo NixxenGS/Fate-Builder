@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141416">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/player-32.png">
+<link rel="apple-touch-icon" href="icons/player-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Fate Builder">
 <title>Fate Core Character Sheet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -751,6 +759,7 @@ function renderDrawer(){
     <label class="setr"><span>Free stunts</span><input type="number" min="0" max="12" inputmode="numeric" data-a="set" data-f="free" data-num value="${s.free}"></label>
     <label class="setr"><span>Rule hints<small>Pyramid warnings, stunt and extra tips, recovery notes</small></span><input type="checkbox" class="sw" data-a="set" data-f="hints" data-rr${s.hints?' checked':''}></label>
   </section>
+  ${installHTML('Fate Builder',', and your sheet opens even without internet')}
   <section><div class="bar">Export</div>
     <button class="btn wide" data-act="print">Print / Save as PDF</button>
     <p class="hint">Prints a light, paper-style copy of this sheet. ${USER?'Characters save to your account and this device.':'Characters save automatically in this browser.'}</p>
@@ -1042,6 +1051,7 @@ document.addEventListener('click',e=>{
     case'clearLog':S.dlog=[];save(false);renderLog();break;
     case'xRoll':{const e=c.extras[i],x=e&&e.comps[+d.j];if(!x)break;roll(`${e.name||'Extra'}: ${d.an}`,xSkill(e,x.s)||0);break}
     case'evSeen':c.msSeen=(c.msSeen||[]).concat(d.id);save();render();break;
+    case'install':if(installEvt){const ev=installEvt;ev.prompt();ev.userChoice.finally(()=>{installEvt=null;renderDrawer()})}break;
     case'signIn':signIn(d.p);break;
     case'signOut':signOut();break;
     case'impOpen':openDrawer(false);offerImport(true);break;
@@ -1232,7 +1242,7 @@ function campaignsHTML(c){
     <label class="setr"><span>${esc(c.name||'This character')} plays in</span><select data-f="campaign" data-rr aria-label="Campaign for this character"><option value="">No campaign</option>${CLOUD.camps.map(k=>`<option value="${esc(k.id)}"${k.id===c.campaign?' selected':''}>${esc(k.name)}</option>`).join('')}</select></label>
     ${CLOUD.camps.length?`<ul class="cl">${CLOUD.camps.map(k=>`<li><div><b>${esc(k.name)}</b><span>${k.role==='gm'?'You run this · code':'Code'} <code>${esc(k.code)}</code></span></div>${k.role==='gm'?`<button class="tbtn dng" data-act="delCamp" data-id="${esc(k.id)}">${leaveArm===k.id?'Tap to delete':'Delete'}</button>`:`<button class="tbtn" data-act="leaveCamp" data-id="${esc(k.id)}">${leaveArm===k.id?'Tap to leave':'Leave'}</button>`}</li>`).join('')}</ul>`:'<p class="hint" style="margin:0 0 4px">No campaigns yet. Ask your GM for a join code.</p>'}
     <form class="addc" data-form="join"><input id="joinCode" placeholder="Join code from your GM" maxlength="12" autocomplete="off" autocapitalize="characters" aria-label="Join code"><button class="btn pri">Join</button></form>
-    <details class="gmx"><summary>Running a game?</summary><form class="addc" data-form="camp"><input id="campName" placeholder="Campaign name" maxlength="80" aria-label="Campaign name"><button class="btn">Create</button></form><p class="hint">You’ll get a code to share with your players. The GM app will manage campaigns later.</p></details>
+    <details class="gmx"><summary>Running a game?</summary><form class="addc" data-form="camp"><input id="campName" placeholder="Campaign name" maxlength="80" aria-label="Campaign name"><button class="btn">Create</button></form><p class="hint">You’ll get a code to share with your players. Run the game from the <a href="gm.html" style="color:var(--ember2)">GM app</a>.</p></details>
   </section>`;
 }
 /* GM link: scene, milestones and live updates */
@@ -1318,6 +1328,23 @@ async function cloudInit(){
     if(CLOUD.dirty.size)schedulePush(200);
   });
 }
+
+/* ---------- install as an app ---------- */
+let installEvt=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function installHTML(name,extra){
+  let framed=false;try{framed=window.self!==window.top}catch(e){framed=true}
+  if(framed||isStandalone()||!('serviceWorker' in navigator))return'';
+  const how=installEvt?`<button class="btn wide pri" data-act="install">Install ${name}</button>`
+    :isIOS?'<p class="hint" style="margin:0">On iPhone or iPad: tap Share, then Add to Home Screen.</p>'
+    :`<p class="hint" style="margin:0">Open your browser’s ⋮ menu and choose Install ${name} (on a phone: Add to Home screen).</p>`;
+  return`<section><div class="bar">Install</div>${how}<p class="hint">It gets its own icon and window${extra}.</p></section>`;
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if($('#drw').classList.contains('open'))renderDrawer()});
+addEventListener('appinstalled',()=>{installEvt=null;toast('Installed. You’ll find it with your other apps.');if($('#drw').classList.contains('open'))renderDrawer()});
+if('serviceWorker' in navigator){let top=true;try{top=window.self===window.top}catch(e){top=false}
+  if(top&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 
 /* ---------- boot ---------- */
 try{const cl=window.claude;if(cl&&cl.use)cl.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
