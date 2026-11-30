@@ -716,13 +716,13 @@ function sceneView(){
   <p class="hint">Boosts last for one invoke, then they’re gone. Hidden aspects stay secret until you reveal them.</p>
   ${SCENE.length?`<button class="btn dng" data-act="clearScene" style="margin-top:12px">${arm==='clearScene'?'Tap again to clear the scene':'Clear scene'}</button>`:''}`;
 }
-const NPC_HINT={nameless:'Quick opposition: an aspect or two, a skill or two, a few stress boxes or none, no consequences. Raise the group size for a mob.',
-  supporting:'A named face: a few aspects, a handful of skills with one standout, a stunt, short stress tracks and a mild consequence.',
+const NPC_HINT={nameless:'Quick opposition with one or two aspects and one shared stress track. Average: one or two Average skills, no stress boxes. Fair: one Fair and one or two Average skills, one box. Good: one Good, one Fair and one or two Average skills, two boxes. Raise the group size for a mob; extra shifts from a hit carry over to the next member.',
+  supporting:'A named face: high concept, trouble and another aspect or two, four or five skills in a column (one at each step below the top), one stunt, two stress tracks of two boxes (plus any bonus boxes from Physique or Will), a mild consequence and, if they’re tough, a moderate one.',
   main:'Built like a player character: full aspects, skills, stunts, stress and all three consequences.'};
 function newNpc(kind){
   const n={id:uid(),name:'',kind,group:1,aspects:[],skills:[],stunts:[],stress:[],cq:[],notes:''};
   if(kind==='nameless'){n.aspects=[''];n.skills=[{n:'',r:2}];n.stress=[{n:'Stress',b:[0]}]}
-  if(kind==='supporting'){n.aspects=['','',''];n.skills=[{n:'',r:3},{n:'',r:2},{n:'',r:2},{n:'',r:1}];n.stunts=[''];n.stress=[{n:'Physical',b:[0,0]},{n:'Mental',b:[0,0]}];n.cq=[{v:2,t:''}]}
+  if(kind==='supporting'){n.aspects=['','',''];n.skills=[{n:'',r:4},{n:'',r:3},{n:'',r:2},{n:'',r:1}];n.stunts=[''];n.stress=[{n:'Physical',b:[0,0]},{n:'Mental',b:[0,0]}];n.cq=[{v:2,t:''}]}
   if(kind==='main'){n.aspects=['','','','',''];n.skills=[{n:'',r:4},{n:'',r:3},{n:'',r:3},{n:'',r:2},{n:'',r:2},{n:'',r:2},{n:'',r:1},{n:'',r:1},{n:'',r:1},{n:'',r:1}];n.stunts=['','',''];n.stress=[{n:'Physical',b:[0,0,0]},{n:'Mental',b:[0,0,0]}];n.cq=[{v:2,t:''},{v:4,t:''},{v:6,t:''}]}
   return n;
 }
@@ -758,14 +758,17 @@ function who(ref){
   const n=G.npcs.find(x=>x.id===id);return n?{kind,name:n.name||'Unnamed NPC',sub:NPCK[n.kind]+(n.kind==='nameless'&&n.group>1?` ×${n.group}`:''),n,id}:null;
 }
 const initSkill=t=>t==='mental'?'Empathy':'Notice';
-function initOf(w,t){const s=initSkill(t);if(!w)return 0;if(w.kind==='pc')return skillR(w.d,s);const k=w.n.skills.find(x=>(x.n||'').trim().toLowerCase()===s.toLowerCase());return k?k.r:0}
+function rOf(w,s){if(!w)return 0;if(w.kind==='pc')return skillR(w.d,s);const k=w.n.skills.find(x=>(x.n||'').trim().toLowerCase()===s.toLowerCase());return k?k.r:0}
+function initOf(w,t){return rOf(w,initSkill(t))}
+const TIE={physical:['Notice','Athletics','Physique'],mental:['Empathy','Rapport','Will']};
+const initKey=(w,t)=>TIE[t].map(s=>rOf(w,s));
 function npcTrack(n,t){if(!n.stress.length)return -1;const i=n.stress.findIndex(x=>/mental/i.test(x.n));if(t==='mental')return i>=0?i:0;const j=n.stress.findIndex(x=>!/mental/i.test(x.n));return j>=0?j:0}
 function conflictView(){
   const c=G.conflict;
   if(!c){
     if(!CSEL)CSEL=new Set(PARTY.map(p=>'pc:'+p.id));
     const opt=(ref,label,sub)=>`<label><input type="checkbox" data-cref="${esc(ref)}"${CSEL.has(ref)?' checked':''}><span>${esc(label)}</span><em>${esc(sub)}</em></label>`;
-    return`<div class="gmhead"><div><h1>Conflict</h1><p class="hint">Turn order starts from Notice (physical) or Empathy (mental). Reorder it any time.</p></div></div>
+    return`<div class="gmhead"><div><h1>Conflict</h1><p class="hint">Turn order: Notice for physical conflicts (ties go to Athletics, then Physique), Empathy for mental ones (then Rapport, then Will). Reorder it any time.</p></div></div>
     <div class="card" style="margin-top:14px">
       <div class="ctype" role="group" aria-label="Conflict type"><button data-act="ctype" data-k="physical" aria-pressed="${CTYPE==='physical'}">Physical</button><button data-act="ctype" data-k="mental" aria-pressed="${CTYPE==='mental'}">Mental</button></div>
       <p class="msub">Who’s in it?</p>
@@ -803,6 +806,8 @@ function sessionView(){
     <section class="card"><div class="bar">Party</div>
       <button class="btn wide" data-act="refreshAll"${n?'':' disabled'}>New session: refresh fate points</button>
       <p class="hint">Anyone below their refresh goes up to it. Extra fate points carry over.</p>
+      <button class="btn wide" data-act="scenarioAll" style="margin-top:10px"${n?'':' disabled'}>${arm==='scenarioAll'?'Tap again to reset':'End of scenario: reset fate points'}</button>
+      <p class="hint">Everyone goes back to exactly their refresh, even if they had more.</p>
       <button class="btn wide" data-act="clearAll" style="margin-top:10px"${n?'':' disabled'}>${arm==='clearAll'?'Tap again to clear':'Clear all stress'}</button></section>
     <section class="card"><div class="bar">Milestones</div>
       <p class="hint" style="margin:0">Players get a banner on their sheet and choose their own benefits.</p>
@@ -983,6 +988,9 @@ document.addEventListener('click',async e=>{
     case'pcFp':{const ch=PARTY.find(c=>c.id===d.id);if(ch)setPlay(ch.id,{fp:Math.max(0,(ch.data.fp||0)+(+d.d))});break}
     case'pcStress':{const ch=PARTY.find(c=>c.id===d.id);if(!ch)break;const st=JSON.parse(JSON.stringify(ch.data.stress||{p:[0,0,0,0],m:[0,0,0,0]}));st[d.k]=st[d.k]||[0,0,0,0];st[d.k][+d.v]=st[d.k][+d.v]?0:1;setPlay(ch.id,{stress:st});break}
     case'pcRec':{const ch=PARTY.find(c=>c.id===d.id);if(!ch)break;const cq=JSON.parse(JSON.stringify(ch.data.cq||{}));const q=cq[d.slot]||{t:'',rec:false};q.rec=!q.rec;cq[d.slot]=q;setPlay(ch.id,{cq});break}
+    case'scenarioAll':
+      if(arm!=='scenarioAll'){armIt('scenarioAll');render();break}
+      arm='';await Promise.all(PARTY.map(ch=>setPlay(ch.id,{fp:Math.max(1,refreshOf(ch.data))})));toast('Everyone reset to their refresh');break;
     case'refreshAll':{const jobs=PARTY.map(ch=>{const r=Math.max(1,refreshOf(ch.data));return(ch.data.fp||0)<r?setPlay(ch.id,{fp:r}):null}).filter(Boolean);await Promise.all(jobs);toast(jobs.length?`Topped up ${jobs.length} player${jobs.length>1?'s':''} to their refresh`:'Everyone is already at or above their refresh');break}
     case'clearAll':
       if(arm!=='clearAll'){armIt('clearAll');render();break}
@@ -1009,7 +1017,7 @@ document.addEventListener('click',async e=>{
     /* conflict */
     case'ctype':CTYPE=d.k;render();break;
     case'cStart':{const refs=[...(CSEL||[])].filter(r=>who(r));if(!refs.length){toast('Pick at least one participant');break}
-      const list=refs.map(ref=>({ref,out:false,init:initOf(who(ref),CTYPE)})).sort((a,b)=>b.init-a.init).map(({ref,out})=>({ref,out}));
+      const list=refs.map(ref=>({ref,out:false,k:initKey(who(ref),CTYPE)})).sort((a,b)=>b.k[0]-a.k[0]||b.k[1]-a.k[1]||b.k[2]-a.k[2]).map(({ref,out})=>({ref,out}));
       G.conflict={type:CTYPE,round:1,turn:0,list};CSEL=null;saveG();render();break}
     case'cNext':{const c=G.conflict,n=c.list.length;if(!n)break;let x=c.turn,wrap=false;for(let k=0;k<n;k++){x++;if(x>=n){x=0;wrap=true}if(!c.list[x].out)break}if(wrap)c.round++;c.turn=x;saveG();render();break}
     case'cMove':{const c=G.conflict,j=i+(+d.d);if(j<0||j>=c.list.length)break;const cur=c.list[c.turn];[c.list[i],c.list[j]]=[c.list[j],c.list[i]];c.turn=c.list.indexOf(cur);saveG();render();break}

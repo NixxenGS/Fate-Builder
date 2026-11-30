@@ -425,7 +425,7 @@ const NAMES={8:'Legendary',7:'Epic',6:'Fantastic',5:'Superb',4:'Great',3:'Good',
 const sg=n=>(n<0?'−':'+')+Math.abs(n);
 const nm=n=>NAMES[n]??(n>8?'Beyond Legendary':'Terrible');
 const lad=n=>`${nm(n)} (${sg(n)})`;
-const CORE={Athletics:'OCD',Burglary:'OC',Contacts:'OCD',Crafts:'OC',Deceive:'OCD',Drive:'OCD',Empathy:'OCD',Fight:'OCAD',Investigate:'OC',Lore:'OC',Notice:'OCD',Physique:'OC',Provoke:'OCA',Rapport:'OCD',Resources:'OC',Shoot:'OCA',Stealth:'OCD',Will:'OCD'};
+const CORE={Athletics:'OCD',Burglary:'OC',Contacts:'OCD',Crafts:'OC',Deceive:'OCD',Drive:'OCD',Empathy:'OCD',Fight:'OCAD',Investigate:'OC',Lore:'OC',Notice:'OCD',Physique:'OCD',Provoke:'OCA',Rapport:'OCD',Resources:'OC',Shoot:'OCA',Stealth:'OCD',Will:'OCD'};
 const ACTS=[['overcome','O'],['create an advantage','C'],['attack','A'],['defend','D']];
 const PYR={4:1,3:2,2:3,1:4};
 const TYPES={bonus:'+2 bonus',action:'New action',exception:'Rules exception',free:'Freeform'};
@@ -436,7 +436,7 @@ const DEF={acts:()=>({a:{o:false,c:false,a:false,d:false},s:''}),aspect:()=>({t:
 const mk=(k,o)=>({id:uid(),k,...DEF[k](),...(o?JSON.parse(JSON.stringify(o)):{})});
 const CATS={
   gear:{l:'Gear',perm:'An aspect that explains why you have it',hint:'Gear mostly justifies what you can attempt. If it matters in play, give it an aspect or a stunt.',pre:[['aspect']]},
-  weapon:{l:'Weapon / Armor',perm:'An aspect, or the setting allows it',hint:'Optional rule: Weapon:N adds N shifts to a hit that lands. Armor:N removes N shifts from hits you take.',pre:[['rating',{kind:'Weapon',v:2}]]},
+  weapon:{l:'Weapon / Armor',perm:'An aspect, or the setting allows it',hint:'Weapon:N adds N shifts to a hit, even on a tie (so a tie deals stress instead of a boost). Armor:N removes N shifts from hits you take; if that drops a hit to 0, the attacker gets a boost instead.',pre:[['rating',{kind:'Weapon',v:2}]]},
   power:{l:'Power',perm:'An aspect that says where it comes from',hint:'Powers usually cost refresh. Build them from an aspect, a skill and a stunt or two.',pre:[['aspect'],['skill'],['stunt']],cost:['refresh',1]},
   magic:{l:'Magic',perm:'An aspect that marks you as a practitioner',hint:'Magic usually rides on a skill, existing or custom, with stunts for signature tricks.',pre:[['skill'],['stunt']]},
   vehicle:{l:'Vehicle',perm:'An aspect tying you to it',hint:'Give it aspects and its own stress track. Pilot it with Drive or a custom skill.',pre:[['aspect'],['stress',{n:'Hull',b:[0,0,0]}]]},
@@ -540,7 +540,7 @@ function sheetHTML(c){
   <section class="sec"><div class="bar">Fate points</div>
     <div class="fpp">
       <div class="fpb"><button data-act="fp" data-d="-1" aria-label="Spend a fate point">−</button><output id="fpVal" class="fpv">${c.fp}</output><button data-act="fp" data-d="1" aria-label="Gain a fate point">+</button></div>
-      <button id="fpReset" class="tbtn" data-act="fpReset" title="Start of session: top up to refresh. Extra points carry over.">Refresh to ${Math.max(1,ri.val)}</button>
+      <div class="btns" style="justify-content:center"><button id="fpReset" class="tbtn" data-act="fpReset" title="Start of a session: go up to your refresh. Extra points carry over.">New session</button><button class="tbtn" data-act="fpScenario" title="End of a scenario: reset to your refresh, even if you have more.">New scenario</button></div><span class="hint" id="fpHint" style="margin:0">Refresh ${Math.max(1,ri.val)}</span>
     </div>
   </section>
 </div>
@@ -689,7 +689,7 @@ function cqHTML(c){
     if(lock)return`<div class="cq lock"><span class="cqn">${num}</span><div class="fld"><span class="lbl">${label}</span><div class="lk">${lock}</div></div></div>`;
     const q=c.cq[key];
     return`<div class="cq"><span class="cqn">${num}</span><div class="fld"><label class="lbl" for="cq-${key}">${label}</label><input id="cq-${key}" data-a="cq.${key}" data-f="t" value="${esc(q.t)}" placeholder=" " autocomplete="off">
-    <div class="cqm"><button class="tbtn${q.rec?' on':''}" data-act="cqRec" data-k="${key}" aria-pressed="${q.rec}">${q.rec?'Recovering':'Start recovery'}</button>${c.set.hints?`<span class="hint">${q.rec?`Clears after ${dur}. Rename it to show it healing.`:`Treat at ${diff}, or +2 harder on yourself.`}</span>`:''}<button class="tbtn" data-act="cqClear" data-k="${key}">Clear</button></div></div></div>`;
+    <div class="cqm"><button class="tbtn${q.rec?' on':''}" data-act="cqRec" data-k="${key}" aria-pressed="${q.rec}">${q.rec?'Recovering':'Start recovery'}</button>${c.set.hints?`<span class="hint">${q.rec?`Clears after ${dur}. Rename it to show it healing.`:`Whoever caused it gets a free invoke. Treat at ${diff}, or +2 harder on yourself.`}</span>`:''}<button class="tbtn" data-act="cqClear" data-k="${key}">Clear</button></div></div></div>`;
   };
   const rp=rating(c,c.ss.p),rm=rating(c,c.ss.m);
   let ex='';
@@ -734,7 +734,7 @@ function upd(){
   const rv=$('#refVal');if(rv&&document.activeElement!==rv)rv.value=ri.val;
   const rh=$('#refHint');if(rh){rh.innerHTML=refHint(c,ri);rh.classList.toggle('w',ri.val<1)}
   const sm=$('#stMeta');if(sm)sm.textContent=stMeta(c,ri);
-  const fr=$('#fpReset');if(fr)fr.textContent=`Refresh to ${Math.max(1,ri.val)}`;
+  const fr=$('#fpHint');if(fr)fr.textContent=`Refresh ${Math.max(1,ri.val)}`;
   const fv=$('#fpVal');if(fv)fv.textContent=c.fp;
   const dl=$('#dlAspects');if(dl)dl.innerHTML=dlA(c);
   renderTop();
@@ -1018,6 +1018,7 @@ document.addEventListener('click',e=>{
     case'cqRec':c.cq[d.k].rec=!c.cq[d.k].rec;done();break;
     case'cqClear':c.cq[d.k]={t:'',rec:false};done();break;
     case'fp':c.fp=Math.max(0,c.fp+(+d.d));save();upd();break;
+    case'fpScenario':{const v=Math.max(1,refreshInfo(c).val);c.fp=v;save();upd();toast(`New scenario: fate points reset to ${v}`);break}
     case'fpReset':{const v=Math.max(1,refreshInfo(c).val);if(c.fp>v)toast(`You keep all ${c.fp}: extra fate points carry over.`);c.fp=Math.max(c.fp,v);save();upd();break}
     case'refAuto':c.ro=null;done();break;
     case'char':S.cur=d.id;openDrawer(false);save(false);render();scrollTo(0,0);soonTable();break;
