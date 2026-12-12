@@ -76,7 +76,7 @@ Sign in at `gm.html` with the same Google or Discord account. Everything updates
 - **Scene:** name the scene and add situation aspects, boosts and zones with free invokes. Players see them on their sheets right away. Hidden aspects stay secret until you reveal them.
 - **NPCs:** nameless mooks in Average, Fair or Good quality (with group size for mobs), supporting and main NPCs, each with aspects, skills you can roll, stunts, stress and consequences. Only you see them.
 - **Conflict:** pick who's in it, and turn order starts from Notice (physical) or Empathy (mental). Mark stress, take people out, step through turns and rounds. Ending the conflict clears stress. **Concede** gives a PC (or your GM pool, for an NPC) 1 fate point plus 1 for each consequence taken in that conflict.
-- **Contest:** sides race to three victories. Enter each side's result and score the exchange: highest gets a victory, two if it wins by 3 or more, and a tie for highest adds a twist to the scene.
+- **Contest:** sides race to three victories. Enter each side's result and score the exchange: highest gets a victory, two if they succeed with style and nobody else does (set the environment difficulty when sides roll against the environment, not each other), and a tie for highest adds a twist to the scene.
 - **Challenge:** a list of tasks, each with a skill, a difficulty and its outcome, with a running tally.
 - **Rolls:** pick the action and what you're rolling against to see the Fate Core outcome, put the boost or new aspect on the scene, and spend scene free invokes right from the roll.
 - **Dice log:** at the bottom of every tab. Player rolls show up live, with invokes, rerolls and the final total. You can hide your own rolls from players or clear the log.
@@ -90,7 +90,8 @@ On the player sheet:
 - **Boosts and advantages:** take the boost or aspect you earned with one tap. It lands in **Advantages & boosts** with its free invokes, ready to spend in the next roll. Boosts go away once used.
 - **Take a hit:** shows the ways to absorb the shifts (a stress box, consequences, or both) and fills them in for you.
 - **Concede:** adds 1 fate point plus 1 for each consequence taken in this conflict.
-- **Extreme consequence:** absorbs 8, replaces one of your aspects (not your high concept), and can be used once between major milestones.
+- **Extreme consequence:** absorbs 8, replaces one of your aspects (not your high concept — Take a hit asks which one), and can be used once between major milestones.
+- **Weapon/Armor ratings** apply in the roll panel: set Weapon on an attack (it counts even on a tie) or Armor on a defend (dropping a hit to 0 gives the attacker a boost). Defending against create-an-advantage can be marked as such, so a failed defense doesn't invent stress.
 - **Fate points:** compel buttons (+1 / −1), New session (top up to refresh) and New scenario (reset to refresh).
 - **Stunts** can be marked as costing a fate point, with a Use it button in Play mode.
 - **Milestones:** minor, significant and major milestones follow *The Long Game* chapter. That includes banking skill points for later, the skill cap rising when a skill goes past it, and renaming an extreme consequence at a major milestone (not back to the aspect it replaced).
@@ -128,5 +129,5 @@ Free Supabase projects pause after about a week with no database activity. The d
 
 - Every table has row-level security on. Players can only read and change their own characters. A GM can read characters attached to their campaign and change only fate points, stress and consequences, through a database function that ignores anything else. People outside a campaign see nothing.
 - NPCs, the conflict tracker and the session log are visible only to the campaign's GM.
-- Anyone in a campaign can log rolls; only the GM can make hidden rolls. Each campaign keeps its newest 200 rolls.
+- Anyone in a campaign can log rolls; only the GM can make hidden rolls. Each campaign keeps its newest 200 rolls. The GM can rotate the join code from the Party tab — the old code stops working, which makes removing a player effective.
 - Joining, creating and leaving campaigns go through database functions, so nobody can add themselves to a campaign without the code.

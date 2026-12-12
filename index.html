@@ -22,7 +22,7 @@
    COLOUR charcoal ground, near-white ink, black bars, ember orange for anything active or filled
    TYPE Barlow Condensed 800 for bars and numbers + Barlow for writing
    LAYOUT laptop: the sheet's rows (ID | fate points, aspects | skills, extras | stunts, stress | consequences); phone: one column in sheet order */
-:root{color-scheme:dark;--bg:#141416;--panel:#1c1c20;--field:#202025;--line:#3b3b43;--line2:#6b6b75;--ink:#ededee;--mute:#a4a4ad;--faint:#6c6c75;--bar:#000;--barink:#f5f5f5;--ember:#ff6a1f;--ember2:#ff9157;--emberbg:rgba(255,106,31,.14);--warn:#ffb866;--cond:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--sans:Barlow,'Segoe UI',Roboto,Arial,sans-serif}
+:root{color-scheme:dark;--bg:#141416;--panel:#1c1c20;--field:#202025;--line:#3b3b43;--line2:#6b6b75;--ink:#ededee;--mute:#a4a4ad;--faint:#9a9aa3;--bar:#000;--barink:#f5f5f5;--ember:#ff6a1f;--ember2:#ff9157;--emberbg:rgba(255,106,31,.14);--warn:#ffb866;--cond:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--sans:Barlow,'Segoe UI',Roboto,Arial,sans-serif}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -430,6 +430,7 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
 .nta{min-height:0}
 .empty{border-color:#bbb}
 }
+@media(max-width:700px){select,input,textarea{font-size:16px}.sb{min-height:40px}.ck input{width:22px;height:22px}}
 </style>
 </head>
 <body>
@@ -452,6 +453,11 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const asArr=(v,max=200)=>Array.isArray(v)?v.filter(isObj).slice(0,max):[];
+const asStr=(v,max=20000)=>typeof v==='string'?v.slice(0,max):(v==null?'':String(v).slice(0,max));
+const asInt=(v,lo,hi,d=0)=>{const n=Math.round(+v);return Number.isFinite(n)?Math.max(lo,Math.min(hi,n)):d};
+const pips=n=>'●'.repeat(asInt(n,0,9,0));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const KEY='fatecore-sheet-v1';
 let LK=KEY;
@@ -483,7 +489,7 @@ const CATS={
 };
 const RATS=[8,7,6,5,4,3,2,1,0].map(n=>[n,lad(n)]);
 
-let outArm=0,leaveArm='',ms='minor',msDone=[],S=null,pick=null,R=null,delArm=0,noteArm='',DL=null,saveT=0,tT=0;
+let outArm=0,leaveArm='',ms='minor',msDone=[],msUsed=new Set(),notesAll=false,S=null,pick=null,R=null,delArm=0,noteArm='',DL=null,saveT=0,tT=0;
 const C=()=>S.list.find(c=>c.id===S.cur)||S.list[0];
 const B=()=>S.mode!=='play';
 
@@ -517,17 +523,39 @@ function sample(){
   return c;
 }
 function fix(c){
+  if(!isObj(c))c={};
   const d=newChar();
   for(const k in d) if(c[k]===undefined) c[k]=d[k];
-  c.set={...d.set,...c.set};c.cq={...d.cq,...c.cq};c.ss={...d.ss,...c.ss};c.stress={...d.stress,...c.stress};
+  c.id=isUUID(c.id)?c.id:cuid();c.name=asStr(c.name,200);c.desc=asStr(c.desc,5000);
+  c.fp=asInt(c.fp,0,99,3);c.ro=c.ro==null?null:asInt(c.ro,1,99,1);c.bank=asInt(c.bank,0,99,0);c.gmrev=asInt(c.gmrev,0,1e9,0);
+  c.set={...d.set,...(isObj(c.set)?c.set:{})};
+  c.set.cap=asInt(c.set.cap,1,8,4);c.set.base=asInt(c.set.base,1,12,3);c.set.free=asInt(c.set.free,0,12,3);c.set.hints=!!c.set.hints;c.set.powered=!!c.set.powered;
+  c.aspects=asArr(c.aspects,20).map(a=>({id:asStr(a.id,80)||uid(),l:asStr(a.l,80),t:asStr(a.t,500)}));
+  while(c.aspects.length<5)c.aspects.push({id:uid(),l:'',t:''});
+  c.custom=Array.isArray(c.custom)?[...new Set(c.custom.filter(x=>typeof x==='string').map(x=>x.slice(0,80)))].slice(0,60):[];
+  c.skills=asArr(c.skills,80).map(x=>({n:asStr(x.n,80),r:asInt(x.r,1,8,1)})).filter(x=>x.n);
+  c.stunts=asArr(c.stunts,60).map(x=>({...newStunt(TYPES[x.type]?x.type:'free'),...x,id:asStr(x.id,80)||uid(),name:asStr(x.name,200),because:asStr(x.because,500),skill:asStr(x.skill,80),action:ACTS.some(a=>a[0]===x.action)?x.action:'overcome',when:asStr(x.when,500),effect:asStr(x.effect,1000),text:asStr(x.text,2000),once:!!x.once,used:!!x.used,fpc:!!x.fpc}));
+  c.extras=asArr(c.extras,60).map(e=>({...newExtra(CATS[e.cat]?e.cat:'custom'),...e,id:asStr(e.id,80)||uid(),cat:CATS[e.cat]?e.cat:'custom',name:asStr(e.name,200),perm:asStr(e.perm,500),costT:COSTS[e.costT]?e.costT:'free',costN:asInt(e.costN,0,9,1),costX:asStr(e.costX,200),
+    comps:asArr(e.comps,40).filter(x=>COMPK[x.k]).map(x=>({id:asStr(x.id,80)||uid(),k:x.k,t:asStr(x.t,2000),n:asStr(x.n,200),r:asInt(x.r,0,8,1),v:asInt(x.v,1,8,2),kind:x.kind==='Armor'?'Armor':'Weapon',s:asStr(x.s,80),a:isObj(x.a)?{o:!!x.a.o,c:!!x.a.c,a:!!x.a.a,d:!!x.a.d}:{o:false,c:false,a:false,d:false},b:Array.isArray(x.b)?x.b.slice(0,8).map(v=>v?1:0):[0,0,0]}))}));
+  c.adv=asArr(c.adv,60).map(a=>({id:asStr(a.id,80)||uid(),t:asStr(a.t,200),k:a.k==='boost'?'boost':'aspect',inv:asInt(a.inv,0,9,1)}));
+  c.ss={p:asStr(c.ss&&c.ss.p,80)||'Physique',m:asStr(c.ss&&c.ss.m,80)||'Will'};
+  const trk=v=>Array.isArray(v)?[0,1,2,3].map(i=>v[i]?1:0):[0,0,0,0];
+  c.stress={p:trk(c.stress&&c.stress.p),m:trk(c.stress&&c.stress.m)};
+  const cq0=isObj(c.cq)?c.cq:{};c.cq={};
+  for(const k of['mild','mod','sev','xp','xm','ext']){const q=isObj(cq0[k])?cq0[k]:{};c.cq[k]={t:asStr(q.t,200),rec:!!q.rec,at:asInt(q.at,0,9e15,0),used:!!q.used,was:asStr(q.was,500),i:q.i==null?null:asInt(q.i,0,19,0)}}
+  c.notes=asArr(c.notes,500).map(x=>({id:asStr(x.id,80)||uid(),at:asInt(x.at,0,9e15,Date.now()),title:asStr(x.title,200),body:asStr(x.body,50000)}));
+  c.notesOpen=c.notesOpen!==false;c.msSeen=Array.isArray(c.msSeen)?c.msSeen.filter(x=>typeof x==='string').slice(-100):[];
+  if(c.campaign&&!isUUID(c.campaign))c.campaign=null;
   return c;
 }
-function load(k){try{const d=JSON.parse(localStorage.getItem(k||LK)||'null');if(d&&Array.isArray(d.list)&&d.list.length)return d}catch(e){}return null}
+function load(k){try{const raw=localStorage.getItem(k||LK),d=JSON.parse(raw||'null');if(d&&Array.isArray(d.list)){d.list=d.list.filter(isObj).map(fix);if(d.list.length){d.dlog=asArr(d.dlog,30);d.delq=Array.isArray(d.delq)?d.delq.filter(isUUID):[];d.dirtyIds=Array.isArray(d.dirtyIds)?d.dirtyIds.filter(isUUID):[];return d}}if(raw)localStorage.setItem((k||LK)+'.corrupt-'+Date.now(),raw)}catch(e){try{const raw=localStorage.getItem(k||LK);if(raw)localStorage.setItem((k||LK)+'.corrupt-'+Date.now(),raw)}catch(_){}}return null}
+let saveWarned=false;
 function save(touch){
   if(touch!==false&&S){const c=C();if(c){c.upd=Date.now();markDirty(c.id)}}
-  clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}},250);
+  if(S)S.dirtyIds=[...CLOUD.dirty.keys()];
+  clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;toast('Browser storage is full — export/print a copy and trim notes.')}}},250);
 }
-const flush=()=>{clearTimeout(saveT);try{if(S)localStorage.setItem(LK,JSON.stringify(S))}catch(e){}};
+const flush=()=>{clearTimeout(saveT);try{if(S){S.dirtyIds=[...CLOUD.dirty.keys()];localStorage.setItem(LK,JSON.stringify(S))}}catch(e){}if(USER&&(CLOUD.dirty.size||(S&&S.delq&&S.delq.length)))push()};
 addEventListener('pagehide',flush);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
 function seed(){const c=sample();return{v:1,cur:c.id,mode:'build',list:[c]}}
@@ -538,12 +566,12 @@ const boxes=r=>r>=3?4:r>=1?3:2;
 const maxR=()=>8;
 const opts=(list,val)=>(val&&!list.includes(val)?[...list,val]:list).map(n=>`<option${n===val?' selected':''}>${esc(n)}</option>`).join('');
 const osel=(cls,attrs,inner,text)=>`<span class="osel ${cls}"><span>${text}</span><select ${attrs}>${inner}</select></span>`;
-const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+const grow=t=>{const h=t.scrollHeight;if(Math.abs(h-t.offsetHeight)>2){t.style.height='auto';t.style.height=t.scrollHeight+'px'}};
 function refreshInfo(c){
   const slots=c.extras.reduce((a,e)=>a+(e.costT==='stunt'?(+e.costN||0):0),0);
   const xr=c.extras.reduce((a,e)=>a+(e.costT==='refresh'?(+e.costN||0):0),0);
   const count=c.stunts.length+slots, xs=Math.max(0,count-c.set.free), auto=c.set.base-xs-xr;
-  return{count,xs,xr,auto,val:c.ro??auto};
+  return{count,xs,xr,auto:Math.max(1,auto),val:Math.max(1,c.ro??auto)};
 }
 function refHint(c,ri){
   if(c.ro!=null) return B()?`<button data-act="refAuto">↺ Auto (${ri.auto})</button>`:'Set by hand';
@@ -593,7 +621,7 @@ const dlA=c=>c.aspects.filter(a=>a.t.trim()).map(a=>`<option value="${esc(a.t)}"
 function advHTML(c){
   const list=c.adv||[];
   return`<section class="sec" data-sec="adv"><div class="bar">Advantages &amp; boosts<span class="bm">free invokes you hold</span></div>
-  ${list.length?`<div class="advl">${list.map(a=>`<div class="adv ${a.k==='boost'?'boost':''}"><span class="chip">${a.k==='boost'?'Boost':'Aspect'}</span><b>${esc(a.t)}</b><span class="inv"><button data-act="advInv" data-id="${esc(a.id)}" data-d="-1" aria-label="One fewer free invoke">−</button><span class="pips" aria-label="${a.inv} free invokes">${a.inv?'●'.repeat(Math.min(a.inv,9)):'0'}</span><button data-act="advInv" data-id="${esc(a.id)}" data-d="1" aria-label="One more free invoke">+</button></span><button class="x" data-act="advDel" data-id="${esc(a.id)}" aria-label="Remove">×</button></div>`).join('')}</div>`:''}
+  ${list.length?`<div class="advl">${list.map(a=>`<div class="adv ${a.k==='boost'?'boost':''}"><span class="chip">${a.k==='boost'?'Boost':'Aspect'}</span><b>${esc(a.t)}</b><span class="inv"><button data-act="advInv" data-id="${esc(a.id)}" data-d="-1" aria-label="One fewer free invoke">−</button><span class="pips" aria-label="${asInt(a.inv,0,9,0)} free invokes">${a.inv?pips(a.inv):'0'}</span><button data-act="advInv" data-id="${esc(a.id)}" data-d="1" aria-label="One more free invoke">+</button></span><button class="x" data-act="advDel" data-id="${esc(a.id)}" aria-label="Remove">×</button></div>`).join('')}</div>`:''}
   <form class="addc np" data-form="adv"><select id="advKind" aria-label="Kind"><option value="aspect">Aspect</option><option value="boost">Boost</option></select><input id="advText" maxlength="120" placeholder="${list.length?'Add another':'An advantage or boost you hold'}" aria-label="Advantage name"><button class="btn">Add</button></form>
   ${c.set.hints?'<p class="hint">Spend these from the roll panel. Boosts vanish after one use. Free invokes stack, and you can pass them to an ally.</p>':''}</section>`;
 }
@@ -628,7 +656,10 @@ function skillsHTML(c,b){
   ${!b&&c.set.hints?'<p class="hint">Tap a skill to roll it.</p>':''}</section>`;
 }
 function skillWarn(c){
-  const w=[],cnt={};c.skills.forEach(s=>cnt[s.r]=(cnt[s.r]||0)+1);
+  const w=[],cnt={};
+  if(c.aspects.length!==5)w.push(`Characters have 5 aspects; this sheet has ${c.aspects.length}.`);
+  const pyrOk=[4,3,2,1].every(r=>(c.skills.filter(s=>s.r===r).length)>=(PYR[r]||0))&&c.skills.length>=10;
+  if(c.skills.length&&!pyrOk&&!c.bank)w.push('Starting pyramid is 1 Great, 2 Good, 3 Fair, 4 Average (before milestones).');c.skills.forEach(s=>cnt[s.r]=(cnt[s.r]||0)+1);
   const over=c.skills.filter(s=>s.r>c.set.cap);
   if(over.length)w.push(`${esc(over.map(s=>s.n).join(', '))} ${over.length>1?'are':'is'} above the skill cap of ${lad(c.set.cap)}. Going past it takes a major milestone.`);
   const top=Math.max(0,...c.skills.map(s=>s.r));
@@ -660,14 +691,14 @@ function stuntCard(c,s,i,b,all){
   return `<article class="card">
   <div class="ch"><input class="cname" data-a="${p}" data-f="name" value="${esc(s.name)}" placeholder="${b?'Name this stunt':''}" ${ro} aria-label="Stunt name">
   ${b?`<select class="csel" data-a="${p}" data-f="type" data-rr aria-label="Stunt type">${Object.entries(TYPES).map(([k,l])=>`<option value="${k}"${k===s.type?' selected':''}>${l}</option>`).join('')}</select><button class="x np" data-act="delStunt" data-i="${i}" aria-label="Remove stunt">×</button>`
-     :`<span class="chip">${TYPES[s.type]}${s.once?' · 1/session':''}${s.fpc?' · 1 FP':''}</span>`}</div>
+     :`<span class="chip">${TYPES[s.type]||'Stunt'}${s.once?' · 1/session':''}${s.fpc?' · 1 FP':''}</span>`}</div>
   ${body}${hint?`<p class="hint w">${hint}</p>`:''}${foot?`<div class="cf">${foot}</div>`:''}</article>`;
 }
 function stuntHint(s){
   const L=CORE[s.skill];if(!L)return'';
   const a=(ACTS.find(x=>x[0]===s.action)||[])[1];
-  if(s.type==='action'&&L.includes(a))return`${esc(s.skill)} can already ${s.action}. A new-action stunt usually gives a skill an action it doesn’t have.`;
-  if(s.type==='bonus'&&!L.includes(a))return`${esc(s.skill)} can’t normally ${s.action}. A +2 bonus usually boosts an action the skill already has.`;
+  if(s.type==='action'&&L.includes(a))return`${esc(s.skill)} can already ${esc(s.action)}. A new-action stunt usually gives a skill an action it doesn’t have.`;
+  if(s.type==='bonus'&&!L.includes(a))return`${esc(s.skill)} can’t normally ${esc(s.action)}. A +2 bonus usually boosts an action the skill already has.`;
   return'';
 }
 
@@ -750,7 +781,7 @@ function cqHTML(c){
 function notesHTML(c){
   const n=c.notes.length,open=c.notesOpen!==false;
   const dt=t=>{try{return new Date(t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}catch(e){return''}};
-  const cards=c.notes.map((x,i)=>`<article class="card note">
+  const shown=notesAll?c.notes:c.notes.slice(0,20);const cards=shown.map((x,i)=>`<article class="card note">
     <div class="ch"><input class="cname" data-a="notes.${i}" data-f="title" value="${esc(x.title)}" placeholder="Name this note" aria-label="Note name"><button class="ndel np${noteArm===x.id?' arm':''}" data-act="delNote" data-id="${esc(x.id)}" aria-label="Delete note">${noteArm===x.id?'Delete?':'×'}</button></div>
     <p class="ndate">${esc(dt(x.at))}</p>
     <textarea class="grow nta" rows="3" data-a="notes.${i}" data-f="body" placeholder="Recap, NPCs, clues, loose threads…" aria-label="Note body">${esc(x.body)}</textarea></article>`).join('');
@@ -758,7 +789,7 @@ function notesHTML(c){
   <button class="bar nbar" data-act="toggleNotes" aria-expanded="${open}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>Notes<span class="bm">${n} note${n===1?'':'s'}</span></button>
   <div class="nbody"${open?'':' hidden'}>
     <div class="ntop np"><button class="addb" data-act="addNote">+ New note</button>${n?'':'<p class="hint">Session recaps, NPCs, clues and loose threads.</p>'}</div>
-    ${n?`<div class="ngrid">${cards}</div>`:''}
+    ${n?`<div class="ngrid">${cards}</div>${!notesAll&&n>20?`<button class="addb np" data-act="notesAll">Show all ${n} notes</button>`:''}`:''}
   </div></section>`;
 }
 
@@ -784,7 +815,7 @@ function upd(){
   const sm=$('#stMeta');if(sm)sm.textContent=stMeta(c,ri);
   const fr=$('#fpHint');if(fr)fr.textContent=`Refresh ${Math.max(1,ri.val)}`;
   const fv=$('#fpVal');if(fv)fv.textContent=c.fp;
-  const dl=$('#dlAspects');if(dl)dl.innerHTML=dlA(c);
+  const dl=$('#dlAspects');if(dl){const h=dlA(c);if(dl._h!==h){dl._h=h;dl.innerHTML=h}}
   renderTop();
 }
 function renderDrawer(){
@@ -845,7 +876,7 @@ function doPick(n){
 const MS={minor:{l:'Minor',when:'Usually the end of a session, or when a piece of the story resolves. Pick one benefit.'},
   significant:{l:'Significant',when:'Usually the end of a scenario or a big plot event (or every two or three sessions). One minor benefit, plus these.'},
   major:{l:'Major',when:'When something shakes up the campaign: the end of a story arc (around three scenarios), a main villain’s death, or another big change. Everything below, plus these.'}};
-function openMs(){pick=null;renderMs();$('#mdl').setAttribute('aria-label','Milestones');$('#mdl').classList.add('open');$('#ov2').classList.add('open')}
+function openMs(){pick=null;msUsed=new Set();msDone=[];renderMs();$('#mdl').setAttribute('aria-label','Milestones');$('#mdl').classList.add('open');$('#ov2').classList.add('open')}
 function renderMs(){
   const c=C(),ri=refreshInfo(c),cap=c.set.cap,mod=c.cq.mod,sev=c.cq.sev,freeSt=ri.count<c.set.free,bank=c.bank||0,X=c.cq.ext||{};
   const row=(t,d,btn)=>`<li class="msi"><div><b>${t}</b><span>${d}</span></div>${btn||''}</li>`;
@@ -904,7 +935,7 @@ function renderHit(){
     <span class="ctype" style="display:inline-flex;margin-left:6px"><button data-act="hitK" data-k="p" aria-pressed="${HIT.k==='p'}" style="padding:0 12px">Physical</button><button data-act="hitK" data-k="m" aria-pressed="${HIT.k==='m'}" style="padding:0 12px">Mental</button></span></div>
   ${n>0?(opts.length?`<div class="hopt">${opts.map((x,i)=>`<button class="${i===HIT.pick?'on':''}" data-act="hitPick" data-i="${i}">${hitLabel(x)}${x.cq.some(q=>q[0]==='ext')?'<small>Replaces one of your aspects. Once between major milestones.</small>':''}</button>`).join('')}</div>`
     :`<p class="empty" style="margin-top:10px">Nothing left can absorb ${n} shifts: you’re taken out. Next time, concede before the roll to keep some control and earn fate points.</p>`):'<p class="hint">Enter how many shifts the hit is worth.</p>'}
-  ${o?`${o.cq.length?`<div class="hnames">${o.cq.map(x=>`<label class="mini"><span>Name the ${x[2].toLowerCase()} consequence</span><input data-hname="${x[0]}" maxlength="120" placeholder="e.g. Bruised Ribs"></label>`).join('')}</div>`:''}<button class="btn pri wide" data-act="hitApply">Take it</button>`:''}
+  ${o?`${o.cq.length?`<div class="hnames">${o.cq.map(x=>`<label class="mini"><span>Name the ${x[2].toLowerCase()} consequence</span><input data-hname="${x[0]}" maxlength="120" placeholder="e.g. Bruised Ribs"></label>`).join('')}${o.cq.some(q=>q[0]==='ext')?`<label class="mini"><span>Aspect it replaces (not high concept)</span><select id="hitExtRep">${c.aspects.map((a,i)=>i===0||!a.t?'':`<option value="${i}">${esc(a.l||'Aspect')}: ${esc(a.t)}</option>`).join('')}</select></label>`:''}</div>`:''}<button class="btn pri wide" data-act="hitApply">Take it</button>`:''}
   <p class="hint">Rules: check one stress box worth at least the hit, or take consequences (one box can help cover the rest). Whoever hit you gets a free invoke on each new consequence.</p>`;
 }
 function concedeCount(c){return['mild','mod','sev','xp','xm','ext'].filter(k=>c.cq[k]&&c.cq[k].t&&(c.cq[k].at||0)>(c.confAt||0)).length}
@@ -923,7 +954,7 @@ function renderConcede(){
 
 /* ---------- dice ---------- */
 const rollD=()=>Array.from({length:4},()=>Math.floor(Math.random()*3)-1);
-function roll(label,base,act){const c=C();R={id:cuid(),act:act||'overcome',opp:null,adding:'',label,base,d:rollD(),log:[],who:(c&&c.name)||'Unnamed character',at:Date.now(),cid:(ONLINE&&USER&&c&&c.campaign)||null};renderRoll(true);recordRoll(true)}
+function roll(label,base,act){const c=C();R={id:cuid(),act:act||'overcome',opp:null,adding:'',weapon:0,armor:0,vsAdv:false,label,base:asInt(base,-4,14,0),d:rollD(),log:[],who:(c&&c.name)||'Unnamed character',at:Date.now(),cid:(ONLINE&&USER&&c&&c.campaign)||null};renderRoll(true);recordRoll(true)}
 function xSkill(e,name){
   const n=String(name||'').trim().toLowerCase();if(!n)return null;
   const own=e&&e.comps.find(k=>k.k==='skill'&&String(k.n||'').trim().toLowerCase()===n);if(own)return +own.r||0;
@@ -947,8 +978,8 @@ function recordRoll(isNew){
 const MODL={fp:'invoked',free:'free invoke',stunt:'stunt'};
 function logItems(list,fresh){
   return list.map(x=>{
-    const sum=(x.dice||[]).reduce((a,v)=>a+v,0),mods=x.mods||[],rr=mods.filter(m=>m.r).length;
-    const bits=mods.filter(m=>!m.r&&m.a&&m.k!=='vs').map(m=>`${MODL[m.k]||m.k} ${sg(m.a)}`);if(rr)bits.push(`rerolled ×${rr}`);const vs=mods.find(m=>m.k==='vs');if(vs){const sh=(x.total||0)-vs.a;bits.unshift(`${vs.act||'roll'} vs ${sg(vs.a)}: ${OUTN[outKey(sh)]}${sh>0?` by ${sh}`:''}`)}
+    const sum=(Array.isArray(x.dice)?x.dice:[]).reduce((a,v)=>a+asInt(v,-1,1,0),0),mods=Array.isArray(x.mods)?x.mods.filter(isObj):[],rr=mods.filter(m=>m.r).length;
+    const bits=mods.filter(m=>!m.r&&m.a&&m.k!=='vs').map(m=>`${MODL[m.k]||esc(m.k)} ${sg(asInt(m.a,-99,99,0))}`);if(rr)bits.push(`rerolled ×${rr}`);const vs=mods.find(m=>m.k==='vs');if(vs){const sh=(x.total||0)-vs.a;bits.unshift(`${vs.act||'roll'} vs ${sg(vs.a)}: ${OUTN[outKey(sh)]}${sh>0?` by ${sh}`:''}`)}
     const when=(()=>{try{return new Date(x.at||x.created_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}catch(e){return''}})();
     return`<li class="dl${x.gm?' gm':''}${x.id===fresh?' new':''}"><div class="dlm"><b>${esc(x.who||'Someone')}${x.gm?'<span class="gmt">GM</span>':''}</b><span>${x.label?`${esc(x.label)} ${sg(x.base||0)}`:'Plain roll'} · dice ${sg(sum)} · ${esc(when)}</span></div>
       <div class="dld" aria-label="Dice">${(x.dice||[]).map(v=>`<i class="${v>0?'p':v<0?'m':''}">${v>0?'+':v<0?'−':''}</i>`).join('')}</div>
@@ -990,12 +1021,22 @@ const GETS={'overcome':{style:'boost'},'create an advantage':{tie:'boost',succ:'
 function rollTotal(){return R.base+R.d.reduce((a,v)=>a+v,0)+R.log.reduce((a,e)=>a+e.amt,0)}
 function outHTML(){
   if(R.opp==null)return'';
-  const sh=rollTotal()-R.opp,k=outKey(sh),txt=(OT[R.act]||OT.overcome)[k].replace('{n}',Math.abs(sh)),g=(GETS[R.act]||{})[k];
-  let act='';
-  if(g&&!R.adding)act=`<div class="btns"><button class="btn" data-act="rGet" data-k="${g}">${g==='boost'?'Take the boost':g==='adv1'?'Add the advantage (1 free invoke)':'Add the advantage (2 free invokes)'}</button></div>`;
+  const raw=rollTotal()-R.opp;let sh=raw,note='';
+  if(R.act==='attack'&&raw>=0&&R.weapon){sh=raw+R.weapon;note=`Weapon:${R.weapon} adds ${R.weapon} shift${R.weapon>1?'s':''}${raw===0?' — a tie still deals stress':''}.`}
+  if(R.act==='defend'&&raw<0&&R.armor){sh=Math.min(0,raw+R.armor);note=sh===0?`Armor:${R.armor} drops the hit to 0 — the attacker gets a boost.`:`Armor:${R.armor} reduces the hit to ${-sh} shifts.`}
+  const k=outKey(raw);
+  let txt=(OT[R.act]||OT.overcome)[k].replace('{n}',Math.abs(R.act==='attack'||R.act==='defend'?sh:raw));
+  if(R.act==='attack'&&raw===0&&R.weapon)txt=`You hit for ${sh} shifts (weapon rating on a tie).`;
+  if(R.act==='defend'&&k==='fail'&&R.vsAdv)txt='It gets through: they create the advantage on you (free invokes per their margin). No stress.';
+  if(R.act==='defend'&&k==='fail'&&sh===0&&R.armor)txt='Armor absorbs the hit completely. The attacker gets a boost.';
+  const g=(GETS[R.act]||{})[k];let act='';
+  if(R.act==='create an advantage'&&(k==='tie'||k==='succ'||k==='style')&&!R.adding){
+    const n=k==='style'?2:1,c=C();
+    act=`<div class="btns"><button class="btn" data-act="rGet" data-k="${k==='tie'?'boost':'adv'+n}">${k==='tie'?'Take the boost':'New aspect ('+n+' free invoke'+(n>1?'s':'')+')'}</button>${(c.adv||[]).filter(x=>x.k!=='boost').map(x=>`<button class="btn" data-act="rAdvAdd" data-id="${esc(x.id)}" data-n="${n}">+${n} invoke on “${esc(x.t)}”</button>`).join('')}</div>`;
+  }else if(g&&!R.adding&&!(R.act==='attack'&&raw===0&&R.weapon)&&!(R.act==='defend'&&k==='fail'))act=`<div class="btns"><button class="btn" data-act="rGet" data-k="${g}">${g==='boost'?'Take the boost':'Add the advantage'}</button></div>`;
   if(R.adding)act=`<form class="addc" data-form="radv"><input id="rAdvName" maxlength="120" placeholder="${R.adding==='boost'?'Name the boost':'Name the advantage'}" aria-label="Name"><button class="btn pri">Add</button></form>`;
-  if(R.act==='defend'&&k==='fail')act+=`<div class="btns"><button class="btn" data-act="hitOpen" data-n="${-sh}">Take the hit (${-sh})</button></div>`;
-  return`<div class="rout ${k}"><b>${OUTN[k][0].toUpperCase()+OUTN[k].slice(1)}${sh?` by ${Math.abs(sh)}`:''}</b><p>${txt}</p>${act}</div>`;
+  if(R.act==='defend'&&k==='fail'&&!R.vsAdv&&sh<0)act+=`<div class="btns"><button class="btn" data-act="hitOpen" data-n="${-sh}">Take the hit (${-sh})</button></div>`;
+  return`<div class="rout ${k}"><b>${OUTN[k][0].toUpperCase()+OUTN[k].slice(1)}${raw?` by ${Math.abs(raw)}`:''}</b><p>${txt}${note?` ${note}`:''}</p>${act}</div>`;
 }
 function renderOut(){const o=$('#rOut');if(o)o.innerHTML=outHTML()}
 function renderRoll(anim){
@@ -1011,13 +1052,13 @@ function renderRoll(anim){
   <p class="rlx">${parts.join(' · ')}</p>
   <div class="rmore">
   <div class="rvs"><select data-ract aria-label="Action">${ACTS.map(([a])=>`<option${a===R.act?' selected':''}>${a}</option>`).join('')}</select><span>vs</span><button data-act="ropp" data-d="-1" aria-label="Lower">−</button><input id="rOpp" type="number" inputmode="numeric" value="${R.opp??''}" placeholder="—" aria-label="Opposition"><button data-act="ropp" data-d="1" aria-label="Higher">+</button><span>${R.opp!=null?esc(nm(R.opp)):'difficulty or their roll'}</span></div>
+  <div class="rrows">${R.act==='attack'?`<span class="rl">Weapon<small>rating</small></span><button data-act="rWpn" data-d="-1">−</button><button data-act="rWpn" data-d="1">Weapon:${R.weapon||0} +</button>`:R.act==='defend'?`<span class="rl">Armor<small>rating</small></span><button data-act="rArm" data-d="-1">−</button><button data-act="rArm" data-d="1">Armor:${R.armor||0} +</button><span class="rl">Against<small>${R.vsAdv?'advantage':'attack'}</small></span><button data-act="rVsAdv">${R.vsAdv?'Advantage':'Attack'}</button><span></span>`:''}</div>
   <div id="rOut">${outHTML()}</div>
   <div class="rrows">
     <span class="rl">Fate point<small>${c.fp} left</small></span><button data-act="rmod" data-k="fp" data-v="2"${no} aria-label="Spend a fate point for +2">+2</button><button data-act="rmod" data-k="fp" data-r="1"${no} aria-label="Spend a fate point to reroll">Reroll</button>
-    <span class="rl">Free invoke<small>no cost</small></span><button data-act="rmod" data-k="free" data-v="2" aria-label="Free invoke for +2">+2</button><button data-act="rmod" data-k="free" data-r="1" aria-label="Free invoke to reroll">Reroll</button>
-    <span class="rl">Stunt<small>bonus</small></span><button class="st" data-act="rmod" data-k="stunt" data-v="1" aria-label="Add +1 from a stunt">+1</button><button class="st" data-act="rmod" data-k="stunt" data-v="2" aria-label="Add +2 from a stunt">+2</button>
+    <span class="rl">Stunt<small>+2 bonus</small></span><button class="st" data-act="rmod" data-k="stunt" data-v="2" aria-label="Add +2 from a stunt">+2</button><span></span>
   </div>
-  ${(c.adv||[]).filter(a=>a.inv>0).map(a=>`<div class="rad"><span title="${esc(a.t)}">${esc(a.t)}<i>${'●'.repeat(Math.min(a.inv,9))}</i></span><button data-act="advUse" data-id="${esc(a.id)}" data-m="2">+2</button><button data-act="advUse" data-id="${esc(a.id)}" data-m="r">Reroll</button></div>`).join('')}
+  ${(c.adv||[]).filter(a=>a.inv>0).map(a=>`<div class="rad"><span title="${esc(a.t)}">${esc(a.t)}<i>${pips(a.inv)}</i></span><button data-act="advUse" data-id="${esc(a.id)}" data-m="2">+2</button><button data-act="advUse" data-id="${esc(a.id)}" data-m="r">Reroll</button></div>`).join('')}
   </div>
   <div class="rft"><button class="tbtn" data-act="rUndo"${R.log.length?'':' disabled'}>Undo last</button><button class="tbtn" data-act="rAgain">New roll</button></div>`;
   el.classList.add('open');
@@ -1097,8 +1138,8 @@ document.addEventListener('submit',e=>{
   const fm=e.target.dataset.form;
   if(fm==='adv'){const t=$('#advText').value.trim(),k=$('#advKind').value;if(!t)return;const c=C();c.adv=c.adv||[];c.adv.push({id:uid(),t,k,inv:1});save();render();const f=$('#advText');f&&f.focus();return}
   if(fm==='radv'){const t=$('#rAdvName').value.trim();if(!t||!R)return;const c=C();c.adv=c.adv||[];const inv=R.adding==='adv2'?2:1;c.adv.push({id:uid(),t,k:R.adding==='boost'?'boost':'aspect',inv});R.adding='';save();render();renderRoll(false);toast(`Added ${t}`);return}
-  if(fm==='join'){const v=$('#joinCode').value.trim();if(v)joinCamp(v);return}
-  if(fm==='camp'){const v=$('#campName').value.trim();if(v)createCamp(v);return}
+  if(fm==='join'){const v=$('#joinCode').value.trim();if(v)joinCamp(v).catch(e=>toast(e.message||String(e)));return}
+  if(fm==='camp'){const v=$('#campName').value.trim();if(v)createCamp(v).catch(e=>toast(e.message||String(e)));return}
   if(fm!=='custom')return;
   const inp=$('#newSkill'),v=inp.value.trim().replace(/\s+/g,' ');if(!v)return;
   const c=C(),ex=allSkills(c).find(n=>n.toLowerCase()===v.toLowerCase());
@@ -1128,7 +1169,7 @@ document.addEventListener('click',e=>{
     case'slot':if(!B()){if(i>=0)roll(c.skills[i].n,c.skills[i].r)}else openPicker(+d.r,i);break;
     case'pick':doPick(d.n);break;
     case'pRoll':{const s=c.skills[pick.i];closeModal();roll(s.n,s.r);break}
-    case'pMove':{const s=c.skills[pick.i];s.r=Math.min(maxR(),Math.max(1,s.r+(+d.d)));if(s.r>c.set.cap){c.set.cap=s.r;toast(`Skill cap raised to ${lad(s.r)}. That’s a major milestone advance.`)}c.skills.splice(pick.i,1);c.skills.push(s);pick={r:s.r,i:c.skills.length-1};done();renderPicker();break}
+    case'pMove':{const s=c.skills[pick.i];const nr=Math.min(maxR(),Math.max(1,s.r+(+d.d)));if(nr>c.set.cap){toast('Past the cap takes a major milestone: raise the cap there first.');break}s.r=nr;c.skills.splice(pick.i,1);c.skills.push(s);pick={r:s.r,i:c.skills.length-1};done();renderPicker();break}
     case'pDel':c.skills.splice(pick.i,1);closeModal();done();break;
     case'delCustom':{const n=c.custom[+d.k],curN=pick&&pick.i>=0?c.skills[pick.i].n:null;c.custom.splice(+d.k,1);c.skills=c.skills.filter(s=>s.n!==n);if(pick)pick.i=curN?c.skills.findIndex(s=>s.n===curN):-1;done();if(pick)renderPicker();break}
     case'mClose':closeModal();break;
@@ -1147,26 +1188,27 @@ document.addEventListener('click',e=>{
     case'cqClear':c.cq[d.k]={t:'',rec:false};done();break;
     case'fp':c.fp=Math.max(0,c.fp+(+d.d));save();upd();break;
     case'fpScenario':{const v=Math.max(1,refreshInfo(c).val);c.fp=v;save();upd();toast(`New scenario: fate points reset to ${v}`);break}
-    case'fpReset':{const v=Math.max(1,refreshInfo(c).val);if(c.fp>v)toast(`You keep all ${c.fp}: extra fate points carry over.`);c.fp=Math.max(c.fp,v);save();upd();break}
+    case'fpReset':{c.stunts.forEach(x=>{if(x.once)x.used=false});const v=Math.max(1,refreshInfo(c).val);if(c.fp>v)toast(`You keep all ${c.fp}: extra fate points carry over.`);c.fp=Math.max(c.fp,v);save();render();break}
     case'refAuto':c.ro=null;done();break;
     case'char':S.cur=d.id;openDrawer(false);save(false);render();scrollTo(0,0);soonTable();break;
     case'newChar':{const n=newChar();S.list.push(n);S.cur=n.id;S.mode='build';openDrawer(false);done();scrollTo(0,0);setTimeout(()=>{const f=$('#f-name');f&&f.focus()},260);break}
-    case'dupChar':{const n=JSON.parse(JSON.stringify(c));n.id=cuid();n.sample=false;n.synced=false;n.name=(c.name||'Unnamed')+' (copy)';S.list.splice(S.list.indexOf(c)+1,0,n);S.cur=n.id;done();renderDrawer();toast('Character duplicated');break}
+    case'dupChar':{const n=JSON.parse(JSON.stringify(c));n.id=cuid();n.sample=false;n.synced=false;n.campaign=null;n.gmrev=0;n.name=(c.name||'Unnamed')+' (copy)';S.list.splice(S.list.indexOf(c)+1,0,n);S.cur=n.id;done();renderDrawer();toast('Character duplicated');break}
     case'delChar':
       if(!delArm){delArm=1;renderDrawer();setTimeout(()=>{if(delArm){delArm=0;if($('#drw').classList.contains('open'))renderDrawer()}},3500);break}
       delArm=0;cloudForget(c);S.list=S.list.filter(x=>x!==c);if(!S.list.length){S.list.push(newChar());S.cur=S.list[0].id;done()}else{S.cur=S.list[0].id;save(false);render()}renderDrawer();toast('Character deleted');break;
     case'print':doPrint();break;
     case'msOpen':openDrawer(false);openMs();break;
-    case'msTab':ms=d.k;renderMs();break;
+    case'msTab':ms=MS[d.k]?d.k:'minor';renderMs();break;
     case'msSkills':msGo('skills');break;
-    case'msStunt':c.stunts.push(newStunt('bonus'));msDone.push('Bought a new stunt');closeModal();if(S.mode==='play')S.mode='build';done();focusLast('stunts');break;
+    case'msStunt':if(msUsed.has('minor'))break;msUsed.add('minor');c.stunts.push(newStunt('bonus'));msDone.push('Bought a new stunt');closeModal();if(S.mode==='play')S.mode='build';done();focusLast('stunts');break;
     case'msRec':c.cq[d.k].rec=true;msDone.push(`Started recovery: ${c.cq[d.k].t}`);done();renderMs();break;
-    case'msBank':c.bank=Math.max(0,(c.bank||0)+(+d.d));msDone.push(+d.d>0?'Banked a skill point':'Spent a banked skill point');done();renderMs();break;
-    case'msRefresh':c.set.base++;if(c.ro!=null)c.ro++;msDone.push(`+1 refresh (now ${refreshInfo(c).val})`);done();renderMs();break;
-    case'msCap':c.set.cap=Math.min(8,c.set.cap+1);msDone.push(`Skill cap raised to ${lad(c.set.cap)}`);done();renderMs();break;
+    case'msBank':if(msUsed.has('sig')&&+d.d>0)break;if(+d.d>0)msUsed.add('sig');c.bank=Math.max(0,(c.bank||0)+(+d.d));msDone.push(+d.d>0?'Banked a skill point':'Spent a banked skill point');done();renderMs();break;
+    case'msRefresh':if(msUsed.has('major'))break;msUsed.add('major');c.set.base++;if(c.ro!=null)c.ro++;msDone.push(`+1 refresh (now ${refreshInfo(c).val})`);done();renderMs();break;
+    case'msCap':if(msUsed.has('majorcap'))break;msUsed.add('majorcap');c.set.cap=Math.min(8,c.set.cap+1);msDone.push(`Skill cap raised to ${lad(c.set.cap)}`);done();renderMs();break;
     case'msHC':msGo('aspects',()=>{const t=$('[data-sec="aspects"] textarea');t&&t.focus()});break;
-    case'msLog':{c.notes.unshift({id:uid(),at:Date.now(),title:`${MS[ms].l} milestone`,body:msDone.length?msDone.join('\n')+'\n':''});c.notesOpen=true;msDone=[];closeModal();done();
+    case'msLog':{msUsed=new Set();c.notes.unshift({id:uid(),at:Date.now(),title:`${MS[ms].l} milestone`,body:msDone.length?msDone.join('\n')+'\n':''});c.notesOpen=true;msDone=[];closeModal();done();
       const n=$('[data-sec="notes"] .note .nta');if(n){n.scrollIntoView({block:'center'});n.focus({preventScroll:true});n.setSelectionRange(n.value.length,n.value.length)}toast('Milestone logged in notes');break}
+    case'notesAll':notesAll=true;render();break;
     case'toggleNotes':c.notesOpen=c.notesOpen===false;done();break;
     case'addNote':c.notes.unshift({id:uid(),at:Date.now(),title:'',body:''});c.notesOpen=true;done();{const f=$('[data-sec="notes"] .note .cname');if(f){f.scrollIntoView({block:'center'});f.focus({preventScroll:true})}}break;
     case'delNote':
@@ -1176,7 +1218,7 @@ document.addEventListener('click',e=>{
     case'rUndo':rundo();break;
     case'rAgain':roll(R.label,R.base,R.act);break;
     case'rollClose':R=null;$('#roll').classList.remove('open');break;
-    case'evOpen':{const T=TBL[c.campaign],ev=T&&T.events.find(x=>x.id===d.id);c.msSeen=(c.msSeen||[]).concat(d.id);save();render();if(ev){ms=(ev.payload&&ev.payload.level)||'minor';openMs()}break}
+    case'evOpen':{const T=TBL[c.campaign],ev=T&&T.events.find(x=>x.id===d.id);c.msSeen=(c.msSeen||[]).concat(d.id);save();render();if(ev){ms=MS[ev.payload&&ev.payload.level]?ev.payload.level:'minor';openMs()}break}
     case'toggleLog':S.logOpen=S.logOpen===false;save(false);renderLog();break;
     case'clearLog':S.dlog=[];save(false);renderLog();break;
     case'xRoll':{const e=c.extras[i],x=e&&e.comps[+d.j];if(!x)break;roll(`${e.name||'Extra'}: ${d.an}`,xSkill(e,x.s)||0,d.an);break}
@@ -1187,6 +1229,10 @@ document.addEventListener('click',e=>{
     case'advUse':{const a=(c.adv||[]).find(x=>x.id===d.id);if(!a||!R)break;a.inv--;if(a.inv<=0&&a.k==='boost')c.adv=c.adv.filter(x=>x!==a);save();render();rmod('free',2,d.m==='r');toast(`Invoked ${a.t}`);break}
     case'ropp':{R.opp=Math.max(-4,Math.min(14,(R.opp==null?2:R.opp+(+d.d))));R.adding='';renderRoll(false);recordRoll(false);break}
     case'rGet':R.adding=d.k;renderOut();{const f=$('#rAdvName');f&&f.focus()}break;
+    case'rAdvAdd':{const a=(c.adv||[]).find(x=>x.id===d.id);if(a){a.inv=Math.min(9,a.inv+(+d.n||1));save();render();renderRoll(false);toast(`Free invoke added to ${a.t}`)}break}
+    case'rWpn':R.weapon=Math.max(0,Math.min(4,(R.weapon||0)+(+d.d)));renderRoll(false);break;
+    case'rArm':R.armor=Math.max(0,Math.min(4,(R.armor||0)+(+d.d)));renderRoll(false);break;
+    case'rVsAdv':R.vsAdv=!R.vsAdv;renderRoll(false);break;
     case'hitOpen':openHit(d.n?+d.n:'',R&&R.act==='defend'&&R.label&&/will|rapport|empathy|deceive|provoke/i.test(R.label)?'m':'p');break;
     case'hitN':HIT.n=Math.max(1,(+HIT.n||0)+(+d.d));HIT.pick=-1;renderHit();break;
     case'hitK':HIT.k=d.k;HIT.pick=-1;renderHit();break;
@@ -1194,6 +1240,7 @@ document.addEventListener('click',e=>{
     case'hitApply':{const o=hitOptions(c,+HIT.n,HIT.k)[HIT.pick];if(!o)break;
       if(o.box)c.stress[HIT.k][o.box-1]=1;
       o.cq.forEach(x=>{const inp=$(`[data-hname="${x[0]}"]`),t=(inp&&inp.value.trim())||'Unnamed consequence';c.cq[x[0]]={...(c.cq[x[0]]||{}),t,rec:false,at:Date.now()}});
+      if(o.cq.some(x=>x[0]==='ext')){const sel=$('#hitExtRep');if(sel&&sel.value!==''){const a=c.aspects[+sel.value];c.cq.ext.was=a.t;c.cq.ext.i=+sel.value;a.t=c.cq.ext.t;c.cq.ext.used=true}}
       closeModal();done();toast(o.cq.length?`Took ${hitLabel(o).toLowerCase()}. Name it well; it can be invoked against you.`:`Marked stress box ${o.box}`);break}
     case'concedeOpen':openConcede();break;
     case'conN':HIT.con=Math.max(0,Math.min(6,HIT.con+(+d.d)));renderConcede();break;
@@ -1206,17 +1253,17 @@ document.addEventListener('click',e=>{
       else{done();renderMs();toast('Extreme consequence slot is open again')}break}
     case'evSeen':c.msSeen=(c.msSeen||[]).concat(d.id);save();render();break;
     case'install':if(installEvt){const ev=installEvt;ev.prompt();ev.userChoice.finally(()=>{installEvt=null;renderDrawer()})}break;
-    case'signIn':signIn(d.p);break;
+    case'signIn':signIn(d.p).catch(e=>toast(e.message||String(e)));break;
     case'signOut':signOut();break;
     case'impOpen':openDrawer(false);offerImport(true);break;
     case'impYes':importGuest();break;
     case'impNo':S.noImport=true;save(false);closeModal();if(!S.list.length){S.list.push(newChar());S.cur=S.list[0].id;done()}break;
     case'delCamp':
       if(leaveArm!==d.id){leaveArm=d.id;renderDrawer();setTimeout(()=>{if(leaveArm===d.id){leaveArm='';if($('#drw').classList.contains('open'))renderDrawer()}},3500);break}
-      leaveArm='';deleteCamp(d.id);break;
+      leaveArm='';deleteCamp(d.id).catch(e=>toast(e.message||String(e)));break;
     case'leaveCamp':
       if(leaveArm!==d.id){leaveArm=d.id;renderDrawer();setTimeout(()=>{if(leaveArm===d.id){leaveArm='';if($('#drw').classList.contains('open'))renderDrawer()}},3500);break}
-      leaveArm='';leaveCamp(d.id);break;
+      leaveArm='';leaveCamp(d.id).catch(e=>toast(e.message||String(e)));break;
   }
 });
 
@@ -1230,13 +1277,13 @@ const ST={saved:'Saved online',saving:'Saving…',loading:'Loading…',offline:'
 const campName=id=>{const k=id&&CLOUD.camps.find(x=>x.id===id);return k?k.name:''};
 function setSt(st,msg){CLOUD.st=st;CLOUD.msg=msg||'';const el=$('#sync');if(!el)return;el.hidden=!USER;el.className='sync '+st;el.title=CLOUD.msg||ST[st]||'';el.querySelector('span').textContent=ST[st]||'';const a=$('#acctSt');if(a)a.textContent=ST[st]||''}
 function markDirty(id){if(!USER||!id)return;CLOUD.dirty.set(id,(CLOUD.dirty.get(id)||0)+1);schedulePush()}
-function schedulePush(ms){clearTimeout(CLOUD.t);CLOUD.t=setTimeout(push,ms==null?1200:ms);if(CLOUD.st!=='offline'&&CLOUD.st!=='loading')setSt('saving')}
+function schedulePush(ms){const now=Date.now();if(!CLOUD.since)CLOUD.since=now;const wait=Math.max(0,Math.min(ms==null?1200:ms,4000-(now-CLOUD.since)));clearTimeout(CLOUD.t);CLOUD.t=setTimeout(()=>{CLOUD.since=0;push()},wait);if(CLOUD.st!=='offline'&&CLOUD.st!=='loading')setSt('saving')}
 const rowOf=(c,uid)=>({id:c.id,owner_id:uid,campaign_id:c.campaign||null,name:String(c.name||'').slice(0,200),data:c,updated_at:new Date(c.upd||Date.now()).toISOString()});
 async function push(){
   if(!SB||!USER)return;
   if(CLOUD.busy){schedulePush(600);return}
   const delq=S.delq||[],snap=[...CLOUD.dirty.entries()];
-  if(!snap.length&&!delq.length){setSt('saved');return}
+  if(!snap.length&&!delq.length){CLOUD.since=0;setSt('saved');return}
   if(!navigator.onLine){setSt('offline');return}
   CLOUD.busy=true;const uid=USER.id;let err=null;
   try{
@@ -1253,9 +1300,11 @@ async function push(){
   save(false);
   if(CLOUD.dirty.size)schedulePush(300);else setSt('saved');
 }
-function cloudForget(c){CLOUD.dirty.delete(c.id);if(USER&&c.synced){S.delq=(S.delq||[]).concat(c.id);schedulePush(200)}}
+function cloudForget(c){CLOUD.dirty.delete(c.id);if(USER){S.delq=(S.delq||[]).concat(c.id);schedulePush(200)}}
 async function pull(){
-  const r=await SB.from('characters').select('id,name,data,campaign_id,updated_at').eq('owner_id',USER.id);
+  const uid=USER&&USER.id;if(!uid)return false;
+  const r=await SB.from('characters').select('id,name,data,campaign_id,updated_at').eq('owner_id',uid);
+  if(!USER||USER.id!==uid)return false;
   if(r.error){setSt(navigator.onLine?'error':'offline',r.error.message);return false}
   const seen=new Set(),dq=S.delq||[];let changed=false;
   for(const row of r.data||[]){
@@ -1265,8 +1314,9 @@ async function pull(){
     const fresh=fix({...(row.data||{}),id:row.id,campaign:row.campaign_id,upd:t,synced:true});
     if(i<0){S.list.push(fresh);changed=true}
     else if(!CLOUD.dirty.has(row.id)&&t>(S.list[i].upd||0)+500){S.list[i]=fresh;changed=true}
+    else if((S.list[i].upd||0)>t+500){CLOUD.dirty.set(row.id,(CLOUD.dirty.get(row.id)||0)+1)}
     else{S.list[i].synced=true;if(!CLOUD.dirty.has(row.id)&&(S.list[i].campaign||null)!==row.campaign_id){S.list[i].campaign=row.campaign_id;changed=true}}
-    {const L=S.list.find(c=>c.id===row.id),g=(row.data&&row.data.gmrev)||0;if(L&&g>(L.gmrev||0)){L.fp=row.data.fp;L.stress=row.data.stress;L.cq=row.data.cq;L.gmrev=g;changed=true}}
+    {const L=S.list.find(c=>c.id===row.id),g=asInt(row.data&&row.data.gmrev,0,1e9,0);if(L&&g>(L.gmrev||0)){L.fp=asInt(row.data.fp,0,99,L.fp);if(isObj(row.data.stress))L.stress=row.data.stress;if(isObj(row.data.cq))L.cq=row.data.cq;L.gmrev=g;fix(L);changed=true}}
   }
   S.list=S.list.filter(c=>{
     if(seen.has(c.id))return true;
@@ -1294,6 +1344,7 @@ async function setUser(user){
   if(USER){
     LK=KEY+':'+USER.id;
     S=load(LK)||{v:1,cur:null,mode:'build',list:[]};
+    (S.dirtyIds||[]).forEach(id=>CLOUD.dirty.set(id,1));
     S.list.forEach(fix);
     setSt('loading');
     if(S.list.length){if(!S.list.some(c=>c.id===S.cur))S.cur=S.list[0].id;render()}
@@ -1304,10 +1355,11 @@ async function setUser(user){
     if(S.list.length&&!S.list.some(c=>c.id===S.cur))S.cur=S.list[0].id;
     if(S.list.length){save(false);render()}
     if(CLOUD.st==='loading')setSt('saved');
-    if(CLOUD.dirty.size)schedulePush(200);
+    if(CLOUD.dirty.size||(S.delq&&S.delq.length))schedulePush(200);
     if(imp.length&&(!S.noImport||!S.list.length))offerImport();
     subscribeP();soonTable();
   }else{
+    for(const k in TBL)delete TBL[k];
     if(PCH){try{SB.removeChannel(PCH)}catch(e){}PCH=null}
     LK=KEY;
     S=load(KEY)||seed();S.list.forEach(fix);
@@ -1413,7 +1465,7 @@ function tableHTML(c){
   return`<section class="sec np" data-sec="table">
   ${ev?`<div class="msban"><div><b>${LEVELS[ev.payload&&ev.payload.level]||'A'} milestone from your GM${evs.length>1?` (+${evs.length-1} more)`:''}</b>${ev.payload&&ev.payload.note?`<span>${esc(ev.payload.note)}</span>`:'<span>Pick your benefits when you’re ready.</span>'}</div><div class="btns"><button class="btn pri" data-act="evOpen" data-id="${esc(ev.id)}">Open</button><button class="btn" data-act="evSeen" data-id="${esc(ev.id)}">Dismiss</button></div></div>`:''}
   ${showScene?`<div class="bar">Scene${T.name?`<span class="bsub">${esc(T.name)}</span>`:''}<span class="bm">${esc(campName(c.campaign))}</span></div>
-  <div class="scn">${T.aspects.map(a=>`<span class="sasp ${esc(a.kind)}"><em>${KINDS[a.kind]||'Aspect'}</em>${esc(a.text)}${a.free_invokes?`<i aria-label="${a.free_invokes} free invokes">${'●'.repeat(a.free_invokes)}</i>`:''}</span>`).join('')||'<span class="hint" style="margin:0">No scene aspects yet.</span>'}</div>`:''}
+  <div class="scn">${(Array.isArray(T.aspects)?T.aspects:[]).filter(isObj).map(a=>`<span class="sasp ${KINDS[a.kind]?a.kind:'situation'}"><em>${KINDS[a.kind]||'Aspect'}</em>${esc(a.text)}${a.free_invokes?`<i aria-label="${asInt(a.free_invokes,0,9,0)} free invokes">${pips(a.free_invokes)}</i>`:''}</span>`).join('')||'<span class="hint" style="margin:0">No scene aspects yet.</span>'}</div>`:''}
   </section>`;
 }
 async function loadTable(cid){

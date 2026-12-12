@@ -23,7 +23,7 @@
    TYPE Barlow Condensed 800 for names and numbers + Barlow for writing
    LAYOUT laptop: tabs under the top bar, cards in an auto grid; phone: one column, tabs scroll sideways */
 
-:root{color-scheme:dark;--bg:#141416;--panel:#1c1c20;--field:#202025;--line:#3b3b43;--line2:#6b6b75;--ink:#ededee;--mute:#a4a4ad;--faint:#6c6c75;--bar:#000;--barink:#f5f5f5;--ember:#ff6a1f;--ember2:#ff9157;--emberbg:rgba(255,106,31,.14);--warn:#ffb866;--cond:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--sans:Barlow,'Segoe UI',Roboto,Arial,sans-serif}
+:root{color-scheme:dark;--bg:#141416;--panel:#1c1c20;--field:#202025;--line:#3b3b43;--line2:#6b6b75;--ink:#ededee;--mute:#a4a4ad;--faint:#9a9aa3;--bar:#000;--barink:#f5f5f5;--ember:#ff6a1f;--ember2:#ff9157;--emberbg:rgba(255,106,31,.14);--warn:#ffb866;--cond:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--sans:Barlow,'Segoe UI',Roboto,Arial,sans-serif}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -541,6 +541,7 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
 .glog{margin-top:30px}
 .glog .cf{justify-content:space-between}
 @media (max-width:420px){.dl{grid-template-columns:minmax(0,1fr) auto}.dld{grid-column:1/-1;order:3}}
+@media(max-width:700px){select,input,textarea{font-size:16px}.sb{min-height:40px}}
 </style>
 </head>
 <body>
@@ -564,6 +565,12 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const asArr=(v,m=200)=>Array.isArray(v)?v.filter(isObj).slice(0,m):[];
+const asStr=(v,m=20000)=>typeof v==='string'?v.slice(0,m):(v==null?'':String(v).slice(0,m));
+const asInt=(v,lo,hi,d=0)=>{const n=Math.round(+v);return Number.isFinite(n)?Math.max(lo,Math.min(hi,n)):d};
+const pips=n=>'●'.repeat(asInt(n,0,9,0));
+const cuid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==='x'?r:(r&3|8)).toString(16)});
 const uid=()=>Math.random().toString(36).slice(2,10);
 const NAMES={8:'Legendary',7:'Epic',6:'Fantastic',5:'Superb',4:'Great',3:'Good',2:'Fair',1:'Average',0:'Mediocre','-1':'Poor','-2':'Terrible'};
 const sg=n=>(n<0?'−':'+')+Math.abs(n);
@@ -578,10 +585,10 @@ const CATL={gear:'Gear',weapon:'Weapon / Armor',power:'Power',magic:'Magic',vehi
 const boxes=r=>r>=3?4:r>=1?3:2;
 const skillR=(d,n)=>{const s=(d.skills||[]).find(s=>s.n===n);return s?s.r:0};
 function refreshOf(d){
-  const set=d.set||{},ex=d.extras||[];
-  const slots=ex.reduce((a,e)=>a+(e.costT==='stunt'?(+e.costN||0):0),0),xr=ex.reduce((a,e)=>a+(e.costT==='refresh'?(+e.costN||0):0),0);
-  const xs=Math.max(0,(d.stunts||[]).length+slots-(set.free??3));
-  return d.ro??((set.base??3)-xs-xr);
+  const set=isObj(d.set)?d.set:{},ex=asArr(d.extras,60);
+  const slots=ex.reduce((a,e)=>a+(e.costT==='stunt'?asInt(e.costN,0,9,0):0),0),xr=ex.reduce((a,e)=>a+(e.costT==='refresh'?asInt(e.costN,0,9,0):0),0);
+  const xs=Math.max(0,(Array.isArray(d.stunts)?d.stunts.length:0)+slots-asInt(set.free,0,12,3));
+  return Math.max(1,asInt(d.ro??((set.base??3)-xs-xr),1,99,3));
 }
 const compose=s=>{const f=v=>v&&String(v).trim()?String(v).trim():'…';
   if(s.type==='bonus')return`Because I ${f(s.because)}, I get a +2 when I use ${f(s.skill)} to ${s.action} when ${f(s.when)}.`;
@@ -608,10 +615,38 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 function armIt(k){arm=k;clearTimeout(armT);armT=setTimeout(()=>{if(arm===k){arm='';render()}},3500)}
 
 /* ---------- data ---------- */
-const pcs=()=>PARTY.slice().sort((a,b)=>(a.data.name||a.name||'').localeCompare(b.data.name||b.name||''));
+const pcs=()=>PARTY.slice().sort((a,b)=>String(a.data.name||a.name||'').localeCompare(String(b.data.name||b.name||'')));
 const pname=id=>{const p=PROF[id];return p&&p.display_name||'A player'};
-const newG=()=>({pool:0,npcs:[],conflict:null,contest:null,challenge:null,log:[]});
-function fixG(g){g=g&&typeof g==='object'?g:{};const d=newG();for(const k in d)if(g[k]===undefined)g[k]=d[k];return g}
+const newG=()=>({pool:0,poolCarry:0,hideRolls:false,npcs:[],conflict:null,contest:null,challenge:null,log:[]});
+function fixNpc(n){
+  n=isObj(n)?n:{};const kind=NPCK[n.kind]?n.kind:'supporting';
+  const out={id:asStr(n.id,80)||uid(),name:asStr(n.name,200),kind,q:['average','fair','good'].includes(n.q)?n.q:'fair',group:asInt(n.group,1,20,1),
+    aspects:(Array.isArray(n.aspects)?n.aspects:[]).slice(0,10).map(x=>asStr(x,500)),
+    skills:asArr(n.skills,40).map(x=>({n:asStr(x.n,80),r:asInt(x.r,0,8,1)})),
+    stunts:(Array.isArray(n.stunts)?n.stunts:[]).slice(0,20).map(x=>asStr(x,1000)),
+    stress:asArr(n.stress,6).map(t=>({n:asStr(t.n,80)||'Stress',b:Array.isArray(t.b)?t.b.slice(0,8).map(v=>v?1:0):[0,0]})),
+    cq:asArr(n.cq,8).map(q=>({v:[2,4,6,8].includes(+q.v)?+q.v:2,t:asStr(q.t,200)})),
+    notes:asStr(n.notes,20000)};
+  if(kind!=='nameless'){ // bonus boxes from Physique/Will (p.218); main also gets extreme slot
+    const want=[['Physical','Physique'],['Mental','Will']];
+    want.forEach(([label,skill],i)=>{const r=(out.skills.find(x=>x.n.toLowerCase()===skill.toLowerCase())||{}).r||0,nb=boxes(r);
+      let t=out.stress.find(x=>new RegExp(label,'i').test(x.n))||out.stress[i];
+      if(!t){t={n:label,b:[]};out.stress.push(t)}
+      if(t.b.length<nb){while(t.b.length<nb)t.b.push(0)}});
+    if(kind==='main'&&!out.cq.some(q=>q.v===8))out.cq.push({v:8,t:''});
+  }
+  return out;
+}
+function fixG(g){
+  g=isObj(g)?g:{};const d=newG();
+  return{pool:asInt(g.pool,0,99,0),poolCarry:asInt(g.poolCarry,0,99,0),hideRolls:!!g.hideRolls,
+    npcs:asArr(g.npcs,200).map(fixNpc),
+    conflict:isObj(g.conflict)&&Array.isArray(g.conflict.list)?{type:g.conflict.type==='mental'?'mental':'physical',round:asInt(g.conflict.round,1,999,1),turn:asInt(g.conflict.turn,0,99,0),list:asArr(g.conflict.list,60).map(x=>({ref:asStr(x.ref,120),out:!!x.out,con:!!x.con,cq0:Array.isArray(x.cq0)?x.cq0.slice(0,10):asInt(x.cq0,0,10,0)}))}:null,
+    contest:isObj(g.contest)&&Array.isArray(g.contest.sides)?{name:asStr(g.contest.name,120),ex:asInt(g.contest.ex,1,999,1),twist:!!g.contest.twist,log:(Array.isArray(g.contest.log)?g.contest.log:[]).slice(-50).map(x=>asStr(x,500)),sides:asArr(g.contest.sides,20).map(x=>({id:asStr(x.id,80)||uid(),name:asStr(x.name,120),v:asInt(x.v,0,3,0),res:x.res==null?null:asInt(x.res,-9,20,0),r:x.r==null?null:asInt(x.r,-2,8,0)}))}:null,
+    challenge:isObj(g.challenge)?{name:asStr(g.challenge.name,120),tasks:asArr(g.challenge.tasks,60).map(t=>({id:asStr(t.id,80)||uid(),t:asStr(t.t,200),s:asStr(t.s,80),d:t.d==null||t.d===''?null:asInt(t.d,-4,14,0),res:['fail','tie','succ','style'].includes(t.res)?t.res:''}))}:null,
+    log:asArr(g.log,200).map(x=>({id:asStr(x.id,80)||uid(),at:asInt(x.at,0,9e15,Date.now()),title:asStr(x.title,200),body:asStr(x.body,50000)}))};
+}
+let gLoadErr=false;
 async function loadCamps(){
   const r=await SB.from('campaign_members').select('role,campaign:campaigns(id,name,code,scene_name)').eq('user_id',USER.id).eq('role','gm');
   if(r.error){setSt('error',r.error.message);return}
@@ -619,7 +654,7 @@ async function loadCamps(){
 }
 async function loadParty(){
   const r=await SB.from('characters').select('id,owner_id,name,data,updated_at').eq('campaign_id',CID);
-  if(!r.error)PARTY=(r.data||[]).map(c=>({...c,data:c.data||{}}));
+  if(!r.error)PARTY=(r.data||[]).map(c=>{const d=isObj(c.data)?c.data:{};d.name=asStr(d.name,200);d.fp=asInt(d.fp,0,99,0);d.aspects=asArr(d.aspects,20);d.skills=asArr(d.skills,80).map(x=>({n:asStr(x.n,80),r:asInt(x.r,0,8,0)}));d.stunts=asArr(d.stunts,60);d.extras=asArr(d.extras,60);d.adv=asArr(d.adv,60);if(!isObj(d.cq))d.cq={};if(!isObj(d.stress))d.stress={p:[0,0,0,0],m:[0,0,0,0]};return{...c,name:asStr(c.name,200),data:d}});
 }
 async function loadMembers(){
   const r=await SB.from('campaign_members').select('user_id,role').eq('campaign_id',CID);
@@ -644,10 +679,11 @@ async function loadRolls(){
 }
 async function loadG(){
   const r=await SB.from('gm_state').select('data').eq('campaign_id',CID).maybeSingle();
-  G=fixG(!r.error&&r.data?r.data.data:null);
+  gLoadErr=!!r.error;if(r.error){G=fixG(null);setSt('error','Could not load GM state — edits are paused so nothing is overwritten.');return}
+  G=fixG(r.data?r.data.data:null);
 }
 async function openCampaign(id){
-  CID=id;try{localStorage.setItem('fategm-cid',id)}catch(e){}
+  flushG();CID=id;try{localStorage.setItem('fategm-cid',id)}catch(e){}
   CAMP=CAMPS.find(c=>c.id===id)||null;CSEL=null;
   loading=true;render();setSt('loading');
   await loadParty();
@@ -680,15 +716,17 @@ function subscribe(){
     .subscribe(st=>{if(cid!==CID)return;live=st==='SUBSCRIBED';if(stNow!=='saving')idle()});
 }
 function saveG(){
+  if(gLoadErr){toast('GM state did not load; reload before editing so nothing is overwritten.');return}
   clearTimeout(gT);setSt('saving');
-  const cid=CID;
+  const cid=CID,snap=JSON.parse(JSON.stringify(G));
   gT=setTimeout(async()=>{
     gT=0;
-    const r=await SB.from('gm_state').upsert({campaign_id:cid,data:G,updated_at:new Date().toISOString()});
+    try{const r=await SB.from('gm_state').upsert({campaign_id:cid,data:snap,updated_at:new Date().toISOString()});
     if(cid!==CID)return;
-    if(r.error)setSt(navigator.onLine?'error':'offline',r.error.message);else idle();
+    if(r.error)setSt(navigator.onLine?'error':'offline',r.error.message);else idle();}catch(e){if(cid===CID)setSt('error',e.message||String(e))}
   },700);
 }
+function flushG(){if(gT&&CID&&G&&!gLoadErr){clearTimeout(gT);gT=0;const cid=CID,snap=JSON.parse(JSON.stringify(G));SB.from('gm_state').upsert({campaign_id:cid,data:snap,updated_at:new Date().toISOString()}).then(()=>{},()=>{})}}
 async function setPlay(id,patch){
   const ch=PARTY.find(c=>c.id===id);if(!ch)return;
   Object.assign(ch.data,JSON.parse(JSON.stringify(patch)));render();setSt('saving');
@@ -725,11 +763,11 @@ function pcCard(ch){
   const ok='pc:'+ch.id;
   return`<article class="card pc">
     <div class="pch"><div class="pcn"><b>${esc(d.name||ch.name||'Unnamed character')}</b><span>${esc(pname(ch.owner_id))}</span></div>
-      <div class="fpw"><button data-act="pcFp" data-id="${id}" data-d="-1" aria-label="Take a fate point">−</button><output>${d.fp??0}</output><button data-act="pcFp" data-id="${id}" data-d="1" aria-label="Give a fate point">+</button><small>Fate points · refresh ${rf}</small></div></div>
+      <div class="fpw"><button data-act="pcFp" data-id="${id}" data-d="-1" aria-label="Take a fate point">−</button><output>${asInt(d.fp,0,99,0)}</output><button data-act="pcFp" data-id="${id}" data-d="1" aria-label="Give a fate point">+</button><small>Fate points · refresh ${rf}</small></div></div>
     ${hc?`<p class="pchc">${esc(hc)}</p>`:''}${tr?`<p class="pctr">Trouble: ${esc(tr)}</p>`:''}
     ${trk('p','Physical')}${trk('m','Mental')}
     <div class="gcqs">${cqh}</div>
-    ${(d.adv||[]).length?`<div class="mblk" style="margin:0"><b>Their advantages &amp; boosts</b><p>${d.adv.map(a=>`${esc(a.t)}${a.k==='boost'?' (boost)':''} ${'●'.repeat(Math.min(a.inv||0,9))}`).join(' · ')}</p></div>`:''}
+    ${(d.adv||[]).length?`<div class="mblk" style="margin:0"><b>Their advantages &amp; boosts</b><p>${d.adv.map(a=>`${esc(a.t)}${a.k==='boost'?' (boost)':''} ${pips(a.inv)}`).join(' · ')}</p></div>`:''}
     <details class="more" data-ok="${esc(ok)}"${OPEN.has(ok)?' open':''}><summary>Full sheet</summary>
       ${asp.some(a=>a.t)?`<div class="mblk"><b>Aspects</b><ul>${asp.filter(a=>a.t).map(a=>`<li>${a.l?`<em>${esc(a.l)}:</em> `:''}${esc(a.t)}</li>`).join('')}</ul></div>`:''}
       ${sk?`<div class="mblk"><b>Skills</b>${sk}</div>`:''}
@@ -740,7 +778,7 @@ function pcCard(ch){
 }
 function partyView(){
   const list=pcs(),without=MEMBERS.filter(m=>m.role!=='gm'&&!PARTY.some(c=>c.owner_id===m.user_id));
-  return`<div class="gmhead"><div><h1>${esc(CAMP.name)}</h1><p class="hint">Players join with code <span class="jc">${esc(CAMP.code)}</span> <button class="tbtn" data-act="copyCode">Copy code</button></p></div>
+  return`<div class="gmhead"><div><h1>${esc(CAMP.name)}</h1><p class="hint">Players join with code <span class="jc">${esc(CAMP.code)}</span> <button class="tbtn" data-act="copyCode">Copy code</button> <button class="tbtn" data-act="rotateCode">${arm==='rotateCode'?'Tap again: new code (old stops working)':'New code'}</button></p></div>
     <div class="btns"><button class="btn" data-act="refreshAll"${list.length?'':' disabled'}>New session: refresh fate points</button><button class="btn" data-act="clearAll"${list.length?'':' disabled'}>${arm==='clearAll'?'Tap again to clear':'Clear all stress'}</button></div></div>
   ${list.length?`<div class="grid" style="margin-top:16px">${list.map(pcCard).join('')}</div>`:`<p class="empty" style="margin-top:16px">No characters yet. Players sign in to the <a href="index.html" style="color:var(--ember2)">player sheet</a>, join with code <b>${esc(CAMP.code)}</b>, then pick this campaign for a character.</p>`}
   ${without.length?`<p class="hint">Joined, no character picked yet: ${esc(without.map(m=>pname(m.user_id)).join(', '))}</p>`:''}`;
@@ -749,7 +787,7 @@ function sceneView(){
   const row=a=>`<div class="card sa${a.hidden?' hid':''}">
       <span class="chip">${KIND[a.kind]||'Aspect'}</span>
       <input data-k="sa:${esc(a.id)}" data-sa="${esc(a.id)}" value="${esc(a.text)}" maxlength="200" aria-label="Aspect">
-      <span class="inv"><button data-act="saInv" data-id="${esc(a.id)}" data-d="-1" aria-label="One fewer free invoke">−</button><span class="pips" aria-label="${a.free_invokes} free invokes">${a.free_invokes?'●'.repeat(a.free_invokes):'0'}</span><button data-act="saInv" data-id="${esc(a.id)}" data-d="1" aria-label="One more free invoke">+</button><small>free</small></span>
+      <span class="inv"><button data-act="saInv" data-id="${esc(a.id)}" data-d="-1" aria-label="One fewer free invoke">−</button><span class="pips" aria-label="${asInt(a.free_invokes,0,9,0)} free invokes">${a.free_invokes?pips(a.free_invokes):'0'}</span><button data-act="saInv" data-id="${esc(a.id)}" data-d="1" aria-label="One more free invoke">+</button><small>free</small></span>
       ${a.kind==='boost'?`<button class="tbtn" data-act="saDel" data-id="${esc(a.id)}">Use boost</button>`:''}
       <button class="tbtn${a.hidden?' on':''}" data-act="saHide" data-id="${esc(a.id)}" aria-pressed="${a.hidden}">${a.hidden?'Hidden':'Visible'}</button>
       <button class="x" data-act="saDel" data-id="${esc(a.id)}" aria-label="Delete aspect">×</button></div>`;
@@ -778,17 +816,17 @@ function npcCard(n){
   const box=(t,ti)=>`<div class="nrow"><input data-k="n:${id}:st:${ti}" data-np="${id}" data-p="stress.${ti}.n" value="${esc(t.n)}" placeholder="Track" style="flex:0 1 120px"><div class="sbs sm">${t.b.map((on,v)=>`<button class="sb sm${on?' on':''}" data-act="npcBox" data-id="${id}" data-t="${ti}" data-v="${v}" aria-label="${esc(t.n)} box ${v+1}"><b>${v+1}</b><span></span></button>`).join('')}</div><span class="pm"><button data-act="npcBoxes" data-id="${id}" data-t="${ti}" data-d="-1" aria-label="Fewer boxes">−</button><button data-act="npcBoxes" data-id="${id}" data-t="${ti}" data-d="1" aria-label="More boxes">+</button></span><button class="x" data-act="npcDelItem" data-id="${id}" data-arr="stress" data-j="${ti}" aria-label="Remove track">×</button></div>`;
   const marked=n.stress.reduce((a,t)=>a+t.b.filter(Boolean).length,0),total=n.stress.reduce((a,t)=>a+t.b.length,0),cqs=n.cq.filter(q=>q.t).length;
   return`<details class="card npc" data-ok="${esc(ok)}"${OPEN.has(ok)?' open':''}>
-    <summary><b>${esc(n.name||'Unnamed NPC')}</b><span class="chip">${NPCK[n.kind]}${n.kind==='nameless'&&n.q?` · ${n.q[0].toUpperCase()+n.q.slice(1)}`:''}${n.kind==='nameless'&&n.group>1?` ×${n.group}`:''}</span><span class="ss">${total?`stress ${marked}/${total}`:'no stress'}${cqs?` · ${cqs} cons.`:''}</span></summary>
+    <summary><b>${esc(n.name||'Unnamed NPC')}</b><span class="chip">${NPCK[n.kind]||'NPC'}${n.kind==='nameless'&&n.q?` · ${esc(n.q)}`:''}${n.kind==='nameless'&&n.group>1?` ×${asInt(n.group,1,20,1)}`:''}</span><span class="ss">${total?`stress ${marked}/${total}`:'no stress'}${cqs?` · ${cqs} cons.`:''}</span></summary>
     <div class="npcb">
       <div class="row2"><label class="mini" style="flex:1 1 180px"><span>Name</span><input data-k="n:${id}:name" data-np="${id}" data-p="name" value="${esc(n.name)}"></label>
         <label class="mini"><span>Type</span><select data-np="${id}" data-p="kind" data-rr>${Object.entries(NPCK).map(([k,l])=>`<option value="${k}"${k===n.kind?' selected':''}>${l}</option>`).join('')}</select></label>
-        ${n.kind==='nameless'?`<label class="mini"><span>Group size</span><input type="number" min="1" max="20" inputmode="numeric" data-np="${id}" data-p="group" data-num value="${n.group}" style="width:80px"></label>`:''}</div>
-      <p class="hint" style="margin:0">${NPC_HINT[n.kind]}${n.kind==='nameless'&&n.group>1?` Acting together, each extra member adds +1 (teamwork).`:''}</p>
+        ${n.kind==='nameless'?`<label class="mini"><span>Group size</span><input type="number" min="1" max="20" inputmode="numeric" data-np="${id}" data-p="group" data-num value="${asInt(n.group,1,20,1)}" style="width:80px"></label>`:''}</div>
+      <p class="hint" style="margin:0">${NPC_HINT[n.kind]||''}${n.kind==='nameless'&&n.group>1?` Acting together, each extra member who can help (Average or better at the task) adds +1 (teamwork, p.174) — rolls and turn order here include it.`:''}</p>
       <div class="nsec"><b>Aspects</b>${n.aspects.map((t,j)=>`<div class="nrow"><input data-k="n:${id}:a:${j}" data-np="${id}" data-p="aspects.${j}" value="${esc(t)}" placeholder="${j===0?'High concept':'Aspect'}"><button class="x" data-act="npcDelItem" data-id="${id}" data-arr="aspects" data-j="${j}" aria-label="Remove aspect">×</button></div>`).join('')}<button class="add" data-act="npcAddItem" data-id="${id}" data-arr="aspects">+ Aspect</button></div>
       <div class="nsec"><b>Skills</b>${n.skills.map((s,j)=>`<div class="nrow"><input data-k="n:${id}:s:${j}" data-np="${id}" data-p="skills.${j}.n" value="${esc(s.n)}" list="dlSkills" placeholder="Skill"><select data-np="${id}" data-p="skills.${j}.r" data-num aria-label="Rating">${RATS.map(r=>`<option value="${r}"${r===s.r?' selected':''}>${sg(r)}</option>`).join('')}</select><button class="rollb" data-act="npcRoll" data-id="${id}" data-j="${j}">Roll</button><button class="x" data-act="npcDelItem" data-id="${id}" data-arr="skills" data-j="${j}" aria-label="Remove skill">×</button></div>`).join('')}<button class="add" data-act="npcAddItem" data-id="${id}" data-arr="skills">+ Skill</button></div>
       <div class="nsec"><b>Stunts</b>${n.stunts.map((t,j)=>`<div class="nrow"><textarea class="grow" rows="1" data-k="n:${id}:t:${j}" data-np="${id}" data-p="stunts.${j}" placeholder="Because…, +2 when…">${esc(t)}</textarea><button class="x" data-act="npcDelItem" data-id="${id}" data-arr="stunts" data-j="${j}" aria-label="Remove stunt">×</button></div>`).join('')}<button class="add" data-act="npcAddItem" data-id="${id}" data-arr="stunts">+ Stunt</button></div>
       <div class="nsec"><b>Stress</b>${n.stress.map(box).join('')}<button class="add" data-act="npcAddItem" data-id="${id}" data-arr="stress">+ Track</button></div>
-      <div class="nsec"><b>Consequences</b>${n.cq.map((q,j)=>`<div class="nrow"><select data-np="${id}" data-p="cq.${j}.v" data-num aria-label="Size">${[2,4,6].map(v=>`<option value="${v}"${v===q.v?' selected':''}>${v} · ${v===2?'Mild':v===4?'Moderate':'Severe'}</option>`).join('')}</select><input data-k="n:${id}:c:${j}" data-np="${id}" data-p="cq.${j}.t" value="${esc(q.t)}" placeholder="Unmarked"><button class="x" data-act="npcDelItem" data-id="${id}" data-arr="cq" data-j="${j}" aria-label="Remove consequence">×</button></div>`).join('')}<button class="add" data-act="npcAddItem" data-id="${id}" data-arr="cq">+ Consequence</button></div>
+      <div class="nsec"><b>Consequences</b>${n.cq.map((q,j)=>`<div class="nrow"><select data-np="${id}" data-p="cq.${j}.v" data-num aria-label="Size">${[2,4,6,8].map(v=>`<option value="${v}"${v===q.v?' selected':''}>${v} · ${v===2?'Mild':v===4?'Moderate':v===6?'Severe':'Extreme'}</option>`).join('')}</select><input data-k="n:${id}:c:${j}" data-np="${id}" data-p="cq.${j}.t" value="${esc(q.t)}" placeholder="Unmarked"><button class="x" data-act="npcDelItem" data-id="${id}" data-arr="cq" data-j="${j}" aria-label="Remove consequence">×</button></div>`).join('')}<button class="add" data-act="npcAddItem" data-id="${id}" data-arr="cq">+ Consequence</button></div>
       <label class="fld"><span class="lbl">Notes</span><textarea class="grow" rows="2" data-k="n:${id}:notes" data-np="${id}" data-p="notes">${esc(n.notes)}</textarea></label>
       <div class="btns"><button class="btn" data-act="npcToConflict" data-id="${id}"${inC||!G.conflict?' disabled':''}>${inC?'In the conflict':'Add to conflict'}</button><button class="btn" data-act="npcDup" data-id="${id}">Duplicate</button><button class="btn dng" data-act="npcDel" data-id="${id}">${arm==='npc:'+n.id?'Tap again to delete':'Delete'}</button></div>
     </div></details>`;
@@ -806,7 +844,7 @@ function who(ref){
 }
 const initSkill=t=>t==='mental'?'Empathy':'Notice';
 function rOf(w,s){if(!w)return 0;if(w.kind==='pc')return skillR(w.d,s);const k=w.n.skills.find(x=>(x.n||'').trim().toLowerCase()===s.toLowerCase());return k?k.r:0}
-function initOf(w,t){return rOf(w,initSkill(t))}
+function initOf(w,t){return rOf(w,initSkill(t))+(w.kind==='npc'&&w.n.kind==='nameless'?Math.max(0,asInt(w.n.group,1,20,1)-1):0)}
 const TIE={physical:['Notice','Athletics','Physique'],mental:['Empathy','Rapport','Will']};
 const initKey=(w,t)=>TIE[t].map(s=>rOf(w,s));
 function npcTrack(n,t){if(!n.stress.length)return -1;const i=n.stress.findIndex(x=>/mental/i.test(x.n));if(t==='mental')return i>=0?i:0;const j=n.stress.findIndex(x=>!/mental/i.test(x.n));return j>=0?j:0}
@@ -846,12 +884,12 @@ function conflictView(){
   <p class="hint">Stress clears when the conflict ends; consequences stay.</p>`;
 }
 function sessionView(){
-  const n=PARTY.length;
+  const n=G.conflict?G.conflict.list.filter(p=>p.ref.startsWith('pc:')&&!p.out).length:PARTY.length;
   return`<div class="gmhead"><div><h1>Session</h1></div></div>
   <div class="gmgrid" style="margin-top:14px">
     <section class="card"><div class="bar">GM fate points</div>
-      <div class="pool"><button data-act="pool" data-d="-1" aria-label="Spend one">−</button><output>${G.pool}</output><button data-act="pool" data-d="1" aria-label="Add one">+</button></div>
-      <button class="btn wide" data-act="poolScene">New scene: set to ${n} (one per player)</button></section>
+      <div class="pool"><button data-act="pool" data-d="-1" aria-label="Spend one">−</button><output>${asInt(G.pool,0,99,0)}</output><button data-act="pool" data-d="1" aria-label="Add one">+</button></div>
+      <button class="btn wide" data-act="poolScene">New scene: set to ${n}${G.poolCarry?` + ${G.poolCarry} carried`:''} (one per PC in the scene)</button></section>
     <section class="card"><div class="bar">Party</div>
       <button class="btn wide" data-act="refreshAll"${n?'':' disabled'}>New session: refresh fate points</button>
       <p class="hint">Anyone below their refresh goes up to it. Extra fate points carry over.</p>
@@ -883,7 +921,7 @@ function contestView(){
     <button class="btn pri" data-act="ctStart" style="margin-top:10px"${(CTSET||[]).length<2?' disabled':''}>Start contest</button></div>`;
   const win=C2.sides.find(s=>s.v>=3);
   return`<div class="gmhead"><div><h1>${esc(C2.name||'Contest')}</h1><p class="hint">Exchange ${C2.ex}. Enter each side’s result (or roll for NPC sides), then score the exchange. Creating an advantage first is allowed; if it fails, that side forfeits its roll this exchange.</p></div>
-    <div class="cbar">${win?'':'<button class="btn pri" data-act="ctScore">Score the exchange</button>'}<button class="btn dng" data-act="ctEnd">${arm==='ctEnd'?'Tap again to end':'End contest'}</button></div></div>
+    <div class="cbar"><label class="mini">Environment difficulty <input data-ctenv type="number" inputmode="numeric" value="${C2.env??''}" placeholder="—" style="width:64px"></label>${win?'':'<button class="btn pri" data-act="ctScore">Score the exchange</button>'}<button class="btn dng" data-act="ctEnd">${arm==='ctEnd'?'Tap again to end':'End contest'}</button></div></div>
   ${win?`<p class="msban" style="margin-top:14px"><b>Contest won: ${esc(win.name)}</b></p>`:''}
   <div class="clist">${C2.sides.map((s,i)=>`<div class="side${win===s?' win':''}"><b>${esc(s.name)}</b>
     <div class="vic" aria-label="${s.v} victories">${[0,1,2].map(k=>`<i class="${s.v>k?'on':''}"></i>`).join('')}<button data-act="ctV" data-i="${i}" data-d="-1" aria-label="Remove a victory">−</button><button data-act="ctV" data-i="${i}" data-d="1" aria-label="Add a victory">+</button></div>
@@ -939,9 +977,10 @@ function openDrawer(o){if(o)renderDrawer();$('#drw').classList.toggle('open',o);
 
 /* ---------- dice ---------- */
 const rollD=()=>Array.from({length:4},()=>Math.floor(Math.random()*3)-1);
-function roll(label,base,who,act){R={act:act||'overcome',opp:null,adding:'',id:crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==='x'?r:(r&3|8)).toString(16)}),label,base,who:who||'GM',d:rollD(),log:[],at:Date.now(),cid:CID};renderRoll(true);recordRoll(true)}
+function roll(label,base,who,act){R={act:act||'overcome',opp:null,adding:'',weapon:0,armor:0,vsAdv:false,id:crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==='x'?r:(r&3|8)).toString(16)}),label,base,who:who||'GM',d:rollD(),log:[],at:Date.now(),cid:CID};renderRoll(true);recordRoll(true)}
 let logT=0;
 function recordRoll(isNew){
+  if(R.ctSide!=null&&G&&G.contest&&G.contest.sides[R.ctSide]){G.contest.sides[R.ctSide].res=rollTotal();saveG()}
   if(!R||!R.cid||!SB||!USER)return;
   const sum=R.d.reduce((a,v)=>a+v,0),total=R.base+sum+R.log.reduce((a,e)=>a+e.amt,0);
   const row={id:R.id,campaign_id:R.cid,user_id:USER.id,who:R.who,label:R.label,base:R.base,dice:R.d.slice(),mods:R.log.map(e=>({k:e.kind,a:e.amt,r:!!e.prevD})).concat(R.opp!=null?[{k:'vs',a:R.opp,act:R.act}]:[]),total,gm:true,hidden:!!(G&&G.hideRolls)};
@@ -952,11 +991,11 @@ function recordRoll(isNew){
 const MODL={fp:'invoked',free:'free invoke',stunt:'stunt'};
 function logItems(list,fresh){
   return list.map(x=>{
-    const sum=(x.dice||[]).reduce((a,v)=>a+v,0),mods=x.mods||[],rr=mods.filter(m=>m.r).length;
-    const bits=mods.filter(m=>!m.r&&m.a&&m.k!=='vs').map(m=>`${MODL[m.k]||m.k} ${sg(m.a)}`);if(rr)bits.push(`rerolled ×${rr}`);const vs=mods.find(m=>m.k==='vs');if(vs){const sh=(x.total||0)-vs.a;bits.unshift(`${vs.act||'roll'} vs ${sg(vs.a)}: ${OUTN[outKey(sh)]}${sh>0?` by ${sh}`:''}`)}if(x.hidden)bits.push('hidden from players');
+    const sum=(Array.isArray(x.dice)?x.dice:[]).reduce((a,v)=>a+asInt(v,-1,1,0),0),mods=Array.isArray(x.mods)?x.mods.filter(isObj):[],rr=mods.filter(m=>m.r).length;
+    const bits=mods.filter(m=>!m.r&&m.a&&m.k!=='vs').map(m=>`${MODL[m.k]||esc(m.k)} ${sg(asInt(m.a,-99,99,0))}`);if(rr)bits.push(`rerolled ×${rr}`);const vs=mods.find(m=>m.k==='vs');if(vs){const sh=(x.total||0)-vs.a;bits.unshift(`${vs.act||'roll'} vs ${sg(vs.a)}: ${OUTN[outKey(sh)]}${sh>0?` by ${sh}`:''}`)}if(x.hidden)bits.push('hidden from players');
     const when=(()=>{try{return new Date(x.created_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}catch(e){return''}})();
     return`<li class="dl${x.gm?' gm':''}${x.hidden?' hid':''}${x.id===fresh?' new':''}"><div class="dlm"><b>${esc(x.who||'Someone')}${x.gm?'<span class="gmt">GM</span>':''}</b><span>${x.label?`${esc(x.label)} ${sg(x.base||0)}`:'Plain roll'} · dice ${sg(sum)} · ${esc(when)}</span></div>
-      <div class="dld" aria-label="Dice">${(x.dice||[]).map(v=>`<i class="${v>0?'p':v<0?'m':''}">${v>0?'+':v<0?'−':''}</i>`).join('')}</div>
+      <div class="dld" aria-label="Dice">${(Array.isArray(x.dice)?x.dice:[]).slice(0,4).map(v=>`<i class="${v>0?'p':v<0?'m':''}">${v>0?'+':v<0?'−':''}</i>`).join('')}</div>
       <div class="dlt"><b>${sg(x.total||0)}</b><span>${nm(x.total||0)}</span></div>${bits.length?`<p class="dlx">${esc(bits.join(' · '))}</p>`:''}</li>`}).join('');
 }
 function gLogHTML(){
@@ -979,11 +1018,20 @@ const GETS={'overcome':{style:'boost'},'create an advantage':{tie:'boost',succ:'
 const rollTotal=()=>R.base+R.d.reduce((a,v)=>a+v,0)+R.log.reduce((a,e)=>a+e.amt,0);
 function outHTML(){
   if(R.opp==null)return'';
-  const sh=rollTotal()-R.opp,k=outKey(sh),txt=OT[R.act][k].replace('{n}',Math.abs(sh)),gt=(GETS[R.act]||{})[k];
-  let act='';
-  if(gt&&!R.adding)act=`<div class="btns"><button class="btn" data-act="rGet" data-k="${gt}">${gt==='boost'?'Put the boost on the scene':gt==='adv1'?'Add the aspect to the scene (1 free invoke)':'Add the aspect to the scene (2 free invokes)'}</button></div>`;
+  const raw=rollTotal()-R.opp;let sh=raw,note='';
+  if(R.act==='attack'&&raw>=0&&R.weapon){sh=raw+R.weapon;note=`Weapon:${R.weapon} adds ${R.weapon}${raw===0?' — a tie still deals stress':''}.`}
+  if(R.act==='defend'&&raw<0&&R.armor){sh=Math.min(0,raw+R.armor);note=sh===0?`Armor:${R.armor} drops the hit to 0 — the attacker gets a boost.`:`Armor:${R.armor} reduces it to ${-sh} shifts.`}
+  const k=outKey(raw);let txt=(OT[R.act]||OT.overcome)[k].replace('{n}',Math.abs(sh));
+  if(R.act==='attack'&&raw===0&&R.weapon)txt=`A hit for ${sh} shifts (weapon rating on a tie).`;
+  if(R.act==='defend'&&k==='fail'&&R.vsAdv)txt='It gets through: they create the advantage. No stress.';
+  if(R.act==='defend'&&k==='fail'&&sh===0&&R.armor)txt='Armor absorbs the hit. The attacker gets a boost.';
+  const gt=(GETS[R.act]||{})[k];let act='';
+  if(R.act==='create an advantage'&&(k==='tie'||k==='succ'||k==='style')&&!R.adding){
+    const n=k==='style'?2:1;
+    act=`<div class="btns"><button class="btn" data-act="rGet" data-k="${k==='tie'?'boost':'adv'+n}">${k==='tie'?'Put the boost on the scene':'Add aspect to scene ('+n+' free)'}</button>${SCENE.filter(x=>x.kind!=='boost').map(x=>`<button class="btn" data-act="saAddInv" data-id="${esc(x.id)}" data-n="${n}">+${n} invoke on “${esc(x.text)}”</button>`).join('')}</div>`;
+  }else if(gt&&!R.adding&&!(R.act==='attack'&&raw===0&&R.weapon))act=`<div class="btns"><button class="btn" data-act="rGet" data-k="${gt}">${gt==='boost'?'Put the boost on the scene':'Add the aspect to the scene'}</button></div>`;
   if(R.adding)act=`<form class="addc" data-form="radv"><input id="rAdvName" maxlength="200" placeholder="${R.adding==='boost'?'Name the boost':'Name the aspect'}"><button class="btn pri">Add</button></form>`;
-  return`<div class="rout ${k}"><b>${OUTN[k][0].toUpperCase()+OUTN[k].slice(1)}${sh?` by ${Math.abs(sh)}`:''}</b><p>${txt}</p>${act}</div>`;
+  return`<div class="rout ${k}"><b>${OUTN[k][0].toUpperCase()+OUTN[k].slice(1)}${raw?` by ${Math.abs(raw)}`:''}</b><p>${txt}${note?' '+note:''}</p>${act}</div>`;
 }
 function renderOut(){const o=$('#rOut');if(o)o.innerHTML=outHTML()}
 function renderRoll(anim){
@@ -996,13 +1044,13 @@ function renderRoll(anim){
   <p class="rlx">${parts.join(' · ')}</p>
   <div class="rmore">
   <div class="rvs"><select data-ract aria-label="Action">${ACTS.map(a=>`<option${a===R.act?' selected':''}>${a}</option>`).join('')}</select><span>vs</span><button data-act="ropp" data-d="-1" aria-label="Lower">−</button><input id="rOpp" type="number" inputmode="numeric" value="${R.opp??''}" placeholder="—" aria-label="Opposition"><button data-act="ropp" data-d="1" aria-label="Higher">+</button><span>${R.opp!=null?esc(nm(R.opp)):'difficulty or their roll'}</span></div>
+  <div class="rrows">${R.act==='attack'?`<span class="rl">Weapon<small>rating</small></span><button data-act="rWpn" data-d="-1">−</button><button data-act="rWpn" data-d="1">Weapon:${R.weapon||0} +</button>`:R.act==='defend'?`<span class="rl">Armor<small>rating</small></span><button data-act="rArm" data-d="-1">−</button><button data-act="rArm" data-d="1">Armor:${R.armor||0} +</button><span class="rl">Against<small>${R.vsAdv?'advantage':'attack'}</small></span><button data-act="rVsAdv">${R.vsAdv?'Advantage':'Attack'}</button><span></span>`:''}</div>
   <div id="rOut">${outHTML()}</div>
   <div class="rrows">
     <span class="rl">GM point<small>${pool} in pool</small></span><button data-act="rmod" data-k="fp" data-v="2"${no}>+2</button><button data-act="rmod" data-k="fp" data-r="1"${no}>Reroll</button>
-    <span class="rl">Free invoke<small>no cost</small></span><button data-act="rmod" data-k="free" data-v="2">+2</button><button data-act="rmod" data-k="free" data-r="1">Reroll</button>
-    <span class="rl">Stunt<small>bonus</small></span><button class="st" data-act="rmod" data-k="stunt" data-v="1">+1</button><button class="st" data-act="rmod" data-k="stunt" data-v="2">+2</button>
+    <span class="rl">Stunt<small>+2 bonus</small></span><button class="st" data-act="rmod" data-k="stunt" data-v="2">+2</button><span></span>
   </div>
-  ${SCENE.filter(a=>a.free_invokes>0).map(a=>`<div class="rad"><span title="${esc(a.text)}">${esc(a.text)}<i>${'●'.repeat(Math.min(a.free_invokes,9))}</i></span><button data-act="saUse" data-id="${esc(a.id)}" data-m="2">+2</button><button data-act="saUse" data-id="${esc(a.id)}" data-m="r">Reroll</button></div>`).join('')}
+  ${SCENE.filter(a=>a.free_invokes>0).map(a=>`<div class="rad"><span title="${esc(a.text)}">${esc(a.text)}<i>${pips(a.free_invokes)}</i></span><button data-act="saUse" data-id="${esc(a.id)}" data-m="2">+2</button><button data-act="saUse" data-id="${esc(a.id)}" data-m="r">Reroll</button></div>`).join('')}
   </div>
   <div class="rft"><button class="tbtn" data-act="rUndo"${R.log.length?'':' disabled'}>Undo last</button><button class="tbtn" data-act="rAgain">New roll</button></div>`;
   el.classList.add('open');
@@ -1020,7 +1068,7 @@ async function setUser(user){
   authReady=true;
   const seq=++authSeq;USER=user||null;
   if(CH){try{SB.removeChannel(CH)}catch(e){}CH=null}
-  CAMPS=[];PARTY=[];MEMBERS=[];SCENE=[];EVENTS=[];ROLLS=[];G=null;CAMP=null;
+  CAMPS=[];PARTY=[];MEMBERS=[];SCENE=[];EVENTS=[];ROLLS=[];G=null;CAMP=null;PROF={};OPEN.clear();CTSET=[];R=null;CSEL=null;
   if(!USER){CID=null;render();setSt('off');return}
   loading=true;render();setSt('loading');
   await loadCamps();if(seq!==authSeq)return;
@@ -1043,18 +1091,19 @@ async function createCamp(name){
 
 /* ---------- events ---------- */
 const npcOf=id=>G&&G.npcs.find(n=>n.id===id);
-function setPath(o,path,v){const ks=path.split('.');for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v}
+function setPath(o,path,v){const ks=path.split('.');if(ks.some(k=>['__proto__','constructor','prototype'].includes(k)))return;for(let i=0;i<ks.length-1;i++){o=o[ks[i]];if(!o||typeof o!=='object')return}o[ks[ks.length-1]]=v}
 function debounce(key,ms,fn){clearTimeout(typeT[key]);typeT[key]=setTimeout(fn,ms)}
 document.addEventListener('input',e=>{
   const el=e.target;
   if(el.id==='rOpp'&&R){R.opp=el.value===''?null:Math.max(-4,Math.min(14,parseInt(el.value,10)||0));R.adding='';renderOut();recordRoll(false);return}
   if(el.dataset&&el.dataset.ctres!==undefined&&G.contest){const s=G.contest.sides[+el.dataset.ctres];s.res=el.value===''?null:parseInt(el.value,10);saveG();return}
+  if(el.dataset&&el.dataset.ctenv!==undefined&&G.contest){G.contest.env=el.value===''?null:parseInt(el.value,10);saveG();return}
   if(el.dataset&&el.dataset.ctr!==undefined&&G.contest){const s=G.contest.sides[+el.dataset.ctr];s.r=el.value===''?null:parseInt(el.value,10);saveG();return}
   if(el.dataset&&el.dataset.ch!==undefined&&G.challenge){const t=G.challenge.tasks[+el.dataset.ch];if(!t)return;t[el.dataset.p]=el.dataset.p==='d'?(el.value===''?null:parseInt(el.value,10)):el.value;saveG();if(el.dataset.p==='d'){const v=el.closest('.task').querySelector('.vsl');if(v)v.textContent=t.d==null||isNaN(t.d)?'':`vs ${lad(t.d)}`}return}
   if(el.classList&&el.classList.contains('grow'))grow(el);
   if(el.id==='sceneName'){CAMP.scene_name=el.value;setSt('saving');const cid=CID,v=el.value;debounce('scene',600,async()=>{const r=await SB.from('campaigns').update({scene_name:v}).eq('id',cid);r.error?setSt('error',r.error.message):idle()});return}
   if(el.dataset.sa){const a=SCENE.find(x=>x.id===el.dataset.sa);if(!a)return;a.text=el.value;setSt('saving');const v=el.value.trim();if(!v)return;debounce('sa'+a.id,600,async()=>{const r=await SB.from('scene_aspects').update({text:v}).eq('id',a.id);r.error?setSt('error',r.error.message):idle()});return}
-  if(el.dataset.cq){const ch=PARTY.find(c=>c.id===el.dataset.cq);if(!ch)return;const cq=JSON.parse(JSON.stringify(ch.data.cq||{})),k=el.dataset.slot;cq[k]={...(cq[k]||{rec:false}),t:el.value};if(!el.value)cq[k].rec=false;ch.data.cq=cq;setSt('saving');debounce('cq'+ch.id,700,()=>setPlay(ch.id,{cq:ch.data.cq}));return}
+  if(el.dataset.cq){const ch=PARTY.find(c=>c.id===el.dataset.cq);if(!ch)return;const cq=JSON.parse(JSON.stringify(ch.data.cq||{})),k=el.dataset.slot;cq[k]={...(cq[k]||{rec:false}),t:el.value};if(el.value&&!cq[k].at)cq[k].at=Date.now();if(!el.value){cq[k].rec=false;cq[k].at=0}ch.data.cq=cq;setSt('saving');debounce('cq'+ch.id,700,()=>setPlay(ch.id,{cq:ch.data.cq}));return}
   if(el.dataset.np&&el.tagName!=='SELECT'){const n=npcOf(el.dataset.np);if(!n)return;let v=el.value;if('num' in el.dataset){v=Math.max(1,Math.min(20,parseInt(v,10)||1))}setPath(n,el.dataset.p,v);saveG();if(el.dataset.p==='name'){const s=el.closest('details').querySelector('summary b');if(s)s.textContent=v||'Unnamed NPC'}return}
   if(el.dataset.log!==undefined){const x=G.log[+el.dataset.log];if(!x)return;x[el.dataset.p]=el.value;saveG();return}
 });
@@ -1093,7 +1142,7 @@ document.addEventListener('click',async e=>{
     case'tab':TAB=d.k;try{localStorage.setItem('fategm-tab',TAB)}catch(err){}render();scrollTo(0,0);break;
     case'install':if(installEvt){const ev=installEvt;ev.prompt();ev.userChoice.finally(()=>{installEvt=null;renderDrawer()})}break;
     case'signIn':signIn(d.p);break;
-    case'signOut':openDrawer(false);await SB.auth.signOut();break;
+    case'signOut':flushG();openDrawer(false);await SB.auth.signOut();break;
     case'camp':openDrawer(false);if(d.id!==CID)openCampaign(d.id);break;
     case'campDel':
       if(arm!=='campDel'){armIt('campDel');renderDrawer();break}
@@ -1101,6 +1150,7 @@ document.addEventListener('click',async e=>{
       toast(`Deleted ${CAMP?CAMP.name:'the campaign'}`);CID=null;try{localStorage.removeItem('fategm-cid')}catch(err){}
       await loadCamps();openDrawer(false);if(CAMPS.length)openCampaign(CAMPS[0].id);else render()}break;
     case'copyCode':try{await navigator.clipboard.writeText(CAMP.code);toast('Join code copied')}catch(err){toast(`Join code: ${CAMP.code}`)}break;
+    case'rotateCode':if(arm!=='rotateCode'){armIt('rotateCode');render();break}arm='';{const r=await SB.rpc('rotate_campaign_code',{p_campaign:CID});if(r.error){toast('Code rotation needs the updated schema.sql run in Supabase.')}else{CAMP.code=r.data;const c=CAMPS.find(x=>x.id===CID);if(c)c.code=r.data;render();toast(`New join code: ${r.data}. The old code no longer works.`)}}break;
     case'dice':roll('',0,'GM');break;
     case'toggleLog':LOGOPEN=!LOGOPEN;try{localStorage.setItem('fategm-log',LOGOPEN?'1':'0')}catch(err){}renderGLog();break;
     case'clearRolls':
@@ -1130,7 +1180,7 @@ document.addEventListener('click',async e=>{
     case'npcDelItem':{const n=npcOf(d.id);if(!n)break;n[d.arr].splice(+d.j,1);saveG();render();break}
     case'npcBox':{const n=npcOf(d.id);if(!n)break;const b=n.stress[+d.t].b;b[+d.v]=b[+d.v]?0:1;saveG();render();break}
     case'npcBoxes':{const n=npcOf(d.id);if(!n)break;const tr=n.stress[+d.t],len=Math.max(1,Math.min(8,tr.b.length+(+d.d)));tr.b=tr.b.slice(0,len);while(tr.b.length<len)tr.b.push(0);saveG();render();break}
-    case'npcRoll':{const n=npcOf(d.id);if(!n)break;const s=n.skills[+d.j];roll(s.n||'Skill',s.r,n.name||'Unnamed NPC');break}
+    case'npcRoll':{const n=npcOf(d.id);if(!n)break;const s=n.skills[+d.j];const mob=n.kind==='nameless'?Math.max(0,asInt(n.group,1,20,1)-1):0;roll((s.n||'Skill')+(mob?` (mob +${mob})`:''),asInt(s.r,0,8,0)+mob,n.name||'Unnamed NPC');break}
     case'npcDup':{const n=npcOf(d.id);if(!n)break;const c=JSON.parse(JSON.stringify(n));c.id=uid();c.name=(n.name||'NPC')+' (copy)';G.npcs.splice(G.npcs.indexOf(n)+1,0,c);OPEN.add('npc:'+c.id);saveG();render();break}
     case'npcDel':
       if(arm!=='npc:'+d.id){armIt('npc:'+d.id);render();break}
@@ -1146,6 +1196,10 @@ document.addEventListener('click',async e=>{
     case'mode':MODE=d.k;try{localStorage.setItem('fategm-mode',MODE)}catch(err){}render();break;
     case'ropp':R.opp=Math.max(-4,Math.min(14,(R.opp==null?2:R.opp+(+d.d))));R.adding='';renderRoll(false);recordRoll(false);break;
     case'rGet':R.adding=d.k;renderOut();{const f=$('#rAdvName');f&&f.focus()}break;
+    case'rWpn':R.weapon=Math.max(0,Math.min(4,(R.weapon||0)+(+d.d)));renderRoll(false);break;
+    case'rArm':R.armor=Math.max(0,Math.min(4,(R.armor||0)+(+d.d)));renderRoll(false);break;
+    case'rVsAdv':R.vsAdv=!R.vsAdv;renderRoll(false);break;
+    case'saAddInv':{const a=SCENE.find(x=>x.id===d.id);if(a){a.free_invokes=Math.min(9,a.free_invokes+(+d.n||1));render();renderRoll(false);const r=await SB.from('scene_aspects').update({free_invokes:a.free_invokes}).eq('id',a.id);if(r.error)toast(r.error.message)}break}
     case'saUse':{const a=SCENE.find(x=>x.id===d.id);if(!a||!R)break;a.free_invokes--;const gone=a.kind==='boost'&&a.free_invokes<=0;if(gone)SCENE=SCENE.filter(x=>x!==a);
       rmod('free',2,d.m==='r');render();toast(`Invoked ${a.text}`);
       const r=gone?await SB.from('scene_aspects').delete().eq('id',a.id):await SB.from('scene_aspects').update({free_invokes:a.free_invokes}).eq('id',a.id);if(r.error)toast(r.error.message);break}
@@ -1154,11 +1208,11 @@ document.addEventListener('click',async e=>{
     case'ctStart':{const nm2=($('#ctName')&&$('#ctName').value.trim())||'';G.contest={name:nm2,ex:1,sides:CTSET.map(n=>({id:uid(),name:n,v:0,res:null,r:null})),log:[],twist:false};CTSET=[];saveG();render();break}
     case'ctV':{const s=G.contest.sides[i];s.v=Math.max(0,Math.min(3,s.v+(+d.d)));saveG();render();break}
     case'ctRoll':{const s=G.contest.sides[i],base=s.r||0,dice=rollD(),tot=base+dice.reduce((a,v)=>a+v,0);s.res=tot;saveG();render();
-      R={act:'overcome',opp:null,adding:'',id:crypto.randomUUID?crypto.randomUUID():uid(),label:'Contest',base,who:s.name,d:dice,log:[],at:Date.now(),cid:CID};renderRoll(true);recordRoll(true);break}
+      R={act:'overcome',opp:null,adding:'',weapon:0,armor:0,vsAdv:false,id:cuid(),ctSide:i,label:'Contest',base,who:s.name,d:dice,log:[],at:Date.now(),cid:CID};renderRoll(true);recordRoll(true);break}
     case'ctScore':{const C2=G.contest,in2=C2.sides.filter(s=>s.res!=null&&!isNaN(s.res));if(in2.length<2){toast('Enter results for at least two sides');break}
       const sorted=in2.slice().sort((a,b)=>b.res-a.res),top=sorted[0],second=sorted[1],line=in2.map(s=>`${s.name} ${sg(s.res)}`).join(', ');
       if(top.res===second.res){C2.twist=true;C2.log.push(`Exchange ${C2.ex}: ${line}. Tie for highest: no victory, a twist happens.`)}
-      else{const two=top.res-second.res>=3,g2=two?2:1;top.v=Math.min(3,top.v+g2);C2.log.push(`Exchange ${C2.ex}: ${line}. Victory${g2>1?' ×2 (with style)':''}: ${top.name}.`)}
+      else{const two=C2.env!=null?top.res-C2.env>=3:top.res-second.res>=3,g2=two?2:1;top.v=Math.min(3,top.v+g2);C2.log.push(`Exchange ${C2.ex}: ${line}. Victory${g2>1?' ×2 (with style)':''}: ${top.name}.`)}
       C2.ex++;C2.sides.forEach(s=>s.res=null);saveG();render();break}
     case'ctEnd':if(arm!=='ctEnd'){armIt('ctEnd');render();break}arm='';G.contest=null;saveG();render();break;
     case'chAdd':G.challenge.tasks.push({id:uid(),t:'',s:'',d:null,res:''});saveG();render();break;
@@ -1167,7 +1221,7 @@ document.addEventListener('click',async e=>{
     case'chEnd':if(arm!=='chEnd'){armIt('chEnd');render();break}arm='';G.challenge=null;saveG();render();break;
     case'cConcede':{const p=G.conflict.list[i],w=who(p.ref);if(!w)break;const n=newConsOf(p),gain=1+n;p.con=true;p.out=true;
       if(w.kind==='pc'){await setPlay(w.id,{fp:(w.d.fp||0)+gain});toast(`${w.name} conceded: +${gain} fate point${gain>1?'s':''}`)}
-      else{G.pool+=gain;toast(`${w.name} conceded: +${gain} to your GM fate points`)}
+      else{G.poolCarry=(G.poolCarry||0)+gain;toast(`${w.name} conceded: +${gain} GM fate points next scene`)}
       saveG();render();break}
     case'cOut':G.conflict.list[i].out=!G.conflict.list[i].out;saveG();render();break;
     case'cRemove':{const c=G.conflict,cur=c.list[c.turn];c.list.splice(i,1);c.turn=Math.max(0,c.list.indexOf(cur));if(c.turn>=c.list.length)c.turn=0;saveG();render();break}
@@ -1177,7 +1231,7 @@ document.addEventListener('click',async e=>{
       G.conflict=null;saveG();render();await Promise.all(jobs);toast('Conflict over. Stress cleared.')}break;
     /* session */
     case'pool':G.pool=Math.max(0,G.pool+(+d.d));saveG();render();break;
-    case'poolScene':G.pool=PARTY.length;saveG();render();toast(`GM fate points set to ${G.pool}`);break;
+    case'poolScene':G.pool=(G.conflict?G.conflict.list.filter(p=>p.ref.startsWith('pc:')&&!p.out).length:PARTY.length)+(G.poolCarry||0);G.poolCarry=0;saveG();render();toast(`GM fate points set to ${G.pool}`);break;
     case'giveMs':{const note=($('#msNote')&&$('#msNote').value.trim())||'';const r=await SB.from('campaign_events').insert({campaign_id:CID,kind:'milestone',payload:{level:d.k,note}}).select().single();
       if(r.error){toast(r.error.message);break}EVENTS.unshift(r.data);render();toast(`${LEVEL[d.k]} milestone sent to your players`);break}
     case'evDel':{EVENTS=EVENTS.filter(x=>x.id!==d.id);render();const r=await SB.from('campaign_events').delete().eq('id',d.id);if(r.error)toast(r.error.message);break}

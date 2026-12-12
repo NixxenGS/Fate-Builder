@@ -379,3 +379,127 @@ grant  execute on function public.create_campaign(text)  to authenticated;
 grant  execute on function public.join_campaign(text)    to authenticated;
 grant  execute on function public.leave_campaign(uuid)   to authenticated;
 grant  execute on function public.ping()                 to anon, authenticated;
+
+-- ═════════════════════════════════════════════════════════════
+-- Audit hardening (2026-12-12). Safe to re-run. Neftali: run this
+-- whole file again in Supabase SQL Editor to apply.
+-- ═════════════════════════════════════════════════════════════
+
+-- Size/shape caps so one account cannot store unbounded or malformed JSON.
+alter table public.characters drop constraint if exists characters_data_size;
+alter table public.characters add constraint characters_data_size
+  check (pg_column_size(data) <= 524288 and char_length(name) <= 200);
+alter table public.gm_state drop constraint if exists gm_state_data_size;
+alter table public.gm_state add constraint gm_state_data_size
+  check (pg_column_size(data) <= 1048576);
+alter table public.campaign_events drop constraint if exists campaign_events_payload_size;
+alter table public.campaign_events add constraint campaign_events_payload_size
+  check (pg_column_size(payload) <= 8192);
+alter table public.profiles drop constraint if exists profiles_lengths;
+alter table public.profiles add constraint profiles_lengths
+  check (char_length(coalesce(display_name,'')) <= 80 and char_length(coalesce(avatar_url,'')) <= 500);
+alter table public.campaigns drop constraint if exists campaigns_scene_name_len;
+alter table public.campaigns add constraint campaigns_scene_name_len
+  check (char_length(scene_name) <= 120);
+alter table public.rolls drop constraint if exists rolls_shape;
+alter table public.rolls add constraint rolls_shape check (
+  char_length(who) <= 120 and char_length(label) <= 200
+  and base between -9 and 20 and total between -20 and 40
+  and jsonb_typeof(dice) = 'array' and jsonb_array_length(dice) <= 4
+  and jsonb_typeof(mods) = 'array' and jsonb_array_length(mods) <= 40
+  and pg_column_size(dice) + pg_column_size(mods) <= 8192);
+
+-- Rolls get a server timestamp; clients cannot back/forward-date the log.
+create or replace function public.rolls_stamp()
+returns trigger language plpgsql as $$
+begin
+  if tg_op = 'INSERT' then new.created_at := now(); end if;
+  return new;
+end $$;
+drop trigger if exists rolls_stamp on public.rolls;
+create trigger rolls_stamp before insert on public.rolls
+  for each row execute function public.rolls_stamp();
+
+-- Safe gmrev handling: a poisoned non-integer gmrev can no longer break edits.
+create or replace function public.gmrev_of(d jsonb)
+returns integer language sql immutable as $$
+  select case when (d->>'gmrev') ~ '^[0-9]{1,9}$' then (d->>'gmrev')::int else 0 end
+$$;
+create or replace function public.keep_gm_changes()
+returns trigger language plpgsql as $$
+begin
+  if public.gmrev_of(old.data) > public.gmrev_of(new.data) then
+    new.data := new.data || jsonb_build_object(
+      'fp', old.data->'fp', 'stress', old.data->'stress', 'cq', old.data->'cq', 'gmrev', old.data->'gmrev');
+  end if;
+  return new;
+end $$;
+-- gm_set_play: validate fp numeric, cap stress/cq size, allow confAt, safe gmrev.
+create or replace function public.gm_set_play(p_char uuid, p_patch jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare c characters; v jsonb := '{}'::jsonb; out jsonb;
+begin
+  select * into c from characters where id = p_char;
+  if not found or c.campaign_id is null or not is_campaign_gm(c.campaign_id) then
+    raise exception 'That character isn''t in a campaign you run';
+  end if;
+  if (p_patch->>'fp') ~ '^-?[0-9]{1,3}$' then
+    v := v || jsonb_build_object('fp', greatest(0, least(99, (p_patch->>'fp')::int)));
+  end if;
+  if jsonb_typeof(p_patch->'stress') = 'object' and pg_column_size(p_patch->'stress') <= 4096 then
+    v := v || jsonb_build_object('stress', p_patch->'stress');
+  end if;
+  if jsonb_typeof(p_patch->'cq') = 'object' and pg_column_size(p_patch->'cq') <= 8192 then
+    v := v || jsonb_build_object('cq', p_patch->'cq');
+  end if;
+  if (p_patch->>'confAt') ~ '^[0-9]{1,15}$' then
+    v := v || jsonb_build_object('confAt', (p_patch->>'confAt')::bigint);
+  end if;
+  update characters
+     set data = data || v || jsonb_build_object('gmrev', public.gmrev_of(data) + 1),
+         updated_at = now()
+   where id = p_char returning data into out;
+  return out;
+end $$;
+revoke execute on function public.gm_set_play(uuid, jsonb) from public, anon;
+grant  execute on function public.gm_set_play(uuid, jsonb) to authenticated;
+
+-- Join codes: CSPRNG generation + GM rotation (removing a player + rotating
+-- the code makes removal effective; the old code stops working).
+create or replace function public.new_join_code()
+returns text language plpgsql volatile as $$
+declare v_alpha text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; v_code text;
+begin
+  loop
+    v_code := '';
+    for i in 1..6 loop
+      v_code := v_code || substr(v_alpha, 1 + (get_byte(gen_random_bytes(1),0) % length(v_alpha)), 1);
+    end loop;
+    exit when not exists (select 1 from campaigns where code = v_code);
+  end loop;
+  return v_code;
+end $$;
+create or replace function public.create_campaign(p_name text)
+returns json language plpgsql security definer set search_path = public as $$
+declare v_id uuid; v_name text := trim(coalesce(p_name, '')); v_code text;
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  if v_name = '' then raise exception 'Give the campaign a name'; end if;
+  v_code := public.new_join_code();
+  insert into campaigns (name, code, gm_id) values (left(v_name, 80), v_code, auth.uid()) returning id into v_id;
+  insert into campaign_members (campaign_id, user_id, role) values (v_id, auth.uid(), 'gm');
+  return json_build_object('id', v_id, 'name', left(v_name, 80), 'code', v_code, 'role', 'gm');
+end $$;
+create or replace function public.rotate_campaign_code(p_campaign uuid)
+returns text language plpgsql security definer set search_path = public as $$
+declare v_code text;
+begin
+  if not is_campaign_gm(p_campaign) then raise exception 'Only the GM can rotate the join code'; end if;
+  v_code := public.new_join_code();
+  update campaigns set code = v_code where id = p_campaign;
+  return v_code;
+end $$;
+revoke execute on function public.create_campaign(text) from public, anon;
+revoke execute on function public.rotate_campaign_code(uuid) from public, anon;
+grant  execute on function public.create_campaign(text) to authenticated;
+grant  execute on function public.rotate_campaign_code(uuid) to authenticated;
