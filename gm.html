@@ -543,6 +543,55 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
 @media (max-width:420px){.dl{grid-template-columns:minmax(0,1fr) auto}.dld{grid-column:1/-1;order:3}}
 @media(max-width:700px){select,input,textarea{font-size:16px}.sb{min-height:40px}}
 .rwarn{color:var(--warn);font-weight:600}
+.nbud{display:block;margin:-2px 0 8px;font-size:13px;line-height:1.4;color:var(--mute)}.nbud.w{color:var(--warn)}
+.nst,.nex{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;background:var(--bg)}
+.nst .nrow:first-child input{font-weight:600}
+.nst>textarea{display:block;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:6px 8px;font:16px/1.4 var(--sans);color:var(--ink);resize:none;outline:none}
+.nst>textarea:focus{border-color:var(--ember)}
+.sent{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px;line-height:1.5;margin-bottom:6px}
+.sent input,.sent select{flex:1 1 150px;min-width:0;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 8px;font:16px var(--sans);color:var(--ink);outline:none}
+.sent .nsk{flex:0 1 120px}.sent select{flex:0 1 auto}
+.sent input:focus,.sent select:focus{border-color:var(--ember)}
+.nck{display:flex;flex-wrap:wrap;gap:4px 14px}
+.nwrap{flex-wrap:wrap;align-items:flex-end}
+.ncomp{flex-wrap:wrap}.nct{flex:none;min-width:72px;font:600 12px var(--sans);color:var(--ember2);text-transform:uppercase;letter-spacing:.04em}
+.cxl{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cxl select{height:36px;max-width:100%;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 6px;font:15px var(--sans);color:var(--ink)}
+.cxl button,.cmv button{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:transparent;font:600 14px var(--sans);color:var(--ink)}
+.cxl button.on2{background:var(--emberbg);border-color:var(--ember);color:var(--ember2)}
+.cmv{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border:1px dashed var(--ember);border-radius:8px;font-size:14px}
+.cmv span{flex:1 1 140px;color:var(--ember2);font-weight:600}
+.ctrk{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ctrk>span{min-width:62px;font:600 12px var(--sans);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.cbx{flex-direction:column;align-items:flex-start;justify-content:flex-start}
+.cqc{display:flex;flex-wrap:wrap;gap:4px}.cqc span{padding:2px 8px;border:1px solid #7a3838;border-radius:12px;background:#3a1a1a;color:#ffc4c4;font-size:13px}
+.xch{margin:14px 0;display:grid;gap:10px;border-color:var(--ember)}
+.xh{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.xh>b{font:800 20px var(--cond);color:var(--ember2)}
+.xh select{height:38px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 6px;font:600 15px var(--sans);color:var(--ink)}
+.xh .x{margin-left:auto}.xht{max-width:240px}.xht button{height:38px;font-size:15px;padding:0 10px}
+.xsides{display:grid;gap:10px}
+@media (min-width:760px){.xsides{grid-template-columns:1fr 1fr}}
+.xs{display:grid;gap:6px;align-content:start;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.xl{font:700 13px var(--sans);color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.xs>select{height:38px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 6px;font:15px var(--sans);color:var(--ink);max-width:100%}
+.xr{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.xd .die{width:30px;height:30px;font-size:22px;border-radius:6px}
+.xor{font-size:13px;color:var(--mute)}
+.xr input{width:74px;height:38px;border:1px solid var(--line);border-radius:6px;background:var(--field);text-align:center;font:700 17px var(--cond);color:var(--ink)}
+.xt{margin-left:auto;display:flex;align-items:baseline;gap:4px;font-size:13px;color:var(--mute)}.xt b{font:800 26px/1 var(--cond);color:var(--ink)}
+.xm{margin:0;font-size:13px;color:var(--mute)}
+.xinv,.xwa,.xdiff{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.xinv span,.xwa span{font-size:13px;color:var(--mute)}
+.xinv button,.xwa button,.xdiff button,.xfa button{min-height:34px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);font:700 15px var(--cond);color:var(--ink)}
+.xinv button:disabled,.xfa button:disabled{opacity:.4}
+.xdiff b,.xwa b{min-width:28px;text-align:center;font:800 18px var(--cond)}
+.xfree{display:grid;gap:4px}.xfa{display:flex;align-items:center;gap:6px}
+.xfa>span{flex:1;min-width:0;font:600 14px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xfa i{font-style:normal;color:var(--ember2);letter-spacing:2px;font-size:11px;margin-left:4px}
+.xhit{margin-top:8px;display:grid;gap:8px}.xshr{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.xp{margin:0;font-size:15px;color:var(--ink)}
+.hopt{display:grid;gap:6px}.hopt button{min-height:40px;text-align:left;padding:6px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);font:600 15px var(--sans);color:var(--ink)}
+.hopt button.on{border:2px solid var(--ember);background:var(--emberbg);color:var(--ember2)}
+.hnames{display:grid;gap:6px}
+.xbtns{margin-top:8px}.xft{justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -583,6 +632,27 @@ const KIND={situation:'Situation',boost:'Boost',zone:'Zone'};
 const NPCK={nameless:'Nameless',supporting:'Supporting',main:'Main NPC'};
 const LEVEL={minor:'Minor',significant:'Significant',major:'Major'};
 const CATL={gear:'Gear',weapon:'Weapon / Armor',power:'Power',magic:'Magic',vehicle:'Vehicle',location:'Location',org:'Organization',ally:'Ally',custom:'Custom'};
+/* Extras and stunt templates: same presets as the player sheet (index.html) */
+const STYPES={bonus:'+2 bonus',action:'New action',exception:'Rules exception',free:'Freeform'};
+const COSTS={free:'Free',refresh:'Refresh',stunt:'Stunt slot',aspect:'Aspect slot',skill:'Skill slot',other:'Other'};
+const COMPK={aspect:'Aspect',skill:'Skill',stunt:'Stunt',acts:'Actions',stress:'Stress track',cq:'Consequence',rating:'Weapon / Armor',note:'Note'};
+const XDEF={acts:()=>({a:{o:false,c:false,a:false,d:false},s:''}),aspect:()=>({t:''}),skill:()=>({n:'',r:1}),stunt:()=>({t:''}),stress:()=>({n:'',b:[0,0,0]}),cq:()=>({v:2,t:''}),rating:()=>({kind:'Weapon',v:2}),note:()=>({t:''})};
+const mkComp=(k,o)=>({id:uid(),k,...XDEF[k](),...(o?JSON.parse(JSON.stringify(o)):{})});
+const XCATS={
+  gear:{l:'Gear',perm:'An aspect that explains why they have it',hint:'Gear mostly justifies what they can attempt. If it matters in play, give it an aspect or a stunt.',pre:[['aspect']]},
+  weapon:{l:'Weapon / Armor',perm:'An aspect, or the setting allows it',hint:'Weapon:N adds N shifts to a hit, even on a tie. Armor:N removes N shifts from hits they take; if that drops a hit to 0, the attacker gets a boost instead. The conflict tracker reads these ratings.',pre:[['rating',{kind:'Weapon',v:2}]]},
+  power:{l:'Power',perm:'An aspect that says where it comes from',hint:'Powers usually cost refresh. Build them from an aspect, a skill and a stunt or two.',pre:[['aspect'],['skill'],['stunt']],cost:['refresh',1]},
+  magic:{l:'Magic',perm:'An aspect that marks them as a practitioner',hint:'Magic usually rides on a skill, existing or custom, with stunts for signature tricks.',pre:[['skill'],['stunt']]},
+  vehicle:{l:'Vehicle',perm:'An aspect tying them to it',hint:'Give it aspects and its own stress track. Pilot it with Drive or a custom skill.',pre:[['aspect'],['stress',{n:'Hull',b:[0,0,0]}]]},
+  location:{l:'Location',perm:'An aspect that makes it theirs',hint:'A place they control: aspects they can invoke there, and sometimes a skill it lends them.',pre:[['aspect'],['aspect']]},
+  org:{l:'Organization',perm:'An aspect connecting them to it',hint:'Aspects for its reputation, skills for what it can do, stress for the pressure it can take.',pre:[['aspect'],['skill'],['stress']]},
+  ally:{l:'Ally',perm:'An aspect describing the bond',hint:'A companion: an aspect, a skill or two and a small stress track.',pre:[['aspect'],['skill'],['stress',{b:[0,0]}]]},
+  custom:{l:'Custom',perm:'What lets them have it',hint:'Extras can mix aspects, skills, stunts, stress tracks and consequences. Note what it costs.',pre:[]}};
+const newStunt=type=>({id:uid(),name:'',type,because:'',skill:'',action:type==='action'?'attack':'overcome',when:'',effect:'',text:'',once:type==='exception',fpc:false});
+const newExtra=cat=>{const d=XCATS[cat]||XCATS.custom;return{id:uid(),cat,name:'',perm:'',costT:d.cost?d.cost[0]:'free',costN:d.cost?d.cost[1]:1,costX:'',comps:d.pre.map(([k,o])=>mkComp(k,o))}};
+/* Stunt budgets by NPC type (Fate Core pp. 215-220): nameless none, supporting one; main NPCs are built like PCs (refresh math, floor 1). */
+const NPCB={nameless:0,supporting:1};
+const getPath=(o,path)=>path.split('.').reduce((a,k)=>a==null?a:a[k],o);
 const boxes=r=>r>=3?4:r>=1?3:2;
 const skillR=(d,n)=>{const s=(d.skills||[]).find(s=>s.n===n);return s?s.r:0};
 /* Same math as the player sheet. raw can be below 1 on a sheet saved before the floor was enforced (Fate Core p. 49). */
@@ -622,12 +692,41 @@ function armIt(k){arm=k;clearTimeout(armT);armT=setTimeout(()=>{if(arm===k){arm=
 const pcs=()=>PARTY.slice().sort((a,b)=>String(a.data.name||a.name||'').localeCompare(String(b.data.name||b.name||'')));
 const pname=id=>{const p=PROF[id];return p&&p.display_name||'A player'};
 const newG=()=>({pool:0,poolCarry:0,hideRolls:false,npcs:[],conflict:null,contest:null,challenge:null,log:[]});
+function fixStunt(x){
+  if(!isObj(x))return asStr(x,1000); // legacy NPC stunts are plain text and stay that way until the GM picks a template
+  return{id:asStr(x.id,80)||uid(),type:STYPES[x.type]?x.type:'free',name:asStr(x.name,200),because:asStr(x.because,500),skill:asStr(x.skill,80),action:ACTS.includes(x.action)?x.action:'overcome',when:asStr(x.when,500),effect:asStr(x.effect,1000),text:asStr(x.text,2000),once:!!x.once,fpc:!!x.fpc};
+}
+function fixExtra(e){
+  return{id:asStr(e.id,80)||uid(),cat:XCATS[e.cat]?e.cat:'custom',name:asStr(e.name,200),perm:asStr(e.perm,500),costT:COSTS[e.costT]?e.costT:'free',costN:asInt(e.costN,0,9,1),costX:asStr(e.costX,200),
+    comps:asArr(e.comps,40).filter(x=>COMPK[x.k]).map(x=>({id:asStr(x.id,80)||uid(),k:x.k,t:asStr(x.t,2000),n:asStr(x.n,200),r:asInt(x.r,0,8,1),v:asInt(x.v,1,8,2),kind:x.kind==='Armor'?'Armor':'Weapon',s:asStr(x.s,80),
+      a:isObj(x.a)?{o:!!x.a.o,c:!!x.a.c,a:!!x.a.a,d:!!x.a.d}:{o:false,c:false,a:false,d:false},b:Array.isArray(x.b)?x.b.slice(0,8).map(v=>v?1:0):[0,0,0]}))};
+}
+function npcMath(n){
+  const ex=n.extras||[],slots=ex.reduce((a,e)=>a+(e.costT==='stunt'?asInt(e.costN,0,9,0):0),0),xr=ex.reduce((a,e)=>a+(e.costT==='refresh'?asInt(e.costN,0,9,0):0),0),count=(n.stunts||[]).length+slots;
+  if(n.kind==='main'){const base=asInt(n.ref&&n.ref.base,1,12,3),free=asInt(n.ref&&n.ref.free,0,12,3),xs=Math.max(0,count-free);return{main:true,count,xs,xr,base,free,raw:base-xs-xr}}
+  const budget=NPCB[n.kind]||0,used=count+xr;return{main:false,count,xr,budget,used};
+}
+function npcBudget(n){
+  const m=npcMath(n);
+  if(m.main){const p=[String(m.base)];if(m.xs)p.push(`−${m.xs} stunt${m.xs>1?'s':''}`);if(m.xr)p.push(`−${m.xr} extras`);
+    return{w:m.raw<1,t:`Refresh ${p.length>1?p.join(' ')+' = ':''}${m.raw}${m.raw<1?` · over by ${1-m.raw}`:''}. Built like a player character: ${m.free} free stunt${m.free===1?'':'s'}, refresh can’t go below 1.`}}
+  return{w:m.used>m.budget,t:`${m.used} of ${m.budget} stunt${m.budget===1?'':'s'}${m.xr?' (an extra’s refresh counts as a stunt)':''}: the book’s budget for a ${NPCK[n.kind].toLowerCase()} NPC.${m.used>m.budget?' Over it: fine if you mean it, or make them a main NPC.':''}`};
+}
+function npcGuard(n,what,fn){
+  if(n.kind!=='main'){fn();return true}
+  const before=npcMath(n).raw,snap=JSON.stringify({stunts:n.stunts,extras:n.extras,ref:n.ref});fn();
+  const after=npcMath(n).raw;
+  if(after<1&&after<before){const o=JSON.parse(snap);n.stunts=o.stunts;n.extras=o.extras;n.ref=o.ref;toast(`${what} would take ${n.name||'this NPC'}’s refresh to ${after}. Main NPCs follow the player rule: refresh can’t go below 1 (Fate Core p. 49).`);return false}
+  return true;
+}
 function fixNpc(n){
   n=isObj(n)?n:{};const kind=NPCK[n.kind]?n.kind:'supporting';
   const out={id:asStr(n.id,80)||uid(),name:asStr(n.name,200),kind,q:['average','fair','good'].includes(n.q)?n.q:'fair',group:asInt(n.group,1,20,1),
     aspects:(Array.isArray(n.aspects)?n.aspects:[]).slice(0,10).map(x=>asStr(x,500)),
     skills:asArr(n.skills,40).map(x=>({n:asStr(x.n,80),r:asInt(x.r,0,8,1)})),
-    stunts:(Array.isArray(n.stunts)?n.stunts:[]).slice(0,20).map(x=>asStr(x,1000)),
+    stunts:(Array.isArray(n.stunts)?n.stunts:[]).slice(0,20).map(fixStunt),
+    extras:asArr(n.extras,30).map(fixExtra),
+    ref:{base:asInt(isObj(n.ref)?n.ref.base:3,1,12,3),free:asInt(isObj(n.ref)?n.ref.free:3,0,12,3)},
     stress:asArr(n.stress,6).map(t=>({n:asStr(t.n,80)||'Stress',b:Array.isArray(t.b)?t.b.slice(0,8).map(v=>v?1:0):[0,0]})),
     cq:asArr(n.cq,8).map(q=>({v:[2,4,6,8].includes(+q.v)?+q.v:2,t:asStr(q.t,200)})),
     notes:asStr(n.notes,20000)};
@@ -641,11 +740,21 @@ function fixNpc(n){
   }
   return out;
 }
+function fixSide(x){
+  if(!isObj(x))return null;const dice=v=>Array.isArray(v)?v.slice(0,4).map(n=>asInt(n,-1,1,0)):null;
+  return{ref:x.ref?asStr(x.ref,120):null,sk:asStr(x.sk,80),d:dice(x.d),man:x.man==null||x.man===''?null:asInt(x.man,-9,30,0),rid:asStr(x.rid,80),
+    mods:asArr(x.mods,30).map(m=>{const o={k:['fp','free','stunt'].includes(m.k)?m.k:'stunt',amt:asInt(m.amt,0,4,0),payer:asStr(m.payer,120),aid:asStr(m.aid,80),atext:asStr(m.atext,200),boost:!!m.boost};const pd=dice(m.prevD);if(pd)o.prevD=pd;return o})};
+}
+function fixX(x){
+  if(!isObj(x))return null;const a=fixSide(x.a);if(!a)return null;
+  return{act:XACTS.includes(x.act)?x.act:'attack',ht:x.ht==='mental'?'mental':'physical',a,b:fixSide(x.b)||{ref:null,sk:'',d:null,man:null,rid:'',mods:[]},
+    diff:asInt(x.diff,-4,14,2),wpn:asInt(x.wpn,0,4,0),arm:asInt(x.arm,0,4,0),move:x.move?asStr(x.move,80):null,sh:x.sh==null||x.sh===''?null:asInt(x.sh,0,40,0),lfb:!!x.lfb,aB:!!x.aB,bB:!!x.bB,adv:!!x.adv,applied:!!x.applied};
+}
 function fixG(g){
   g=isObj(g)?g:{};const d=newG();
   return{pool:asInt(g.pool,0,99,0),poolCarry:asInt(g.poolCarry,0,99,0),hideRolls:!!g.hideRolls,
     npcs:asArr(g.npcs,200).map(fixNpc),
-    conflict:isObj(g.conflict)&&Array.isArray(g.conflict.list)?{type:g.conflict.type==='mental'?'mental':'physical',round:asInt(g.conflict.round,1,999,1),turn:asInt(g.conflict.turn,0,99,0),list:asArr(g.conflict.list,60).map(x=>({ref:asStr(x.ref,120),out:!!x.out,con:!!x.con,cq0:Array.isArray(x.cq0)?x.cq0.slice(0,10):asInt(x.cq0,0,10,0)}))}:null,
+    conflict:isObj(g.conflict)&&Array.isArray(g.conflict.list)?{type:g.conflict.type==='mental'?'mental':'physical',round:asInt(g.conflict.round,1,999,1),turn:asInt(g.conflict.turn,0,99,0),list:asArr(g.conflict.list,60).map(x=>({ref:asStr(x.ref,120),out:!!x.out,con:!!x.con,cq0:Array.isArray(x.cq0)?x.cq0.slice(0,10):asInt(x.cq0,0,10,0),fd:!!x.fd,zone:asStr(x.zone,80),mv:asStr(x.mv,80)})),ex:fixX(g.conflict.ex)}:null,
     contest:isObj(g.contest)&&Array.isArray(g.contest.sides)?{name:asStr(g.contest.name,120),ex:asInt(g.contest.ex,1,999,1),twist:!!g.contest.twist,log:(Array.isArray(g.contest.log)?g.contest.log:[]).slice(-50).map(x=>asStr(x,500)),sides:asArr(g.contest.sides,20).map(x=>({id:asStr(x.id,80)||uid(),name:asStr(x.name,120),v:asInt(x.v,0,3,0),res:x.res==null?null:asInt(x.res,-9,20,0),r:x.r==null?null:asInt(x.r,-2,8,0)}))}:null,
     challenge:isObj(g.challenge)?{name:asStr(g.challenge.name,120),tasks:asArr(g.challenge.tasks,60).map(t=>({id:asStr(t.id,80)||uid(),t:asStr(t.t,200),s:asStr(t.s,80),d:t.d==null||t.d===''?null:asInt(t.d,-4,14,0),res:['fail','tie','succ','style'].includes(t.res)?t.res:''}))}:null,
     log:asArr(g.log,200).map(x=>({id:asStr(x.id,80)||uid(),at:asInt(x.at,0,9e15,Date.now()),title:asStr(x.title,200),body:asStr(x.body,50000)}))};
@@ -806,29 +915,73 @@ const NPC_HINT={nameless:'Quick opposition with one or two aspects and one share
   supporting:'A named face: high concept, trouble and another aspect or two, four or five skills in a column (one at each step below the top), one stunt, two stress tracks of two boxes (plus any bonus boxes from Physique or Will), a mild consequence and, if they’re tough, a moderate one.',
   main:'Built like a player character: full aspects, skills, stunts, stress and all three consequences.'};
 function newNpc(kind,q){
-  const n={id:uid(),name:'',kind,group:1,aspects:[],skills:[],stunts:[],stress:[],cq:[],notes:''};
+  const n={id:uid(),name:'',kind,group:1,aspects:[],skills:[],stunts:[],extras:[],ref:{base:3,free:3},stress:[],cq:[],notes:''};
   if(kind==='nameless'){n.q=q||'fair';
     if(n.q==='average'){n.aspects=[''];n.skills=[{n:'',r:1}];n.stress=[]}
     else if(n.q==='good'){n.aspects=['',''];n.skills=[{n:'',r:3},{n:'',r:2},{n:'',r:1}];n.stress=[{n:'Stress',b:[0,0]}]}
     else{n.aspects=[''];n.skills=[{n:'',r:2},{n:'',r:1}];n.stress=[{n:'Stress',b:[0]}]}}
-  if(kind==='supporting'){n.aspects=['','',''];n.skills=[{n:'',r:4},{n:'',r:3},{n:'',r:2},{n:'',r:1}];n.stunts=[''];n.stress=[{n:'Physical',b:[0,0]},{n:'Mental',b:[0,0]}];n.cq=[{v:2,t:''}]}
-  if(kind==='main'){n.aspects=['','','','',''];n.skills=[{n:'',r:4},{n:'',r:3},{n:'',r:3},{n:'',r:2},{n:'',r:2},{n:'',r:2},{n:'',r:1},{n:'',r:1},{n:'',r:1},{n:'',r:1}];n.stunts=['','',''];n.stress=[{n:'Physical',b:[0,0,0]},{n:'Mental',b:[0,0,0]}];n.cq=[{v:2,t:''},{v:4,t:''},{v:6,t:''}]}
+  if(kind==='supporting'){n.aspects=['','',''];n.skills=[{n:'',r:4},{n:'',r:3},{n:'',r:2},{n:'',r:1}];n.stunts=[newStunt('bonus')];n.stress=[{n:'Physical',b:[0,0]},{n:'Mental',b:[0,0]}];n.cq=[{v:2,t:''}]}
+  if(kind==='main'){n.aspects=['','','','',''];n.skills=[{n:'',r:4},{n:'',r:3},{n:'',r:3},{n:'',r:2},{n:'',r:2},{n:'',r:2},{n:'',r:1},{n:'',r:1},{n:'',r:1},{n:'',r:1}];n.stunts=[newStunt('bonus'),newStunt('bonus'),newStunt('bonus')];n.stress=[{n:'Physical',b:[0,0,0]},{n:'Mental',b:[0,0,0]}];n.cq=[{v:2,t:''},{v:4,t:''},{v:6,t:''}]}
   return n;
+}
+function npcStunt(n,s,j){
+  const id=esc(n.id),p=`stunts.${j}`,k=`n:${id}:t:${j}`,legacy=typeof s==='string';
+  const tsel=`<select data-npstype="${id}" data-j="${j}" aria-label="Stunt template">${Object.entries(STYPES).map(([v,l])=>`<option value="${v}"${(legacy?'free':s.type)===v?' selected':''}>${l}</option>`).join('')}</select>`;
+  const del=`<button class="x" data-act="npcDelItem" data-id="${id}" data-arr="stunts" data-j="${j}" aria-label="Remove stunt">×</button>`;
+  if(legacy)return`<div class="nst"><div class="nrow"><span class="chip">Freeform</span><span style="flex:1"></span>${tsel}${del}</div><textarea class="grow" rows="1" data-k="${k}" data-np="${id}" data-p="${p}" placeholder="Because…, +2 when…" aria-label="Stunt">${esc(s)}</textarea></div>`;
+  const inp=(f,ph)=>`<input data-k="${k}:${f}" data-np="${id}" data-p="${p}.${f}" value="${esc(s[f])}" placeholder="${ph}" aria-label="${ph}">`;
+  const sk=`<input class="nsk" data-k="${k}:skill" data-np="${id}" data-p="${p}.skill" value="${esc(s.skill)}" list="dlSkills" placeholder="skill" aria-label="Skill">`;
+  const ac=`<select data-np="${id}" data-p="${p}.action" aria-label="Action">${ACTS.map(a=>`<option${a===s.action?' selected':''}>${a}</option>`).join('')}</select>`;
+  let body;
+  if(s.type==='bonus')body=`<div class="sent">Because I ${inp('because','have or am something exceptional')}, I get <b>+2</b> when I use ${sk} to ${ac} when ${inp('when','a specific circumstance')}.</div>`;
+  else if(s.type==='action')body=`<div class="sent">Because I ${inp('because','have or am something exceptional')}, I can use ${sk} to ${ac} when ${inp('when','a specific circumstance')}.</div>`;
+  else if(s.type==='exception')body=`<div class="sent">Because I ${inp('because','have or am something exceptional')}, ${s.once?'once per session ':''}I can ${inp('effect','do something that bends the rules')}.</div>`;
+  else body=`<textarea class="grow" rows="1" data-k="${k}:text" data-np="${id}" data-p="${p}.text" placeholder="Write it your way" aria-label="Stunt">${esc(s.text)}</textarea>`;
+  return`<div class="nst"><div class="nrow">${inp('name','Stunt name')}${tsel}${del}</div>${body}<div class="nck"><label class="ck"><input type="checkbox" data-np="${id}" data-p="${p}.once"${s.once?' checked':''}> Once per session</label><label class="ck"><input type="checkbox" data-np="${id}" data-p="${p}.fpc"${s.fpc?' checked':''}> Costs a fate point</label></div></div>`;
+}
+function npcComp(n,x,i,j){
+  const id=esc(n.id),p=`extras.${i}.comps.${j}`,k=`n:${id}:x:${i}:${j}`;
+  const sel=(f,list,val,num)=>`<select data-np="${id}" data-p="${p}.${f}"${num?' data-num':''} aria-label="${COMPK[x.k]} ${f}">${list.map(([v,l])=>`<option value="${v}"${String(v)===String(val)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  const ta=ph=>`<textarea class="grow" rows="1" data-k="${k}" data-np="${id}" data-p="${p}.t" placeholder="${ph}">${esc(x.t)}</textarea>`;
+  let body='';
+  switch(x.k){
+    case'aspect':body=ta('An aspect it brings');break;
+    case'skill':body=`<input data-k="${k}:n" data-np="${id}" data-p="${p}.n" value="${esc(x.n)}" list="dlSkills" placeholder="Skill name">${sel('r',RATS.map(r=>[r,sg(r)]),x.r,1)}`;break;
+    case'stunt':body=ta('Because…, +2 when they use [skill] to [action] when…');break;
+    case'stress':body=`<input data-k="${k}:n" data-np="${id}" data-p="${p}.n" value="${esc(x.n)}" placeholder="Track name" style="flex:0 1 120px"><div class="sbs sm">${x.b.map((on,v)=>`<button class="sb sm${on?' on':''}" data-act="nxBox" data-id="${id}" data-i="${i}" data-j="${j}" data-v="${v}" aria-label="${v+1}-shift box"><b>${v+1}</b><span></span></button>`).join('')}</div><span class="pm"><button data-act="nxBoxes" data-id="${id}" data-i="${i}" data-j="${j}" data-d="-1" aria-label="Fewer boxes">−</button><button data-act="nxBoxes" data-id="${id}" data-i="${i}" data-j="${j}" data-d="1" aria-label="More boxes">+</button></span>`;break;
+    case'cq':body=`${sel('v',[[2,'2 · Mild'],[4,'4 · Moderate'],[6,'6 · Severe']],x.v,1)}<input data-k="${k}:t" data-np="${id}" data-p="${p}.t" value="${esc(x.t)}" placeholder="Unmarked">`;break;
+    case'rating':body=`${sel('kind',[['Weapon','Weapon'],['Armor','Armor']],x.kind)}<b>:</b>${sel('v',[[1,'1'],[2,'2'],[3,'3'],[4,'4']],x.v,1)}`;break;
+    case'note':body=ta('Anything else worth noting');break;
+    case'acts':body=`${[['o','Overcome'],['c','Create an advantage'],['a','Attack'],['d','Defend']].map(([a,l])=>`<label class="ck"><input type="checkbox" data-np="${id}" data-p="${p}.a.${a}"${x.a&&x.a[a]?' checked':''}> ${l}</label>`).join('')}<input data-k="${k}:s" data-np="${id}" data-p="${p}.s" value="${esc(x.s)}" list="dlSkills" placeholder="Rolls with (skill)" style="flex:1 1 140px">`;break;
+  }
+  return`<div class="nrow ncomp"><span class="nct">${x.k==='rating'?'Rating':COMPK[x.k]}</span>${body}<button class="x" data-act="nxDelComp" data-id="${id}" data-i="${i}" data-j="${j}" aria-label="Remove element">×</button></div>`;
+}
+function npcExtra(n,e,i){
+  const id=esc(n.id),p=`extras.${i}`,k=`n:${id}:x:${i}`,cat=XCATS[e.cat]||XCATS.custom,needN=['refresh','stunt','aspect','skill'].includes(e.costT);
+  return`<div class="nex">
+    <div class="nrow"><select data-np="${id}" data-p="${p}.cat" aria-label="Kind of extra">${Object.entries(XCATS).map(([v,c])=>`<option value="${v}"${v===e.cat?' selected':''}>${c.l}</option>`).join('')}</select><input data-k="${k}:name" data-np="${id}" data-p="${p}.name" value="${esc(e.name)}" placeholder="Name this extra" aria-label="Extra name"><button class="x" data-act="nxDel" data-id="${id}" data-i="${i}" aria-label="Remove extra">×</button></div>
+    <div class="nrow nwrap"><label class="mini perm"><span>Permission</span><input data-k="${k}:perm" data-np="${id}" data-p="${p}.perm" value="${esc(e.perm)}" placeholder="${esc(cat.perm)}"></label>
+      <div class="mini"><span>Cost</span><div class="costw"><select data-np="${id}" data-p="${p}.costT" aria-label="Cost type">${Object.entries(COSTS).map(([v,l])=>`<option value="${v}"${v===e.costT?' selected':''}>${l}</option>`).join('')}</select>${needN?`<input type="number" min="0" max="9" inputmode="numeric" data-k="${k}:costN" data-np="${id}" data-p="${p}.costN" data-num data-lo="0" data-hi="9" value="${asInt(e.costN,0,9,1)}" aria-label="Cost amount">`:''}${e.costT==='other'?`<input data-k="${k}:costX" data-np="${id}" data-p="${p}.costX" value="${esc(e.costX)}" placeholder="Describe" aria-label="Cost">`:''}</div></div></div>
+    <p class="hint" style="margin:0 0 6px">${cat.hint}</p>
+    ${e.comps.map((x,j)=>npcComp(n,x,i,j)).join('')}
+    <select class="addsel" data-npaddcomp="${id}" data-i="${i}" aria-label="Add an element to this extra"><option value="">+ Add element…</option>${Object.entries(COMPK).map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></div>`;
 }
 function npcCard(n){
   const id=esc(n.id),ok='npc:'+n.id,inC=G.conflict&&G.conflict.list.some(p=>p.ref==='npc:'+n.id);
   const box=(t,ti)=>`<div class="nrow"><input data-k="n:${id}:st:${ti}" data-np="${id}" data-p="stress.${ti}.n" value="${esc(t.n)}" placeholder="Track" style="flex:0 1 120px"><div class="sbs sm">${t.b.map((on,v)=>`<button class="sb sm${on?' on':''}" data-act="npcBox" data-id="${id}" data-t="${ti}" data-v="${v}" aria-label="${esc(t.n)} box ${v+1}"><b>${v+1}</b><span></span></button>`).join('')}</div><span class="pm"><button data-act="npcBoxes" data-id="${id}" data-t="${ti}" data-d="-1" aria-label="Fewer boxes">−</button><button data-act="npcBoxes" data-id="${id}" data-t="${ti}" data-d="1" aria-label="More boxes">+</button></span><button class="x" data-act="npcDelItem" data-id="${id}" data-arr="stress" data-j="${ti}" aria-label="Remove track">×</button></div>`;
-  const marked=n.stress.reduce((a,t)=>a+t.b.filter(Boolean).length,0),total=n.stress.reduce((a,t)=>a+t.b.length,0),cqs=n.cq.filter(q=>q.t).length;
+  const bud=npcBudget(n),marked=n.stress.reduce((a,t)=>a+t.b.filter(Boolean).length,0),total=n.stress.reduce((a,t)=>a+t.b.length,0),cqs=n.cq.filter(q=>q.t).length;
   return`<details class="card npc" data-ok="${esc(ok)}"${OPEN.has(ok)?' open':''}>
     <summary><b>${esc(n.name||'Unnamed NPC')}</b><span class="chip">${NPCK[n.kind]||'NPC'}${n.kind==='nameless'&&n.q?` · ${esc(n.q)}`:''}${n.kind==='nameless'&&n.group>1?` ×${asInt(n.group,1,20,1)}`:''}</span><span class="ss">${total?`stress ${marked}/${total}`:'no stress'}${cqs?` · ${cqs} cons.`:''}</span></summary>
     <div class="npcb">
       <div class="row2"><label class="mini" style="flex:1 1 180px"><span>Name</span><input data-k="n:${id}:name" data-np="${id}" data-p="name" value="${esc(n.name)}"></label>
         <label class="mini"><span>Type</span><select data-np="${id}" data-p="kind" data-rr>${Object.entries(NPCK).map(([k,l])=>`<option value="${k}"${k===n.kind?' selected':''}>${l}</option>`).join('')}</select></label>
-        ${n.kind==='nameless'?`<label class="mini"><span>Group size</span><input type="number" min="1" max="20" inputmode="numeric" data-np="${id}" data-p="group" data-num value="${asInt(n.group,1,20,1)}" style="width:80px"></label>`:''}</div>
+        ${n.kind==='nameless'?`<label class="mini"><span>Group size</span><input type="number" min="1" max="20" inputmode="numeric" data-np="${id}" data-p="group" data-num value="${asInt(n.group,1,20,1)}" style="width:80px"></label>`:''}
+        ${n.kind==='main'?`<label class="mini"><span>Base refresh</span><input type="number" min="1" max="12" inputmode="numeric" data-k="n:${id}:rb" data-np="${id}" data-p="ref.base" data-num data-lo="1" data-hi="12" value="${asInt(n.ref&&n.ref.base,1,12,3)}" style="width:80px"></label><label class="mini"><span>Free stunts</span><input type="number" min="0" max="12" inputmode="numeric" data-k="n:${id}:rf" data-np="${id}" data-p="ref.free" data-num data-lo="0" data-hi="12" value="${asInt(n.ref&&n.ref.free,0,12,3)}" style="width:80px"></label>`:''}</div>
       <p class="hint" style="margin:0">${NPC_HINT[n.kind]||''}${n.kind==='nameless'&&n.group>1?` Acting together, each extra member who can help (Average or better at the task) adds +1 (teamwork, p.174) — rolls and turn order here include it.`:''}</p>
       <div class="nsec"><b>Aspects</b>${n.aspects.map((t,j)=>`<div class="nrow"><input data-k="n:${id}:a:${j}" data-np="${id}" data-p="aspects.${j}" value="${esc(t)}" placeholder="${j===0?'High concept':'Aspect'}"><button class="x" data-act="npcDelItem" data-id="${id}" data-arr="aspects" data-j="${j}" aria-label="Remove aspect">×</button></div>`).join('')}<button class="add" data-act="npcAddItem" data-id="${id}" data-arr="aspects">+ Aspect</button></div>
       <div class="nsec"><b>Skills</b>${n.skills.map((s,j)=>`<div class="nrow"><input data-k="n:${id}:s:${j}" data-np="${id}" data-p="skills.${j}.n" value="${esc(s.n)}" list="dlSkills" placeholder="Skill"><select data-np="${id}" data-p="skills.${j}.r" data-num aria-label="Rating">${RATS.map(r=>`<option value="${r}"${r===s.r?' selected':''}>${sg(r)}</option>`).join('')}</select><button class="rollb" data-act="npcRoll" data-id="${id}" data-j="${j}">Roll</button><button class="x" data-act="npcDelItem" data-id="${id}" data-arr="skills" data-j="${j}" aria-label="Remove skill">×</button></div>`).join('')}<button class="add" data-act="npcAddItem" data-id="${id}" data-arr="skills">+ Skill</button></div>
-      <div class="nsec"><b>Stunts</b>${n.stunts.map((t,j)=>`<div class="nrow"><textarea class="grow" rows="1" data-k="n:${id}:t:${j}" data-np="${id}" data-p="stunts.${j}" placeholder="Because…, +2 when…">${esc(t)}</textarea><button class="x" data-act="npcDelItem" data-id="${id}" data-arr="stunts" data-j="${j}" aria-label="Remove stunt">×</button></div>`).join('')}<button class="add" data-act="npcAddItem" data-id="${id}" data-arr="stunts">+ Stunt</button></div>
+      <div class="nsec"><b>Stunts</b><span class="nbud${bud.w?' w':''}">${esc(bud.t)}</span>${n.stunts.map((t,j)=>npcStunt(n,t,j)).join('')}<div class="adds" style="margin:0"><span>Add stunt</span>${Object.entries(STYPES).map(([k,l])=>`<button class="add" data-act="npcAddStunt" data-id="${id}" data-k="${k}">${l}</button>`).join('')}</div></div>
+      <div class="nsec"><b>Extras</b>${(n.extras||[]).map((e,i)=>npcExtra(n,e,i)).join('')||'<p class="hint" style="margin:0 0 6px">Gear, weapons and armor, powers, magic, vehicles, places, groups and allies.</p>'}<div class="adds" style="margin:0"><span>Add extra</span>${Object.entries(XCATS).map(([k,c])=>`<button class="add" data-act="nxAdd" data-id="${id}" data-k="${k}">${c.l}</button>`).join('')}</div></div>
       <div class="nsec"><b>Stress</b>${n.stress.map(box).join('')}<button class="add" data-act="npcAddItem" data-id="${id}" data-arr="stress">+ Track</button></div>
       <div class="nsec"><b>Consequences</b>${n.cq.map((q,j)=>`<div class="nrow"><select data-np="${id}" data-p="cq.${j}.v" data-num aria-label="Size">${[2,4,6,8].map(v=>`<option value="${v}"${v===q.v?' selected':''}>${v} · ${v===2?'Mild':v===4?'Moderate':v===6?'Severe':'Extreme'}</option>`).join('')}</select><input data-k="n:${id}:c:${j}" data-np="${id}" data-p="cq.${j}.t" value="${esc(q.t)}" placeholder="Unmarked"><button class="x" data-act="npcDelItem" data-id="${id}" data-arr="cq" data-j="${j}" aria-label="Remove consequence">×</button></div>`).join('')}<button class="add" data-act="npcAddItem" data-id="${id}" data-arr="cq">+ Consequence</button></div>
       <label class="fld"><span class="lbl">Notes</span><textarea class="grow" rows="2" data-k="n:${id}:notes" data-np="${id}" data-p="notes">${esc(n.notes)}</textarea></label>
@@ -854,6 +1007,155 @@ const initKey=(w,t)=>TIE[t].map(s=>rOf(w,s));
 function npcTrack(n,t){if(!n.stress.length)return -1;const i=n.stress.findIndex(x=>/mental/i.test(x.n));if(t==='mental')return i>=0?i:0;const j=n.stress.findIndex(x=>!/mental/i.test(x.n));return j>=0?j:0}
 function snapRef(ref){const w=who(ref);if(!w)return null;return w.kind==='pc'?Object.keys(w.d.cq||{}).filter(k=>w.d.cq[k]&&w.d.cq[k].t):w.n.cq.filter(q=>q.t).length}
 function newConsOf(p){const w=who(p.ref);if(!w)return 0;if(w.kind==='pc'){const before=p.cq0||[];return Object.keys(w.d.cq||{}).filter(k=>w.d.cq[k]&&w.d.cq[k].t&&!before.includes(k)).length}return Math.max(0,w.n.cq.filter(q=>q.t).length-(p.cq0||0))}
+/* ---------- conflict exchanges: opposed rolls inside the tracker ---------- */
+const XACTS=['attack','create an advantage','overcome'];
+let XH={pick:-1,boost:''};
+function skillsOf(w){
+  if(!w)return[];const base=w.kind==='pc'?(w.d.skills||[]):w.n.skills,ex=(w.kind==='pc'?w.d.extras:w.n.extras)||[],out=[],seen=new Set();
+  const add=(n,r)=>{n=String(n||'').trim();if(n&&!seen.has(n.toLowerCase())){seen.add(n.toLowerCase());out.push({n,r:asInt(r,0,8,0)})}};
+  base.forEach(x=>add(x.n,x.r));ex.forEach(e=>(e.comps||[]).forEach(k=>{if(k.k==='skill')add(k.n,k.r)}));
+  return out.sort((a,b)=>b.r-a.r||a.n.localeCompare(b.n));
+}
+const skR=(w,sk)=>{if(!w||!sk)return 0;const x=skillsOf(w).find(y=>y.n.toLowerCase()===String(sk).toLowerCase());return x?x.r:0};
+function ratingOf(w,kind){const ex=(w?(w.kind==='pc'?w.d.extras:w.n.extras):null)||[];let m=0;ex.forEach(e=>(e.comps||[]).forEach(k=>{if(k.k==='rating'&&k.kind===kind)m=Math.max(m,asInt(k.v,0,4,0))}));return m}
+const mobOf=w=>w&&w.kind==='npc'&&w.n.kind==='nameless'?Math.max(0,asInt(w.n.group,1,20,1)-1):0;
+const fdOn=ref=>{const c=G&&G.conflict,p=c&&ref&&c.list.find(x=>x.ref===ref);return!!(p&&p.fd)};
+function defSkill(w,act,ht,side,vs){
+  const list=skillsOf(w),pick=(...ns)=>{let best='',br=-1;ns.forEach(n=>{const x=list.find(y=>y.n.toLowerCase()===n.toLowerCase());if(x&&x.r>br){br=x.r;best=x.n}});return best};
+  if(side==='a')return act==='attack'?(ht==='mental'?pick('Provoke'):pick('Fight','Shoot')):act==='overcome'?pick('Athletics'):'';
+  return ht==='mental'?pick('Will'):String(vs||'').toLowerCase()==='fight'?pick('Fight','Athletics'):(pick('Athletics')||pick('Fight'));
+}
+const blankSide=ref=>({ref:ref||null,sk:'',d:null,man:null,rid:'',mods:[]});
+const sideBase=S=>{const w=S.ref?who(S.ref):null;return skR(w,S.sk)+mobOf(w)};
+function sideTot(X,s){
+  const S=X[s];if(s==='b'&&!S.ref)return X.diff;
+  const fd=s==='b'&&fdOn(S.ref)?2:0,mods=S.mods.reduce((a,m)=>a+m.amt,0);
+  if(S.man!=null)return S.man+mods+fd;if(!S.d)return null;
+  return sideBase(S)+S.d.reduce((a,v)=>a+v,0)+mods+fd;
+}
+function xResult(X){
+  const A=sideTot(X,'a'),B=sideTot(X,'b');if(A==null||B==null)return null;
+  const raw=A-B,k=outKey(raw),aw=who(X.a.ref),bw=X.b.ref?who(X.b.ref):null,an=aw?aw.name:'The attacker',bn=bw?bw.name:'the opposition';
+  const r={raw,k,hit:0,aBoost:false,bBoost:false,adv:0,move:false,text:''};
+  if(X.act==='attack'){
+    let sh=raw;if(raw>=0&&X.wpn)sh=raw+X.wpn;
+    if(raw<0){r.text=`No harm done.${raw<=-3&&bw?` ${bn} defends with style and gets a boost.`:''}`;r.bBoost=raw<=-3&&!!bw}
+    else if(sh>0&&X.arm&&sh-X.arm<=0){r.text=`Armor:${X.arm} soaks the whole hit. ${an} gets a boost instead.`;r.aBoost=true}
+    else if(sh<=0){r.text=`Tie: no harm, but ${an} gets a boost.`;r.aBoost=true}
+    else{if(X.arm)sh-=X.arm;r.hit=sh;r.text=`${an} hits ${bn} for ${sh} shift${sh>1?'s':''}${X.wpn&&raw>=0?` (Weapon:${X.wpn} added${raw===0?': a tie still hurts':''})`:''}${X.arm?` (Armor:${X.arm} taken off)`:''}.${raw>=3?' Success with style: they can take one shift less to gain a boost.':''}`}
+  }else if(X.act==='create an advantage'){
+    if(raw<0){r.text=`No new aspect. (On an existing aspect, the other side gets a free invoke on it.)${raw<=-3&&bw?` ${bn} defends with style and gets a boost.`:''}`;r.bBoost=raw<=-3&&!!bw}
+    else if(raw===0){r.text=`Tie: ${an} gets a boost instead of a new aspect (or one free invoke on an existing aspect).`;r.aBoost=true}
+    else{r.adv=raw>=3?2:1;r.text=`${an} creates the advantage with ${r.adv} free invoke${r.adv>1?'s':''}.`}
+  }else{
+    const mv=!!X.move;
+    if(raw<0){r.text=mv?`${an} can’t get through and stays put.`:`${an} fails, or succeeds at a serious cost.`;if(raw<=-3&&bw){r.bBoost=true;r.text+=` ${bn} opposes with style and gets a boost.`}}
+    else if(raw===0){r.text=mv?`${an} moves, but the opposition gets a boost (a temporary advantage).`:`${an} succeeds at a minor cost.`;r.move=mv;if(mv)r.bBoost=!!bw;else r.aBoost=false}
+    else if(raw<3){r.text=mv?`${an} moves without trouble.`:`${an} succeeds.`;r.move=mv}
+    else{r.text=mv?`${an} moves and gets a boost.`:`${an} succeeds with style and gets a boost.`;r.move=mv;r.aBoost=true}
+  }
+  return r;
+}
+const effHit=(X,r)=>X.sh!=null?X.sh:Math.max(0,r.hit-(X.lfb&&r.raw>=3?1:0));
+function absorbOpts(slots,free,n){
+  const maxBox=free.length?Math.max(...free):0,out=[];
+  const b0=free.find(v=>v>=n);if(b0)out.push({box:b0,cq:[]});
+  for(let m=1;m<(1<<slots.length);m++){const sub=slots.filter((_,i)=>m&(1<<i)),sum=sub.reduce((a,x)=>a+x.v,0);
+    if(sum>=n){if(sub.every(x=>sum-x.v<n))out.push({box:0,cq:sub})}
+    else{const bx=free.find(v=>v+sum>=n);if(bx&&sub.every(x=>sum-x.v+maxBox<n))out.push({box:bx,cq:sub})}}
+  const wt=o=>o.cq.length*100+o.cq.reduce((a,x)=>a+x.v,0)*2+o.box,seen=new Set();
+  return out.sort((a,b)=>wt(a)-wt(b)).filter(o=>{const key=o.box+':'+o.cq.map(x=>x.v).join(',');if(seen.has(key))return false;seen.add(key);return true}).slice(0,6);
+}
+const CQL={2:'Mild',4:'Moderate',6:'Severe',8:'Extreme'};
+function hitPlan(X,n){
+  const w=who(X.b.ref);if(!w)return null;const k=X.ht==='mental'?'m':'p';
+  if(w.kind==='pc'){const d=w.d,ss=d.ss||{p:'Physique',m:'Will'},st=(d.stress||{})[k]||[0,0,0,0],nb=boxes(skillR(d,ss[k])),free=[1,2,3,4].filter(v=>v<=nb&&!st[v-1]),cq=d.cq||{};
+    const slots=[{key:'mild',v:2,l:'Mild'},{key:'mod',v:4,l:'Moderate'},{key:'sev',v:6,l:'Severe'}];
+    if(k==='p'&&skillR(d,ss.p)>=5)slots.push({key:'xp',v:2,l:'Extra mild'});if(k==='m'&&skillR(d,ss.m)>=5)slots.push({key:'xm',v:2,l:'Extra mild'});
+    return{w,k,opts:absorbOpts(slots.filter(x=>!(cq[x.key]&&cq[x.key].t)),free,n)}}
+  const nn=w.n;if(nn.kind==='nameless')return{w,k,mob:true};
+  const ti=npcTrack(nn,X.ht),t=ti>=0?nn.stress[ti]:null,free=t?t.b.map((on,i)=>on?0:i+1).filter(Boolean):[];
+  return{w,k,ti,opts:absorbOpts(nn.cq.map((q,j)=>({key:j,v:q.v,l:CQL[q.v]||'Consequence'})).filter(x=>!nn.cq[x.key].t),free,n)};
+}
+/* Mobs (p. 216): shifts beyond what drops one member carry on to the next. */
+function mobHit(n,ht,sh){
+  const ti=npcTrack(n,ht),t=ti>=0?n.stress[ti]:null,grp=asInt(n.group,1,20,1);let rem=sh,out=0,box=0;
+  while(rem>0&&out<grp){const free=t?t.b.map((on,i)=>on?0:i+1).filter(Boolean):[];const b=free.find(v=>v>=rem);
+    if(b){t.b[b-1]=1;box=b;rem=0;break}
+    out++;rem-=(free.length?Math.max(...free):0)+1;if(t)t.b=t.b.map(()=>0)}
+  return{out,grp,box};
+}
+const hitLabel=o=>[o.box?`Stress box ${o.box}`:'',...o.cq.map(x=>`${x.l} consequence (${x.v})`)].filter(Boolean).join(' + ');
+const zones=()=>SCENE.filter(a=>a.kind==='zone');
+const zoneName=id=>{const z=SCENE.find(a=>a.id===id);return z?z.text:'(removed zone)'};
+function zoneDist(a,b){const zs=zones(),i=zs.findIndex(z=>z.id===a),j=zs.findIndex(z=>z.id===b);return i<0||j<0?1:Math.abs(i-j)}
+const XLT={};
+function logSide(X,s){
+  const S=X[s];if(!S||!S.ref||!S.d||!SB||!USER||!CID)return;const w=who(S.ref);if(!w)return;
+  const tot=sideTot(X,s),opp=s==='a'?sideTot(X,'b'):null,isNew=!S.rid;if(isNew)S.rid=cuid();
+  const row={id:S.rid,campaign_id:CID,user_id:USER.id,who:String(w.name).slice(0,120),label:`${S.sk||'Roll'}${s==='b'?' (defense)':X.act!=='attack'?` (${X.act})`:''}`.slice(0,200),
+    base:Math.max(-9,Math.min(20,sideBase(S)+(s==='b'&&fdOn(S.ref)?2:0))),dice:S.d.slice(),mods:S.mods.map(m=>({k:m.k,a:m.amt,r:!!m.prevD})).concat(opp!=null?[{k:'vs',a:opp,act:X.act}]:[]),
+    total:Math.max(-20,Math.min(40,tot)),gm:true,hidden:!!(G&&G.hideRolls)};
+  const i=ROLLS.findIndex(x=>x.id===row.id);if(i<0)ROLLS.unshift({...row,created_at:new Date().toISOString()});else Object.assign(ROLLS[i],row);
+  if(isNew){XLT[row.id]=SB.from('rolls').insert(row).then(r=>{if(r&&r.error)toast('Couldn’t log that roll: '+r.error.message)},()=>{})}
+  else{const pr=XLT[row.id]||Promise.resolve();clearTimeout(XLT['t'+row.id]);XLT['t'+row.id]=setTimeout(()=>pr.then(()=>SB.from('rolls').update({base:row.base,dice:row.dice,mods:row.mods,total:row.total}).eq('id',row.id)).then(()=>{},()=>{}),350)}
+}
+const logX=X=>{logSide(X,'a');logSide(X,'b')};
+function newX(aref,act){
+  const c=G.conflict,ai=c.list.findIndex(p=>p.ref===aref),aw=who(aref),opp=c.list.find((p,j)=>j!==ai&&!p.out&&who(p.ref)&&p.ref.split(':')[0]!==aref.split(':')[0])||c.list.find((p,j)=>j!==ai&&!p.out&&who(p.ref));
+  const X={act:act||'attack',ht:c.type,a:blankSide(aref),b:blankSide(act==='overcome'?null:(opp&&opp.ref)),diff:2,wpn:0,arm:0,move:null,sh:null,lfb:false,aB:false,bB:false,adv:false,applied:false};
+  X.a.sk=defSkill(aw,X.act,X.ht,'a');if(X.b.ref){const bw=who(X.b.ref);X.b.sk=defSkill(bw,X.act,X.ht,'b',X.a.sk);X.arm=ratingOf(bw,'Armor')}X.wpn=X.act==='attack'?ratingOf(aw,'Weapon'):0;
+  XH={pick:-1,boost:''};return X;
+}
+function xSideHTML(X,s){
+  const S=X[s],c=G.conflict,w=S.ref?who(S.ref):null,tot=sideTot(X,s);
+  const label=s==='a'?(X.act==='attack'?'Attacker':'Acting'):(X.act==='attack'?'Defender':'Opposition');
+  const opts=c.list.filter(p=>who(p.ref)).map(p=>`<option value="${esc(p.ref)}"${p.ref===S.ref?' selected':''}>${esc(who(p.ref).name)}${p.out?' (out)':''}</option>`).join('');
+  const sel=`<select data-xref="${s}" aria-label="${label}">${s==='b'?`<option value=""${S.ref?'':' selected'}>Passive difficulty</option>`:''}${opts}</select>`;
+  if(s==='b'&&!S.ref)return`<div class="xs"><span class="xl">${label}</span>${sel}<div class="xdiff"><button data-act="xDiff" data-d="-1" aria-label="Lower difficulty">−</button><b>${esc(lad(X.diff))}</b><button data-act="xDiff" data-d="1" aria-label="Higher difficulty">+</button></div></div>`;
+  if(!w)return`<div class="xs"><span class="xl">${label}</span>${sel}</div>`;
+  const sks=skillsOf(w),mob=mobOf(w),fd=s==='b'&&fdOn(S.ref),fp=w.kind==='pc'?asInt(w.d.fp,0,99,0):asInt(G.pool,0,99,0),free=SCENE.filter(a=>a.free_invokes>0);
+  const notes=[S.sk?`${esc(S.sk)} ${sg(skR(w,S.sk))}`:'no skill +0',mob?`mob +${mob}`:'',fd?'full defense +2':'',...S.mods.map(m=>m.k==='fp'?`invoked ${m.amt?'+2':'(reroll)'}`:m.k==='free'?`${m.boost?'boost':'free invoke'} “${esc(m.atext)}” ${m.amt?'+2':'(reroll)'}`:`stunt +${m.amt}`)].filter(Boolean);
+  return`<div class="xs"><span class="xl">${label}</span>${sel}<select data-xsk="${s}" aria-label="${label} skill"><option value="">No skill (+0)</option>${sks.map(x=>`<option value="${esc(x.n)}"${x.n===S.sk?' selected':''}>${esc(x.n)} ${sg(x.r)}</option>`).join('')}</select>
+    <div class="xr">${S.d?`<div class="dice xd">${S.d.map(v=>`<span class="die${v>0?' p':v<0?' m':''}">${v>0?'+':v<0?'−':''}</span>`).join('')}</div>${S.mods.length?'':`<button class="tbtn" data-act="xClear" data-s="${s}" title="Clear the dice">Clear</button>`}`:`<button class="btn" data-act="xRoll" data-s="${s}">Roll</button>`}<span class="xor">or</span><input data-xman="${s}" data-k="xman:${s}" type="number" inputmode="numeric" value="${S.man??''}" placeholder="result" aria-label="${label} result rolled elsewhere"><span class="xt">${tot==null?'—':`<b>${sg(tot)}</b>${esc(nm(tot))}`}</span></div>
+    <p class="xm">${notes.join(' · ')}</p>
+    <div class="xinv"><span>${fp} ${w.kind==='pc'?'FP':'GM FP'}</span><button data-act="xInv" data-s="${s}" data-k="fp" data-m="2"${fp>0?'':' disabled'}>FP +2</button><button data-act="xInv" data-s="${s}" data-k="fp" data-m="r"${fp>0&&S.d?'':' disabled'}>FP reroll</button><button data-act="xInv" data-s="${s}" data-k="stunt" data-m="2">Stunt +2</button>${S.mods.length?`<button data-act="xUndo" data-s="${s}">Undo</button>`:''}</div>
+    ${free.length?`<div class="xfree">${free.map(a=>`<span class="xfa"><span title="${esc(a.text)}">${a.kind==='boost'?'Boost: ':''}${esc(a.text)}<i>${pips(a.free_invokes)}</i></span><button data-act="xInv" data-s="${s}" data-k="free" data-id="${esc(a.id)}" data-m="2">+2</button><button data-act="xInv" data-s="${s}" data-k="free" data-id="${esc(a.id)}" data-m="r"${S.d?'':' disabled'}>Reroll</button></span>`).join('')}</div>`:''}
+  </div>`;
+}
+function xOutHTML(X,r){
+  const aw=who(X.a.ref),bw=X.b.ref?who(X.b.ref):null,c=G.conflict;let h='';
+  if(!X.applied&&X.act==='attack'&&r.hit>0&&bw){
+    const n=effHit(X,r),plan=hitPlan(X,n);
+    h+=`<div class="xhit"><div class="xshr"><label class="mini"><span>Shifts to apply</span><input data-xsh data-k="xsh" type="number" inputmode="numeric" min="0" value="${n}" style="width:80px"></label>${r.raw>=3?`<label class="ck"><input type="checkbox" data-xlfb${X.lfb?' checked':''}> One less, for a boost</label>`:''}<span class="hint" style="margin:0">${X.ht==='mental'?'Mental':'Physical'} stress</span></div>`;
+    if(n<1)h+='<p class="hint">Nothing to apply.</p>';
+    else if(plan.mob){const sim=JSON.parse(JSON.stringify(plan.w.n)),m=mobHit(sim,X.ht,n);h+=`<p class="xp">${m.out?`Takes out ${m.out} of ${m.grp}${m.out>=m.grp?': the whole group':''}${m.box?`, and the next one marks box ${m.box}`:''}.`:m.box?`Absorbed by stress box ${m.box}.`:'No effect.'}</p><button class="btn pri" data-act="xApply">Apply to ${esc(plan.w.name)}</button>`}
+    else if(plan.opts.length){h+=`<div class="hopt">${plan.opts.map((o,i)=>`<button class="${i===XH.pick?'on':''}" data-act="xPick" data-i="${i}">${esc(hitLabel(o))}</button>`).join('')}</div>`;const o=plan.opts[XH.pick];
+      if(o){if(o.cq.length)h+=`<div class="hnames">${o.cq.map(x=>`<label class="mini"><span>Name the ${x.l.toLowerCase()} consequence</span><input data-xcq="${esc(String(x.key))}" data-k="xcq:${esc(String(x.key))}" maxlength="120" placeholder="e.g. Singed Sleeve"></label>`).join('')}</div>`;h+=`<button class="btn pri" data-act="xApply">Apply</button>`}}
+    else h+=`<p class="xp">Nothing left can absorb ${n} shift${n>1?'s':''}: ${esc(plan.w.name)} is taken out${plan.w.kind==='pc'?' (unless they concede first, or take an extreme consequence on their own sheet)':''}.</p><button class="btn dng" data-act="xOut">Taken out</button>`;
+    h+='</div>';
+  }
+  const boostBtn=(who2,nm2,done)=>done?'':XH.boost===who2?`<form class="addc" data-form="xboost"><input id="xBoostName" data-k="xboost" maxlength="120" placeholder="Name ${esc(nm2)}’s boost"><button class="btn pri">Add boost</button></form>`:`<button class="btn" data-act="xBoost" data-k="${who2}">Boost for ${esc(nm2)}</button>`;
+  const btns=[];
+  if(r.aBoost||(X.act==='attack'&&X.lfb&&r.raw>=3))btns.push(boostBtn('a',aw?aw.name:'them',X.aB));
+  if(r.bBoost&&bw)btns.push(boostBtn('b',bw.name,X.bB));
+  if(r.adv&&!X.adv)btns.push(`<form class="addc" data-form="xadv"><input id="xAdvName" data-k="xadv" maxlength="200" placeholder="Name the new aspect"><button class="btn pri">Add (${r.adv} free)</button></form>${SCENE.filter(a=>a.kind!=='boost').map(a=>`<button class="btn" data-act="xAdvOn" data-id="${esc(a.id)}" data-n="${r.adv}">+${r.adv} on “${esc(a.text)}”</button>`).join('')}`);
+  if(r.move&&!X.applied){const p=c.list.find(x=>x.ref===X.a.ref);if(p)btns.push(`<button class="btn pri" data-act="xMove">Move ${esc(aw?aw.name:'them')} to ${esc(zoneName(X.move))}</button>`)}
+  if(btns.filter(Boolean).length)h+=`<div class="btns xbtns">${btns.join('')}</div>`;
+  if(X.applied)h+='<p class="hint" style="margin:6px 0 0">Applied. Tap Done when the exchange is resolved.</p>';
+  return`<div class="rout ${r.k}"><b>${OUTN[r.k][0].toUpperCase()+OUTN[r.k].slice(1)}${r.raw?` by ${Math.abs(r.raw)}`:''}</b><p>${esc(r.text)}</p>${h}</div>`;
+}
+function xHTML(){
+  const X=G.conflict&&G.conflict.ex;if(!X)return'';const r=xResult(X),aw=who(X.a.ref);
+  return`<section class="card xch" id="xch">
+    <div class="xh"><b>Exchange</b><select data-xact aria-label="Action">${XACTS.map(a=>`<option${a===X.act?' selected':''}>${a}</option>`).join('')}</select>${X.act==='attack'?`<span class="ctype xht" role="group" aria-label="Kind of harm"><button data-act="xHt" data-k="physical" aria-pressed="${X.ht==='physical'}">Physical</button><button data-act="xHt" data-k="mental" aria-pressed="${X.ht==='mental'}">Mental</button></span>`:''}<button class="x" data-act="xDone" aria-label="Close exchange">×</button></div>
+    ${X.move?`<p class="hint" style="margin:0">Moving ${esc(aw?aw.name:'')} to ${esc(zoneName(X.move))}: overcome with Athletics against a difficulty you set (the number of zones, or what’s in the way), or against someone blocking the path.</p>`:''}
+    <div class="xsides">${xSideHTML(X,'a')}${xSideHTML(X,'b')}</div>
+    ${X.act==='attack'?`<div class="xwa"><span>Weapon</span><button data-act="xW" data-d="-1" aria-label="Lower weapon rating">−</button><b>${X.wpn}</b><button data-act="xW" data-d="1" aria-label="Raise weapon rating">+</button><span>Armor</span><button data-act="xA" data-d="-1" aria-label="Lower armor rating">−</button><b>${X.arm}</b><button data-act="xA" data-d="1" aria-label="Raise armor rating">+</button></div>`:''}
+    ${r?xOutHTML(X,r):'<p class="hint">Roll both sides, or type in a result a player rolled on their own sheet.</p>'}
+    <div class="btns xft"><button class="btn" data-act="xDone">Done</button><button class="btn pri" data-act="xDoneNext">Done · next turn</button></div></section>`;
+}
+function nextTurn(){const c=G.conflict,n=c.list.length;if(!n)return;let x=c.turn,wrap=false;for(let k=0;k<n;k++){x++;if(x>=n){x=0;wrap=true}if(!c.list[x].out)break}if(wrap)c.round++;c.turn=x;c.list[x].fd=false}
 function conflictView(){
   const c=G.conflict;
   if(!c){
@@ -869,20 +1171,26 @@ function conflictView(){
   }
   const rows=c.list.map((p,i)=>{
     const w=who(p.ref);if(!w)return`<div class="crow out"><span class="cord">${i+1}</span><div class="cn"><b>Removed</b></div><div class="cbtn"><button data-act="cRemove" data-i="${i}" aria-label="Remove">×</button></div></div>`;
-    let bx='';
-    if(w.kind==='pc'){const k=c.type==='mental'?'m':'p',ss=w.d.ss||{p:'Physique',m:'Will'},n=boxes(skillR(w.d,ss[k])),st=(w.d.stress||{})[k]||[];
-      bx=[0,1,2,3].map(v=>`<button class="sb sm${st[v]?' on':''}${v>=n?' lock':''}" data-act="pcStress" data-id="${esc(w.id)}" data-k="${k}" data-v="${v}"${v>=n?' disabled':''} aria-label="Stress box ${v+1}"><b>${v+1}</b><span></span></button>`).join('');}
-    else{const ti=npcTrack(w.n,c.type);bx=ti<0?'<span class="hint" style="margin:0">No stress boxes</span>':w.n.stress[ti].b.map((on,v)=>`<button class="sb sm${on?' on':''}" data-act="npcBox" data-id="${esc(w.id)}" data-t="${ti}" data-v="${v}" aria-label="Stress box ${v+1}"><b>${v+1}</b><span></span></button>`).join('')}
-    const cons=w.kind==='pc'?Object.values(w.d.cq||{}).filter(q=>q&&q.t).length:w.n.cq.filter(q=>q.t).length;
+    let bx='',cqs=[];
+    if(w.kind==='pc'){const ss=w.d.ss||{p:'Physique',m:'Will'};
+      bx=['p','m'].map(k=>{const n=boxes(skillR(w.d,ss[k])),st=(w.d.stress||{})[k]||[];return`<div class="ctrk"><span>${k==='p'?'Physical':'Mental'}</span><div class="sbs sm">${[0,1,2,3].map(v=>`<button class="sb sm${st[v]?' on':''}${v>=n?' lock':''}" data-act="pcStress" data-id="${esc(w.id)}" data-k="${k}" data-v="${v}"${v>=n?' disabled':''} aria-label="${k==='p'?'Physical':'Mental'} stress box ${v+1}"><b>${v+1}</b><span></span></button>`).join('')}</div></div>`}).join('');
+      const L={mild:'Mild',mod:'Moderate',sev:'Severe',xp:'Mild',xm:'Mild',ext:'Extreme'};cqs=Object.entries(w.d.cq||{}).filter(([k,q])=>q&&q.t&&L[k]).map(([k,q])=>`${L[k]}: ${q.t}`)}
+    else{bx=w.n.stress.length?w.n.stress.map((t,ti)=>`<div class="ctrk"><span>${esc(t.n||'Stress')}</span><div class="sbs sm">${t.b.map((on,v)=>`<button class="sb sm${on?' on':''}" data-act="npcBox" data-id="${esc(w.id)}" data-t="${ti}" data-v="${v}" aria-label="${esc(t.n||'Stress')} box ${v+1}"><b>${v+1}</b><span></span></button>`).join('')}</div></div>`).join(''):'<span class="hint" style="margin:0">No stress boxes: any hit takes one out</span>';
+      cqs=w.n.cq.filter(q=>q.t).map(q=>`${CQL[q.v]||'Consequence'}: ${q.t}`)}
+    const cons=cqs.length,zs=zones(),zHere=p.zone&&zs.some(z=>z.id===p.zone),dist=p.mv&&zHere?zoneDist(p.zone,p.mv):0;
+    const zsel=zs.length?`<select data-czone="${i}" aria-label="Zone for ${esc(w.name)}">${zHere?'':'<option value="">Place in a zone…</option>'}${zs.map(z=>`<option value="${esc(z.id)}"${zHere&&z.id===p.zone?' selected':''}>${esc(z.text)}</option>`).join('')}</select>`:'';
+    const mvp=p.mv&&zHere?`<div class="cmv"><span>To ${esc(zoneName(p.mv))} · ${dist} zone${dist===1?'':'s'}</span>${dist<=1?`<button data-act="cMvFree" data-i="${i}" title="One zone is free on top of their action, if nothing is in the way">Free move</button>`:''}<button data-act="cMvRoll" data-i="${i}" title="More than one zone, or something in the way: overcome with Athletics as their action">Overcome</button><button data-act="cMvForce" data-i="${i}">Move anyway</button><button data-act="cMvCancel" data-i="${i}" aria-label="Cancel move">×</button></div>`:'';
     return`<div class="crow${i===c.turn?' cur':''}${p.out?' out':''}">
       <span class="cord">${i+1}</span>
       <div class="cn"><b>${esc(w.name)}</b><span>${w.kind==='pc'?'Player':'NPC'} · ${esc(w.sub)} · ${initSkill(c.type)} ${sg(initOf(w,c.type))}${cons?` · ${cons} consequence${cons>1?'s':''}`:''}</span></div>
       <div class="cbtn"><button data-act="cMove" data-i="${i}" data-d="-1" aria-label="Move up"${i?'':' disabled'}>↑</button><button data-act="cMove" data-i="${i}" data-d="1" aria-label="Move down"${i<c.list.length-1?'':' disabled'}>↓</button>${p.con?'<button class="on" disabled>Conceded</button>':`<button class="${p.out?'on':''}" data-act="cOut" data-i="${i}" aria-pressed="${p.out}">${p.out?'Taken out':'Take out'}</button><button data-act="cConcede" data-i="${i}" title="Gives 1 fate point plus 1 per consequence taken in this conflict">Concede</button>`}<button data-act="cRemove" data-i="${i}" aria-label="Remove from conflict">×</button></div>
-      <div class="cbx"><div class="sbs sm">${bx}</div></div></div>`;
+      <div class="cxl">${zsel}<button class="${p.fd?'on2':''}" data-act="cFd" data-i="${i}" aria-pressed="${!!p.fd}"${p.out?' disabled':''} title="Forgo their action: +2 to all defense rolls until their next turn">${p.fd?'Full defense +2':'Full defense'}</button><button data-act="xNew" data-i="${i}"${p.out?' disabled':''}>Act</button></div>${mvp}
+      <div class="cbx">${bx}${cqs.length?`<div class="cqc">${cqs.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div></div>`;
   }).join('');
   const absent=[...pcs().map(p=>['pc:'+p.id,p.data.name||p.name||'Character']),...G.npcs.map(n=>['npc:'+n.id,n.name||'Unnamed NPC'])].filter(([r])=>!c.list.some(p=>p.ref===r));
-  return`<div class="gmhead"><div><h1>${c.type==='mental'?'Mental':'Physical'} conflict</h1><p class="hint">Round ${c.round}. Stress shown is ${c.type==='mental'?'mental':'physical'}.</p></div>
-    <div class="cbar"><button class="btn pri" data-act="cNext">Next turn</button><button class="btn dng" data-act="cEnd">${arm==='cEnd'?'Tap again: end and clear stress':'End conflict'}</button></div></div>
+  return`<div class="gmhead"><div><h1>${c.type==='mental'?'Mental':'Physical'} conflict</h1><p class="hint">Round ${c.round}. Tap Act (or Roll an exchange) to resolve an attack, advantage or overcome with both sides’ rolls. Stress boxes and consequences stay hand-editable.${zones().length?'':' Add Zone aspects in the Scene tab to track where everyone is.'}</p></div>
+    <div class="cbar"><button class="btn" data-act="xNew">Roll an exchange</button><button class="btn pri" data-act="cNext">Next turn</button><button class="btn dng" data-act="cEnd">${arm==='cEnd'?'Tap again: end and clear stress':'End conflict'}</button></div></div>
+  ${xHTML()}
   <div class="clist">${rows||'<p class="empty">Nobody left in this conflict.</p>'}</div>
   ${absent.length?`<form class="addc" data-form="cAdd"><select id="cAddSel" aria-label="Add to conflict">${absent.map(([r,l])=>`<option value="${esc(r)}">${esc(l)}</option>`).join('')}</select><button class="btn">Add</button></form>`:''}
   <p class="hint">Stress clears when the conflict ends; consequences stay.</p>`;
@@ -1100,6 +1408,8 @@ function debounce(key,ms,fn){clearTimeout(typeT[key]);typeT[key]=setTimeout(fn,m
 document.addEventListener('input',e=>{
   const el=e.target;
   if(el.id==='rOpp'&&R){R.opp=el.value===''?null:Math.max(-4,Math.min(14,parseInt(el.value,10)||0));R.adding='';renderOut();recordRoll(false);return}
+  if(el.dataset&&el.dataset.xman!==undefined&&G.conflict&&G.conflict.ex){const X=G.conflict.ex,S=X[el.dataset.xman];S.man=el.value===''?null:asInt(el.value,-9,30,0);X.sh=null;XH.pick=-1;saveG();debounce('xman',350,()=>{logX(X);render()});return}
+  if(el.dataset&&el.dataset.xsh!==undefined&&G.conflict&&G.conflict.ex){const X=G.conflict.ex;X.sh=el.value===''?null:asInt(el.value,0,40,0);XH.pick=-1;saveG();debounce('xsh',350,render);return}
   if(el.dataset&&el.dataset.ctres!==undefined&&G.contest){const s=G.contest.sides[+el.dataset.ctres];s.res=el.value===''?null:parseInt(el.value,10);saveG();return}
   if(el.dataset&&el.dataset.ctenv!==undefined&&G.contest){G.contest.env=el.value===''?null:parseInt(el.value,10);saveG();return}
   if(el.dataset&&el.dataset.ctr!==undefined&&G.contest){const s=G.contest.sides[+el.dataset.ctr];s.r=el.value===''?null:parseInt(el.value,10);saveG();return}
@@ -1108,14 +1418,31 @@ document.addEventListener('input',e=>{
   if(el.id==='sceneName'){CAMP.scene_name=el.value;setSt('saving');const cid=CID,v=el.value;debounce('scene',600,async()=>{const r=await SB.from('campaigns').update({scene_name:v}).eq('id',cid);r.error?setSt('error',r.error.message):idle()});return}
   if(el.dataset.sa){const a=SCENE.find(x=>x.id===el.dataset.sa);if(!a)return;a.text=el.value;setSt('saving');const v=el.value.trim();if(!v)return;debounce('sa'+a.id,600,async()=>{const r=await SB.from('scene_aspects').update({text:v}).eq('id',a.id);r.error?setSt('error',r.error.message):idle()});return}
   if(el.dataset.cq){const ch=PARTY.find(c=>c.id===el.dataset.cq);if(!ch)return;const cq=JSON.parse(JSON.stringify(ch.data.cq||{})),k=el.dataset.slot;cq[k]={...(cq[k]||{rec:false}),t:el.value};if(el.value&&!cq[k].at)cq[k].at=Date.now();if(!el.value){cq[k].rec=false;cq[k].at=0}ch.data.cq=cq;setSt('saving');debounce('cq'+ch.id,700,()=>setPlay(ch.id,{cq:ch.data.cq}));return}
-  if(el.dataset.np&&el.tagName!=='SELECT'){const n=npcOf(el.dataset.np);if(!n)return;let v=el.value;if('num' in el.dataset){v=Math.max(1,Math.min(20,parseInt(v,10)||1))}setPath(n,el.dataset.p,v);saveG();if(el.dataset.p==='name'){const s=el.closest('details').querySelector('summary b');if(s)s.textContent=v||'Unnamed NPC'}return}
+  if(el.dataset.np&&el.tagName!=='SELECT'&&el.type!=='checkbox'){const n=npcOf(el.dataset.np);if(!n)return;let v=el.value;
+    if('num' in el.dataset){const lo=+(el.dataset.lo??1),hi=+(el.dataset.hi??20),x=parseInt(v,10);v=Math.max(lo,Math.min(hi,isNaN(x)?lo:x))}
+    if(/^(extras\.\d+\.costN|ref\.(base|free))$/.test(el.dataset.p)){const old=getPath(n,el.dataset.p);if(!npcGuard(n,'That change',()=>setPath(n,el.dataset.p,v))){el.value=old;return}saveG();debounce('npcm'+n.id,500,render);return}
+    setPath(n,el.dataset.p,v);saveG();if(el.dataset.p==='name'){const s=el.closest('details').querySelector('summary b');if(s)s.textContent=v||'Unnamed NPC'}return}
   if(el.dataset.log!==undefined){const x=G.log[+el.dataset.log];if(!x)return;x[el.dataset.p]=el.value;saveG();return}
 });
 document.addEventListener('change',e=>{
   const el=e.target;
   if(el.dataset&&el.dataset.ract!==undefined&&R){R.act=el.value;R.adding='';renderOut();recordRoll(false);return}
-  if(el.dataset.np&&el.tagName==='SELECT'){const n=npcOf(el.dataset.np);if(!n)return;setPath(n,el.dataset.p,'num' in el.dataset?parseInt(el.value,10):el.value);saveG();render();return}
+  if(el.dataset.npstype){const n=npcOf(el.dataset.npstype);if(!n)return;const j=+el.dataset.j,s0=n.stunts[j],t=el.value;
+    if(typeof s0==='string'){if(t!=='free')n.stunts[j]={...newStunt(t),text:s0}}
+    else{if(t==='free'&&!String(s0.text||'').trim()&&(s0.because||s0.when||s0.effect))s0.text=compose(s0);s0.type=t;if(t==='action'&&s0.action==='overcome')s0.action='attack'}
+    saveG();render();return}
+  if(el.dataset.npaddcomp){const n=npcOf(el.dataset.npaddcomp);if(!n||!el.value)return;const e=n.extras[+el.dataset.i];if(e){e.comps.push(mkComp(el.value));saveG()}render();return}
+  if(el.dataset.np&&el.type==='checkbox'){const n=npcOf(el.dataset.np);if(!n)return;setPath(n,el.dataset.p,el.checked);saveG();if(/\.once$/.test(el.dataset.p))render();return}
+  if(el.dataset.np&&el.tagName==='SELECT'){const n=npcOf(el.dataset.np);if(!n)return;const v='num' in el.dataset?parseInt(el.value,10):el.value;
+    if(/^extras\.\d+\.costT$/.test(el.dataset.p)){if(!npcGuard(n,'That cost',()=>setPath(n,el.dataset.p,v))){render();return}}else setPath(n,el.dataset.p,v);
+    saveG();render();return}
   if(el.dataset.hiderolls!==undefined){G.hideRolls=el.checked;saveG();return}
+  if(el.dataset.xact!==undefined&&G.conflict&&G.conflict.ex){const X=G.conflict.ex;X.act=XACTS.includes(el.value)?el.value:'attack';if(X.act!=='overcome')X.move=null;if(!X.a.d&&!X.a.mods.length)X.a.sk=defSkill(who(X.a.ref),X.act,X.ht,'a');X.wpn=X.act==='attack'?ratingOf(who(X.a.ref),'Weapon'):0;X.sh=null;XH.pick=-1;saveG();logX(X);render();return}
+  if(el.dataset.xref!==undefined&&G.conflict&&G.conflict.ex){const X=G.conflict.ex,s2=el.dataset.xref,S=X[s2];if(S.mods.length){toast('Undo the invokes on that side first');render();return}
+    const ref=el.value||null;X[s2]=blankSide(ref);if(ref)X[s2].sk=defSkill(who(ref),X.act,X.ht,s2,X.a.sk);if(s2==='a')X.wpn=X.act==='attack'?ratingOf(who(ref),'Weapon'):0;else X.arm=ref?ratingOf(who(ref),'Armor'):0;X.sh=null;XH.pick=-1;saveG();render();return}
+  if(el.dataset.xsk!==undefined&&G.conflict&&G.conflict.ex){const X=G.conflict.ex;X[el.dataset.xsk].sk=el.value;X.sh=null;saveG();logX(X);render();return}
+  if(el.dataset.xlfb!==undefined&&G.conflict&&G.conflict.ex){G.conflict.ex.lfb=el.checked;G.conflict.ex.sh=null;XH.pick=-1;saveG();render();return}
+  if(el.dataset.czone!==undefined&&G.conflict){const p=G.conflict.list[+el.dataset.czone],to=el.value;if(!p||!to)return;if(!p.zone||!zones().some(z=>z.id===p.zone)){p.zone=to;p.mv=''}else if(to!==p.zone)p.mv=to;saveG();render();return}
   if(el.dataset.cref){if(!CSEL)CSEL=new Set();el.checked?CSEL.add(el.dataset.cref):CSEL.delete(el.dataset.cref);return}
   if(el.dataset.np&&'num' in el.dataset)render();
 });
@@ -1133,6 +1460,12 @@ document.addEventListener('submit',async e=>{
   if(f==='ctTwist'){const t=$('#ctTwistText').value.trim();if(!t)return;const r=await SB.from('scene_aspects').insert({campaign_id:CID,text:t,kind:'situation',free_invokes:0,sort:SCENE.length}).select().single();
     if(r.error){toast(r.error.message);return}SCENE.push(r.data);G.contest.twist=false;saveG();render();toast('Twist added to the scene');return}
   if(f==='chStart'){const v=$('#chName').value.trim();G.challenge={name:v,tasks:[{id:uid(),t:'',s:'',d:null,res:''},{id:uid(),t:'',s:'',d:null,res:''},{id:uid(),t:'',s:'',d:null,res:''}]};saveG();render();return}
+  if(f==='xboost'){const X=G.conflict&&G.conflict.ex,t=$('#xBoostName').value.trim();if(!X||!t)return;const side=XH.boost;
+    const r=await SB.from('scene_aspects').insert({campaign_id:CID,text:t,kind:'boost',free_invokes:1,sort:SCENE.length}).select().single();if(r.error){toast(r.error.message);return}
+    SCENE.push(r.data);if(side==='a')X.aB=true;else X.bB=true;XH.boost='';saveG();render();toast(`Boost “${t}” is on the scene`);return}
+  if(f==='xadv'){const X=G.conflict&&G.conflict.ex,t=$('#xAdvName').value.trim();if(!X||!t)return;const rr=xResult(X);if(!rr||!rr.adv)return;
+    const r=await SB.from('scene_aspects').insert({campaign_id:CID,text:t,kind:'situation',free_invokes:rr.adv,sort:SCENE.length}).select().single();if(r.error){toast(r.error.message);return}
+    SCENE.push(r.data);X.adv=true;saveG();render();toast(`${t} is on the scene with ${rr.adv} free invoke${rr.adv>1?'s':''}`);return}
   if(f==='cAdd'){const ref=$('#cAddSel').value;if(ref&&G.conflict){G.conflict.list.push({ref,out:false,cq0:snapRef(ref)});saveG();render()}return}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){openDrawer(false);if(R){R=null;$('#roll').classList.remove('open')}}});
@@ -1181,6 +1514,14 @@ document.addEventListener('click',async e=>{
     /* npcs */
     case'npcAdd':{const n=newNpc(d.k,d.q);G.npcs.unshift(n);OPEN.add('npc:'+n.id);saveG();render();const f=document.querySelector(`[data-k="n:${n.id}:name"]`);if(f){f.scrollIntoView({block:'center'});f.focus({preventScroll:true})}break}
     case'npcAddItem':{const n=npcOf(d.id);if(!n)break;const add={aspects:'',skills:{n:'',r:1},stunts:'',stress:{n:'Stress',b:[0,0]},cq:{v:2,t:''}}[d.arr];n[d.arr].push(JSON.parse(JSON.stringify(add)));saveG();render();break}
+    case'npcAddStunt':{const n=npcOf(d.id);if(!n||!STYPES[d.k])break;if(!npcGuard(n,'Another stunt',()=>n.stunts.push(newStunt(d.k))))break;
+      const m=npcMath(n);if(!m.main&&m.used>m.budget)toast(`That’s over the book’s stunt budget for a ${NPCK[n.kind].toLowerCase()} NPC (${m.budget}).`);saveG();render();break}
+    case'nxAdd':{const n=npcOf(d.id);if(!n||!XCATS[d.k])break;n.extras=n.extras||[];if(!npcGuard(n,'This extra',()=>n.extras.push(newExtra(d.k))))break;
+      const m=npcMath(n);if(!m.main&&m.used>m.budget)toast(`That extra’s cost puts them over the book’s stunt budget for a ${NPCK[n.kind].toLowerCase()} NPC (${m.budget}).`);saveG();render();break}
+    case'nxDel':{const n=npcOf(d.id);if(!n)break;n.extras.splice(i,1);saveG();render();break}
+    case'nxDelComp':{const n=npcOf(d.id),e=n&&n.extras[i];if(!e)break;e.comps.splice(+d.j,1);saveG();render();break}
+    case'nxBox':{const n=npcOf(d.id),x=n&&n.extras[i]&&n.extras[i].comps[+d.j];if(!x)break;x.b[+d.v]=x.b[+d.v]?0:1;saveG();render();break}
+    case'nxBoxes':{const n=npcOf(d.id),x=n&&n.extras[i]&&n.extras[i].comps[+d.j];if(!x)break;const len=Math.max(1,Math.min(8,x.b.length+(+d.d)));x.b=x.b.slice(0,len);while(x.b.length<len)x.b.push(0);saveG();render();break}
     case'npcDelItem':{const n=npcOf(d.id);if(!n)break;n[d.arr].splice(+d.j,1);saveG();render();break}
     case'npcBox':{const n=npcOf(d.id);if(!n)break;const b=n.stress[+d.t].b;b[+d.v]=b[+d.v]?0:1;saveG();render();break}
     case'npcBoxes':{const n=npcOf(d.id);if(!n)break;const tr=n.stress[+d.t],len=Math.max(1,Math.min(8,tr.b.length+(+d.d)));tr.b=tr.b.slice(0,len);while(tr.b.length<len)tr.b.push(0);saveG();render();break}
@@ -1195,7 +1536,7 @@ document.addEventListener('click',async e=>{
     case'cStart':{const refs=[...(CSEL||[])].filter(r=>who(r));if(!refs.length){toast('Pick at least one participant');break}
       const list=refs.map(ref=>({ref,out:false,k:initKey(who(ref),CTYPE)})).sort((a,b)=>b.k[0]-a.k[0]||b.k[1]-a.k[1]||b.k[2]-a.k[2]).map(({ref,out})=>({ref,out,cq0:snapRef(ref)}));
       G.conflict={type:CTYPE,round:1,turn:0,list};CSEL=null;saveG();render();break}
-    case'cNext':{const c=G.conflict,n=c.list.length;if(!n)break;let x=c.turn,wrap=false;for(let k=0;k<n;k++){x++;if(x>=n){x=0;wrap=true}if(!c.list[x].out)break}if(wrap)c.round++;c.turn=x;saveG();render();break}
+    case'cNext':nextTurn();saveG();render();break;
     case'cMove':{const c=G.conflict,j=i+(+d.d);if(j<0||j>=c.list.length)break;const cur=c.list[c.turn];[c.list[i],c.list[j]]=[c.list[j],c.list[i]];c.turn=c.list.indexOf(cur);saveG();render();break}
     case'mode':MODE=d.k;try{localStorage.setItem('fategm-mode',MODE)}catch(err){}render();break;
     case'ropp':R.opp=Math.max(-4,Math.min(14,(R.opp==null?2:R.opp+(+d.d))));R.adding='';renderRoll(false);recordRoll(false);break;
@@ -1227,6 +1568,48 @@ document.addEventListener('click',async e=>{
       if(w.kind==='pc'){await setPlay(w.id,{fp:(w.d.fp||0)+gain});toast(`${w.name} conceded: +${gain} fate point${gain>1?'s':''}`)}
       else{G.poolCarry=(G.poolCarry||0)+gain;toast(`${w.name} conceded: +${gain} GM fate points next scene`)}
       saveG();render();break}
+    case'cFd':{const c=G.conflict,p=c.list[i];if(!p)break;p.fd=!p.fd;
+      if(p.fd&&i===c.turn){nextTurn();toast(`${(who(p.ref)||{}).name||'They'}: full defense, +2 to defense rolls until their next turn.`)}saveG();render();break}
+    case'cMvFree':case'cMvForce':{const p=G.conflict.list[i];if(!p||!p.mv)break;p.zone=p.mv;p.mv='';saveG();render();toast(d.act==='cMvFree'?'Moved one zone, free, on top of their action':'Moved');break}
+    case'cMvCancel':{const p=G.conflict.list[i];if(p){p.mv='';saveG();render()}break}
+    case'cMvRoll':{const c=G.conflict,p=c.list[i];if(!p||!p.mv)break;const X=newX(p.ref,'overcome');X.move=p.mv;X.diff=Math.max(1,zoneDist(p.zone,p.mv));X.a.sk=defSkill(who(p.ref),'overcome',c.type,'a');c.ex=X;saveG();render();{const el=$('#xch');if(el)el.scrollIntoView({block:'start',behavior:'smooth'})}break}
+    case'xNew':{const c=G.conflict;const j=d.i!=null&&d.i!==''?i:c.turn,p=c.list[j];if(!p||!who(p.ref)){toast('Pick someone who can act');break}
+      if(c.ex&&c.ex.applied===false&&(c.ex.a.d||c.ex.a.man!=null)&&c.ex.a.ref!==p.ref&&arm!=='xNew'){armIt('xNew');toast('An exchange is open. Tap Act again to replace it.');break}arm='';
+      c.ex=newX(p.ref,'attack');saveG();render();{const el=$('#xch');if(el)el.scrollIntoView({block:'start',behavior:'smooth'})}break}
+    case'xRoll':{const X=G.conflict.ex,S=X&&X[d.s];if(!S||!S.ref)break;S.d=rollD();S.rid='';saveG();logX(X);render();break}
+    case'xClear':{const X=G.conflict.ex,S=X&&X[d.s];if(!S||S.mods.length)break;S.d=null;S.rid='';saveG();render();break}
+    case'xDiff':{const X=G.conflict.ex;if(!X)break;X.diff=Math.max(-4,Math.min(14,X.diff+(+d.d)));saveG();logX(X);render();break}
+    case'xW':case'xA':{const X=G.conflict.ex;if(!X)break;const f=d.act==='xW'?'wpn':'arm';X[f]=Math.max(0,Math.min(4,X[f]+(+d.d)));X.sh=null;saveG();render();break}
+    case'xHt':{const X=G.conflict.ex;if(!X)break;X.ht=d.k==='mental'?'mental':'physical';X.a.sk=X.a.mods.length||X.a.d?X.a.sk:defSkill(who(X.a.ref),X.act,X.ht,'a');if(X.b.ref&&!X.b.d&&!X.b.mods.length)X.b.sk=defSkill(who(X.b.ref),X.act,X.ht,'b',X.a.sk);XH.pick=-1;X.sh=null;saveG();render();break}
+    case'xInv':{const X=G.conflict.ex,S=X&&X[d.s],w=S&&S.ref&&who(S.ref);if(!w)break;const re=d.m==='r';if(re&&!S.d){toast('Roll first to reroll');break}
+      const m={k:d.k,amt:re?0:2,payer:'',aid:'',atext:'',boost:false};
+      if(d.k==='fp'){if(w.kind==='pc'){const fp=asInt(w.d.fp,0,99,0);if(fp<1){toast(`${w.name} has no fate points`);break}m.payer='pc:'+w.id;setPlay(w.id,{fp:fp-1})}else{if(G.pool<1){toast('No GM fate points left');break}G.pool--;m.payer='gm'}}
+      if(d.k==='free'){const a=SCENE.find(x=>x.id===d.id);if(!a||a.free_invokes<1)break;a.free_invokes--;m.aid=a.id;m.atext=a.text;m.boost=a.kind==='boost';const gone=a.kind==='boost'&&a.free_invokes<=0;if(gone)SCENE=SCENE.filter(x=>x!==a);
+        (gone?SB.from('scene_aspects').delete().eq('id',a.id):SB.from('scene_aspects').update({free_invokes:a.free_invokes}).eq('id',a.id)).then(r=>{if(r&&r.error)toast(r.error.message)},()=>{})}
+      if(re){m.prevD=S.d.slice();S.d=rollD()}
+      S.mods.push(m);X.sh=null;XH.pick=-1;saveG();logX(X);render();break}
+    case'xUndo':{const X=G.conflict.ex,S=X&&X[d.s],m=S&&S.mods.pop();if(!m)break;if(m.prevD)S.d=m.prevD;
+      if(m.k==='fp'){if(m.payer==='gm')G.pool++;else{const ch=PARTY.find(c=>'pc:'+c.id===m.payer);if(ch)setPlay(ch.id,{fp:asInt(ch.data.fp,0,99,0)+1})}}
+      if(m.k==='free'){const a=SCENE.find(x=>x.id===m.aid);if(a){a.free_invokes=Math.min(9,a.free_invokes+1);SB.from('scene_aspects').update({free_invokes:a.free_invokes}).eq('id',a.id).then(()=>{},()=>{})}
+        else{const r=await SB.from('scene_aspects').insert({campaign_id:CID,text:m.atext||'Boost',kind:m.boost?'boost':'situation',free_invokes:1,sort:SCENE.length}).select().single();if(!r.error&&r.data)SCENE.push(r.data)}}
+      X.sh=null;saveG();logX(X);render();break}
+    case'xPick':XH.pick=i;render();break;
+    case'xApply':{const c=G.conflict,X=c.ex,r=X&&xResult(X);if(!r)break;const n=effHit(X,r),plan=hitPlan(X,n);if(!plan||n<1)break;const p=c.list.find(x=>x.ref===X.b.ref);
+      if(plan.mob){const m=mobHit(plan.w.n,X.ht,n);plan.w.n.group=Math.max(1,m.grp-m.out);if(m.out>=m.grp&&p)p.out=true;X.applied=true;saveG();render();toast(m.out?`${m.out} of ${m.grp} taken out`:`Box ${m.box} marked`);break}
+      const o=plan.opts[XH.pick];if(!o){toast('Pick how they take the hit');break}
+      const names={};let missing=false;o.cq.forEach(x=>{const el=document.querySelector(`[data-xcq="${CSS.escape(String(x.key))}"]`),v=el?el.value.trim():'';if(!v)missing=true;names[x.key]=v});
+      if(missing){toast('Name each consequence first');break}
+      X.applied=true;
+      if(plan.w.kind==='pc'){const dd=plan.w.d,st=JSON.parse(JSON.stringify(dd.stress||{p:[0,0,0,0],m:[0,0,0,0]}));st[plan.k]=st[plan.k]||[0,0,0,0];if(o.box)st[plan.k][o.box-1]=1;
+        const cq=JSON.parse(JSON.stringify(dd.cq||{}));o.cq.forEach(x=>{cq[x.key]={...(cq[x.key]||{}),t:names[x.key],rec:false,at:Date.now()}});saveG();setPlay(plan.w.id,{stress:st,cq})}
+      else{const nn=plan.w.n;if(o.box&&plan.ti>=0)nn.stress[plan.ti].b[o.box-1]=1;o.cq.forEach(x=>{nn.cq[x.key].t=names[x.key]});saveG();render()}
+      XH.pick=-1;toast(`${plan.w.name}: ${hitLabel(o).toLowerCase()}`);break}
+    case'xOut':{const c=G.conflict,X=c.ex,p=X&&c.list.find(x=>x.ref===X.b.ref);if(p){p.out=true;X.applied=true;saveG();render()}break}
+    case'xBoost':XH.boost=d.k;render();{const f=$('#xBoostName');f&&f.focus()}break;
+    case'xAdvOn':{const X=G.conflict.ex,a=SCENE.find(x=>x.id===d.id);if(!X||!a)break;a.free_invokes=Math.min(9,a.free_invokes+(+d.n||1));X.adv=true;saveG();render();const r=await SB.from('scene_aspects').update({free_invokes:a.free_invokes}).eq('id',a.id);if(r.error)toast(r.error.message);break}
+    case'xMove':{const c=G.conflict,X=c.ex,p=X&&c.list.find(x=>x.ref===X.a.ref);if(!p||!X.move)break;p.zone=X.move;p.mv='';X.applied=true;saveG();render();toast(`Moved to ${zoneName(X.move)}`);break}
+    case'xDone':G.conflict.ex=null;XH={pick:-1,boost:''};saveG();render();break;
+    case'xDoneNext':G.conflict.ex=null;XH={pick:-1,boost:''};nextTurn();saveG();render();break;
     case'cOut':G.conflict.list[i].out=!G.conflict.list[i].out;saveG();render();break;
     case'cRemove':{const c=G.conflict,cur=c.list[c.turn];c.list.splice(i,1);c.turn=Math.max(0,c.list.indexOf(cur));if(c.turn>=c.list.length)c.turn=0;saveG();render();break}
     case'cEnd':
