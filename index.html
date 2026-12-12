@@ -205,6 +205,7 @@ body:not(.play) .cname:focus{border-bottom-color:var(--ember)}
 .mtabs button{flex:1;height:42px;border:0;background:transparent;font:700 17px var(--cond);color:var(--mute)}
 .mtabs button[aria-pressed=true]{background:var(--ember);color:#1a0900}
 .msub{margin:16px 0 6px;font:700 17px var(--cond);color:var(--ember2)}
+.bar .bm.w{color:var(--warn)}
 .msl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .msi,.mdone{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px 8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .msi b,.mdone b{display:block;font:700 17px/1.2 var(--cond)}
@@ -212,6 +213,14 @@ body:not(.play) .cname:focus{border-bottom-color:var(--ember)}
 .msi .btn,.mdone .btn{flex:none;min-height:40px;font-size:14px}
 .msi .btns{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:none;margin:0}
 .msi .chip{flex:none}
+.msp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.msp select,.msp input{flex:1 1 180px;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 8px;font:500 15px var(--sans);color:var(--ink)}
+.msp input[hidden]{display:none}
+.msdl{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px;font-size:14px;color:var(--mute)}
+.lnk{border:0;background:none;padding:0 2px;color:var(--ember2);font:600 13px var(--sans);text-decoration:underline}
+.msi .chip.on{border-color:var(--ember);color:var(--ember2)}
+.mtabs button[disabled]{opacity:.45}
+.mdone .btns{display:flex;gap:6px;flex:none;margin:0}
 .mdone{margin-top:16px;border-style:dashed;border-color:var(--line2)}
 .sync{display:inline-flex;align-items:center;gap:6px;font:500 13px var(--sans);color:var(--mute);white-space:nowrap}
 .sync[hidden]{display:none}
@@ -489,7 +498,7 @@ const CATS={
 };
 const RATS=[8,7,6,5,4,3,2,1,0].map(n=>[n,lad(n)]);
 
-let outArm=0,leaveArm='',ms='minor',msDone=[],msUsed=new Set(),notesAll=false,S=null,pick=null,R=null,delArm=0,noteArm='',DL=null,saveT=0,tT=0;
+let outArm=0,leaveArm='',ms='minor',msDone=[],msArm=0,hcOrig=null,notesAll=false,S=null,pick=null,R=null,delArm=0,noteArm='',DL=null,saveT=0,tT=0;
 const C=()=>S.list.find(c=>c.id===S.cur)||S.list[0];
 const B=()=>S.mode!=='play';
 
@@ -545,6 +554,9 @@ function fix(c){
   for(const k of['mild','mod','sev','xp','xm','ext']){const q=isObj(cq0[k])?cq0[k]:{};c.cq[k]={t:asStr(q.t,200),rec:!!q.rec,at:asInt(q.at,0,9e15,0),used:!!q.used,was:asStr(q.was,500),i:q.i==null?null:asInt(q.i,0,19,0)}}
   c.notes=asArr(c.notes,500).map(x=>({id:asStr(x.id,80)||uid(),at:asInt(x.at,0,9e15,Date.now()),title:asStr(x.title,200),body:asStr(x.body,50000)}));
   c.notesOpen=c.notesOpen!==false;c.msSeen=Array.isArray(c.msSeen)?c.msSeen.filter(x=>typeof x==='string').slice(-100):[];
+  c.msCur=isObj(c.msCur)&&MS[c.msCur.lvl]?{lvl:c.msCur.lvl,at:asInt(c.msCur.at,0,9e15,0),sp:c.msCur.sp?1:0,
+    picks:asArr(c.msCur.picks,40).filter(p=>MSK[p.k]).map(p=>({k:p.k,label:asStr(p.label,300),past:!!p.past,snap:sanSnap(p.snap)}))}:null;
+  c.msHist=asArr(c.msHist,100).filter(h=>MS[h.lvl]).map(h=>({lvl:h.lvl,at:asInt(h.at,0,9e15,0)}));
   if(c.campaign&&!isUUID(c.campaign))c.campaign=null;
   return c;
 }
@@ -570,17 +582,28 @@ const grow=t=>{const h=t.scrollHeight;if(Math.abs(h-t.offsetHeight)>2){t.style.h
 function refreshInfo(c){
   const slots=c.extras.reduce((a,e)=>a+(e.costT==='stunt'?(+e.costN||0):0),0);
   const xr=c.extras.reduce((a,e)=>a+(e.costT==='refresh'?(+e.costN||0):0),0);
-  const count=c.stunts.length+slots, xs=Math.max(0,count-c.set.free), auto=c.set.base-xs-xr;
-  return{count,xs,xr,auto:Math.max(1,auto),val:Math.max(1,c.ro??auto)};
+  const count=c.stunts.length+slots, xs=Math.max(0,count-c.set.free), raw=c.set.base-xs-xr;
+  return{count,xs,xr,raw,over:Math.max(0,1-raw),auto:Math.max(1,raw),val:Math.max(1,c.ro??raw)};
+}
+/* Refresh floor (Fate Core p. 49): nothing may take the stunt/extra math below 1. */
+const refRaw=c=>refreshInfo(c).raw;
+const refMsg=(what,v)=>`${what} would take refresh to ${v}. Refresh can’t go below 1 (Fate Core p. 49): remove a stunt or an extra’s refresh cost first.`;
+function refGuard(c,what,fn){
+  const before=refRaw(c),snap=JSON.stringify({stunts:c.stunts,extras:c.extras,set:c.set});
+  fn();
+  const after=refRaw(c);
+  if(after<1&&after<before){const o=JSON.parse(snap);c.stunts=o.stunts;c.extras=o.extras;c.set=o.set;toast(refMsg(what,after));return false}
+  return true;
 }
 function refHint(c,ri){
-  if(c.ro!=null) return B()?`<button data-act="refAuto">↺ Auto (${ri.auto})</button>`:'Set by hand';
   const p=[String(c.set.base)];
   if(ri.xs)p.push(`−${ri.xs} stunt${ri.xs>1?'s':''}`);
   if(ri.xr)p.push(`−${ri.xr} extras`);
-  return (p.length>1?p.join(' '):'Auto')+(ri.val<1?' · min 1':'');
+  const math=p.length>1?`${p.join(' ')} = ${ri.raw}`:'Auto',low=ri.raw<1?` · over by ${ri.over}`:'';
+  if(c.ro!=null) return B()?`<button data-act="refAuto">↺ Auto (${ri.auto})</button>${p.length>1||low?` <span>${math}${low}</span>`:''}`:'Set by hand';
+  return math+low;
 }
-const stMeta=(c,ri)=>`${ri.count} stunt${ri.count===1?'':'s'} · ${c.set.free} free${ri.xs?` · −${ri.xs} refresh`:''}`;
+const stMeta=(c,ri)=>`${ri.count} stunt${ri.count===1?'':'s'} · ${c.set.free} free${ri.xs?` · −${ri.xs} refresh`:''}${ri.raw<1?` · ${ri.over} over the refresh limit`:''}`;
 const compose=s=>{const f=v=>v&&v.trim()?v.trim():'…';
   if(s.type==='bonus')return`Because I ${f(s.because)}, I get a +2 when I use ${f(s.skill)} to ${s.action} when ${f(s.when)}.`;
   if(s.type==='action')return`Because I ${f(s.because)}, I can use ${f(s.skill)} to ${s.action} when ${f(s.when)}.`;
@@ -598,7 +621,7 @@ function sheetHTML(c){
         <label class="fld"><span class="lbl">Name</span><input id="f-name" data-f="name" value="${esc(c.name)}" ${ro} autocomplete="off"></label>
         <label class="fld"><span class="lbl">Description</span><textarea id="f-desc" class="grow" rows="2" data-f="desc" ${ro}>${esc(c.desc)}</textarea></label>
       </div>
-      <div class="fld ref"><label class="lbl" for="refVal">Refresh</label><input id="refVal" type="number" inputmode="numeric" data-f="ro" data-num data-null value="${ri.val}" ${ro}><span id="refHint" class="rh${ri.val<1?' w':''}">${refHint(c,ri)}</span></div>
+      <div class="fld ref"><label class="lbl" for="refVal">Refresh</label><input id="refVal" type="number" inputmode="numeric" data-f="ro" data-num data-null value="${ri.val}" ${ro}><span id="refHint" class="rh${ri.raw<1?' w':''}">${refHint(c,ri)}</span></div>
     </div>
   </section>
   <section class="sec"><div class="bar">Fate points</div>
@@ -631,6 +654,7 @@ function aspectsHTML(c,b,ro){
     ${b||a.l?`<input class="lin" data-a="aspects.${i}" data-f="l" value="${esc(a.l)}" placeholder="${b?'Aspect':''}" ${ro} aria-label="Aspect label"${b?' title="Tap to rename this label"':''}>`:''}
     <textarea class="grow" rows="1" data-a="aspects.${i}" data-f="t" ${ro} aria-label="${esc(a.l||'Aspect')}">${esc(a.t)}</textarea>
     ${b?`<button class="x np" data-act="delAspect" data-i="${i}" aria-label="Remove aspect">×</button>`:''}</div>`).join('')}</div>
+  ${b?`<p class="hint w np" id="hcWarn" hidden>Your high concept only changes at a major milestone (Fate Core p. 260). To record it, open Milestones → Major → Rename your high concept. <button class="lnk" data-act="hcRevert">Undo my change</button></p>`:''}
   ${b?`<button class="addb np" data-act="addAspect">+ Add aspect</button>${c.set.hints?'<p class="hint">Tap a label such as High Concept to rename it.</p>':''}`:''}
   </section>`;
 }
@@ -670,7 +694,7 @@ function skillWarn(c){
 function stuntsHTML(c,b,ri){
   const all=allSkills(c);
   const cards=c.stunts.map((s,i)=>stuntCard(c,s,i,b,all)).join('');
-  return `<section class="sec" data-sec="stunts"><div class="bar">Stunts<span class="bm" id="stMeta">${stMeta(c,ri)}</span></div>
+  return `<section class="sec" data-sec="stunts"><div class="bar">Stunts<span class="bm${ri.raw<1?' w':''}" id="stMeta">${stMeta(c,ri)}</span></div>
   <div class="cards">${cards||`<p class="empty">${b?`No stunts yet. Characters start with ${c.set.free} free stunts.`:'No stunts.'}</p>`}</div>
   ${b?`<div class="adds np"><span>Add stunt</span>${Object.entries(TYPES).map(([k,l])=>`<button class="add" data-act="addStunt" data-k="${k}">${l}</button>`).join('')}</div>`:''}</section>`;
 }
@@ -811,7 +835,8 @@ function renderTop(){
 function upd(){
   const c=C(),ri=refreshInfo(c);
   const rv=$('#refVal');if(rv&&document.activeElement!==rv)rv.value=ri.val;
-  const rh=$('#refHint');if(rh){rh.innerHTML=refHint(c,ri);rh.classList.toggle('w',ri.val<1)}
+  const rh=$('#refHint');if(rh){rh.innerHTML=refHint(c,ri);rh.classList.toggle('w',ri.raw<1)}
+  const smw=$('#stMeta');if(smw)smw.classList.toggle('w',ri.raw<1);
   const sm=$('#stMeta');if(sm)sm.textContent=stMeta(c,ri);
   const fr=$('#fpHint');if(fr)fr.textContent=`Refresh ${Math.max(1,ri.val)}`;
   const fv=$('#fpVal');if(fv)fv.textContent=c.fp;
@@ -876,35 +901,118 @@ function doPick(n){
 const MS={minor:{l:'Minor',when:'Usually the end of a session, or when a piece of the story resolves. Pick one benefit.'},
   significant:{l:'Significant',when:'Usually the end of a scenario or a big plot event (or every two or three sessions). One minor benefit, plus these.'},
   major:{l:'Major',when:'When something shakes up the campaign: the end of a story arc (around three scenarios), a main villain’s death, or another big change. Everything below, plus these.'}};
-function openMs(){pick=null;msUsed=new Set();msDone=[];renderMs();$('#mdl').setAttribute('aria-label','Milestones');$('#mdl').classList.add('open');$('#ov2').classList.add('open')}
+/* Milestone state lives on the character (c.msCur, synced like everything else) so benefits can't stack by reopening
+   the dialog. Each benefit snapshots what it may change, so it can be undone; finished milestones go to c.msHist. */
+const RANK={minor:0,significant:1,major:2};
+const SNAP={skills:c=>c.skills,custom:c=>c.custom,bank:c=>c.bank||0,cap:c=>c.set.cap,base:c=>c.set.base,ro:c=>c.ro,stunts:c=>c.stunts,asp:c=>c.aspects.slice(1),hc:c=>(c.aspects[0]||{}).t||''};
+const PUT={skills:(c,v)=>{c.skills=v},custom:(c,v)=>{c.custom=v},bank:(c,v)=>{c.bank=v},cap:(c,v)=>{c.set.cap=v},base:(c,v)=>{c.set.base=v},ro:(c,v)=>{c.ro=v},stunts:(c,v)=>{c.stunts=v},
+  asp:(c,v)=>{c.aspects=[c.aspects[0]||{id:uid(),l:'High Concept',t:''},...v]},hc:(c,v)=>{if(c.aspects[0])c.aspects[0].t=v}};
+const MSK={
+  swap:{slot:'minor',min:'minor',label:'Swapped skills',snap:['skills','custom']},
+  stuntChg:{slot:'minor',min:'minor',label:'Changed a stunt',snap:['stunts']},
+  stuntBuy:{slot:'minor',min:'minor',label:'Bought a new stunt',snap:['stunts']},
+  aspect:{slot:'minor',min:'minor',label:'Renamed an aspect',snap:['asp']},
+  sp:{min:'significant',label:'Spent a skill point',snap:['skills','custom','bank','cap']},
+  refresh:{slot:'refresh',min:'major',label:'+1 refresh',snap:['base','ro']},
+  cap:{slot:'cap',min:'major',label:'Matched the skill cap',snap:['cap']},
+  hc:{slot:'hc',min:'major',label:'Renamed the high concept',snap:['hc']}};
+function sanSnap(o){
+  const r={};if(!isObj(o))return r;
+  if('skills' in o)r.skills=asArr(o.skills,80).map(x=>({n:asStr(x.n,80),r:asInt(x.r,1,8,1)})).filter(x=>x.n);
+  if('custom' in o)r.custom=Array.isArray(o.custom)?o.custom.filter(x=>typeof x==='string').map(x=>x.slice(0,80)).slice(0,60):[];
+  if('stunts' in o)r.stunts=asArr(o.stunts,60);
+  if('asp' in o)r.asp=asArr(o.asp,19).map(a=>({id:asStr(a.id,80)||uid(),l:asStr(a.l,80),t:asStr(a.t,500)}));
+  if('bank' in o)r.bank=asInt(o.bank,0,99,0);
+  if('cap' in o)r.cap=asInt(o.cap,1,8,4);
+  if('base' in o)r.base=asInt(o.base,1,12,3);
+  if('ro' in o)r.ro=o.ro==null?null:asInt(o.ro,1,99,1);
+  if('hc' in o)r.hc=asStr(o.hc,500);
+  return r;
+}
+const cloneJ=v=>JSON.parse(JSON.stringify(v??null));
+function takeSnap(c,keys){const o={};keys.forEach(k=>{o[k]=cloneJ(SNAP[k](c))});return o}
+function putSnap(c,o){Object.keys(o).forEach(k=>{if(PUT[k])PUT[k](c,cloneJ(o[k]))})}
+const msLvl=c=>c.msCur?c.msCur.lvl:ms;
+function msStart(c,lvl){c.msCur={lvl,at:Date.now(),sp:lvl==='minor'?0:1,picks:[]};if(c.msCur.sp)c.bank=(c.bank||0)+1;return c.msCur}
+const msPick=(c,k)=>c.msCur?c.msCur.picks.find(p=>p.k===k)||null:null;
+const msSlotUsed=(c,slot)=>c.msCur?c.msCur.picks.find(p=>MSK[p.k].slot===slot)||null:null;
+const pastDone=c=>!!(c.msCur&&c.msCur.picks.some(p=>p.past));
+function msTake(c,k,label,extra){
+  const D=MSK[k],lvl=msLvl(c);
+  if(RANK[lvl]<RANK[D.min]){toast(`That’s a ${D.min} milestone benefit.`);return null}
+  if(D.slot&&msSlotUsed(c,D.slot)){toast(D.slot==='minor'?'You already took this milestone’s minor benefit. Undo it to pick a different one.':'You already took that this milestone.');return null}
+  const M=c.msCur||msStart(c,lvl),p={k,label:label||D.label,past:false,snap:takeSnap(c,D.snap),...(extra||{})};M.picks.push(p);return p;
+}
+function msUndoAt(c,i){
+  const M=c.msCur;if(!M||!M.picks[i])return false;
+  const keys=new Set(Object.keys(M.picks[i].snap)),idx=[i];
+  for(let j=i+1;j<M.picks.length;j++){const ks=Object.keys(M.picks[j].snap);if(ks.some(k=>keys.has(k))){idx.push(j);ks.forEach(k=>keys.add(k))}}
+  const before=refRaw(c),backup=takeSnap(c,[...keys]);
+  for(const j of idx.slice().reverse())putSnap(c,M.picks[j].snap);
+  if(refRaw(c)<1&&refRaw(c)<before){putSnap(c,backup);toast('Undoing that would take refresh below 1. Remove the stunt it paid for first.');return false}
+  const names=idx.map(j=>M.picks[j].label);M.picks=M.picks.filter((_,j)=>!idx.includes(j));fix(c);
+  toast(idx.length>1?`Undid ${names.join(', ')} (they changed the same part of the sheet)`:`Undid: ${names[0]}`);return true;
+}
+function msCancel(c){
+  const M=c.msCur;if(!M)return false;
+  const keys=[...new Set(M.picks.flatMap(p=>Object.keys(p.snap)))],before=refRaw(c),backup=takeSnap(c,keys);
+  for(const p of M.picks.slice().reverse())putSnap(c,p.snap);
+  if(refRaw(c)<1&&refRaw(c)<before){putSnap(c,backup);toast('Cancelling would take refresh below 1. Remove the stunt this milestone paid for first.');return false}
+  if(M.sp)c.bank=Math.max(0,(c.bank||0)-1);
+  c.msCur=null;fix(c);return true;
+}
+/* Legal skill-point spends (Fate Core pp. 257–258): one step per point, a new skill costs one point per step,
+   nothing above the cap (except one raise to cap+1 at a major milestone), and no step may end up holding
+   more skills than the step below it. */
+function spOpts(c,pts,lvl){
+  const cap=c.set.cap,cnt={},out=[];c.skills.forEach(s=>cnt[s.r]=(cnt[s.r]||0)+1);
+  const n=r=>cnt[r]||0,pastOk=lvl==='major'&&cap<8&&!pastDone(c);
+  if(pts<1)return out;
+  c.skills.forEach((s,i)=>{const to=s.r+1;if(to>8)return;const past=to>cap;if(past&&!(pastOk&&to===cap+1))return;
+    if(n(to)+1<=n(s.r)-1)out.push({v:'r:'+i,cost:1,past,to,l:`Raise ${s.n}: ${nm(s.r)} → ${lad(to)}${past?' (past the cap)':''}`})});
+  out.sort((a,b)=>b.to-a.to||a.l.localeCompare(b.l));
+  for(let r=1;r<=Math.min(pts,cap);r++)if(r===1||n(r)+1<=n(r-1))out.push({v:'n:'+r,cost:r,past:false,to:r,l:`New skill at ${lad(r)} · ${r} point${r>1?'s':''}`});
+  return out;
+}
+const pastCreation=c=>(c.msHist&&c.msHist.length>0)||c.notes.some(n=>/^(Minor|Significant|Major) milestone$/.test(n.title||''));
+const hcOk=c=>!!(c.msCur&&c.msCur.lvl==='major'&&msPick(c,'hc'));
+function openMs(){pick=null;msArm=0;const c=C();if(c.msCur)ms=c.msCur.lvl;else msDone=[];renderMs();$('#mdl').setAttribute('aria-label','Milestones');$('#mdl').classList.add('open');$('#ov2').classList.add('open')}
 function renderMs(){
-  const c=C(),ri=refreshInfo(c),cap=c.set.cap,mod=c.cq.mod,sev=c.cq.sev,freeSt=ri.count<c.set.free,bank=c.bank||0,X=c.cq.ext||{};
-  const row=(t,d,btn)=>`<li class="msi"><div><b>${t}</b><span>${d}</span></div>${btn||''}</li>`;
+  const c=C(),ri=refreshInfo(c),cap=c.set.cap,mod=c.cq.mod,sev=c.cq.sev,freeSt=ri.count<c.set.free,X=c.cq.ext||{},M=c.msCur;
+  if(M)ms=M.lvl;
+  const bank=c.bank||0,pts=bank+(M||ms==='minor'?0:1);
+  const row=(t,d,btn,ext)=>`<li class="msi"><div><b>${t}</b><span>${d}</span>${ext||''}</div>${btn||''}</li>`;
+  const act=(k,btn)=>{const p=msPick(c,k);if(p)return`<div class="btns"><span class="chip on">Taken</span><button class="btn" data-act="msUndo" data-i="${M.picks.indexOf(p)}">Undo</button></div>`;
+    const sl=MSK[k].slot,u=sl&&msSlotUsed(c,sl);return u?btn.replace('<button ',`<button disabled title="${sl==='minor'?'You already took this milestone’s minor benefit':'Already taken'}" `):btn};
   const minor=[
-    row('Swap skills','Switch the ranks of any two skills, or replace an Average (+1) skill with one that isn’t on your sheet. An extra’s skill can swap too. Tap a skill on the ladder and pick its replacement.',`<button class="btn" data-act="msSkills">Skills</button>`),
-    row('Change a stunt','Rewrite any one stunt into a different one, or swap out a stunt-based extra.'),
-    row('Buy a new stunt',freeSt?`You still have a free stunt slot, so this costs no refresh.`:`Costs 1 refresh, and refresh can’t drop below 1. You have ${ri.val}.`,`<button class="btn" data-act="msStunt"${freeSt||ri.val>1?'':' disabled'}>Add stunt</button>`),
-    row('Rename an aspect','Any aspect except your high concept. An extra’s aspect counts too (unless it’s tied to your high concept: that waits for a major milestone).')];
+    row('Swap skills','Switch the ranks of any two skills, or replace an Average (+1) skill with one that isn’t on your sheet. An extra’s skill can swap too. Tap a skill on the ladder and pick its replacement.',act('swap',`<button class="btn" data-act="msSkills">Skills</button>`)),
+    row('Change a stunt','Rewrite any one stunt into a different one, or swap out a stunt-based extra.',act('stuntChg',`<button class="btn" data-act="msStuntChg"${c.stunts.length||c.extras.length?'':' disabled'}>Stunts</button>`)),
+    row('Buy a new stunt',freeSt?`You still have a free stunt slot, so this costs no refresh.`:`Costs 1 refresh, and refresh can’t drop below 1. You have ${ri.raw}.`,act('stuntBuy',`<button class="btn" data-act="msStunt"${freeSt||ri.raw>1?'':' disabled'}>Add stunt</button>`)),
+    row('Rename an aspect','Any aspect except your high concept. An extra’s aspect counts too (unless it’s tied to your high concept: that waits for a major milestone).',act('aspect',`<button class="btn" data-act="msAspect">Aspects</button>`))];
   const minorPlus=[
     row('Moderate consequence','Rename it to start recovery, if you haven’t already.',mod.t&&!mod.rec?`<button class="btn" data-act="msRec" data-k="mod">Start recovery</button>`:(mod.t?'<span class="chip">Recovering</span>':''))];
+  const opts=RANK[ms]>=1?spOpts(c,pts,ms):[],onSheet=new Set(c.skills.map(x=>x.n.toLowerCase()));
+  const spSel=opts.length?`<div class="msp"><select id="msSp" aria-label="How to spend the skill point">${opts.map(o=>`<option value="${o.v}">${esc(o.l)}</option>`).join('')}</select><input id="msSpName" list="dlNewSk" maxlength="40" placeholder="Name the new skill" aria-label="New skill name"${opts[0].v.startsWith('n:')?'':' hidden'}><datalist id="dlNewSk">${allSkills(c).filter(x=>!onSheet.has(x.toLowerCase())).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>`:'';
   const sig=[
-    row('One skill point','Raise a skill (an extra’s skill counts) by one step, or add a new Average (+1) skill. Columns still apply: no step can hold more skills than the step below it.',`<button class="btn" data-act="msSkills">Skills</button>`),
-    row('Or bank it',`Save the point for later. A new skill costs one point per step, so three banked points could buy a new Fair (+2) skill and raise another by one. ${bank?`You have ${bank} banked.`:'You have none banked.'}`,`<div class="btns"><button class="btn" data-act="msBank" data-d="1">Bank 1</button>${bank?`<button class="btn" data-act="msBank" data-d="-1">Spend 1</button>`:''}</div>`),
+    row('One skill point',`Raise a skill by one step, or buy a new skill at one point per step. Only moves that fit the skill cap and the columns rule are listed (no step can hold more skills than the step below it). ${M?`You have ${bank} skill point${bank===1?'':'s'}.`:`Starting this milestone adds 1 skill point${bank?` to your ${bank} banked`:''}.`}`,opts.length?`<button class="btn" data-act="msSpend">Spend</button>`:'',spSel),
+    row('Or bank it',`Points you don’t spend stay banked when you log the milestone. A new skill costs one point per step, so three banked points could buy a new Fair (+2) skill and raise another by one. ${bank?`Banked now: ${bank}.`:'None banked yet.'}`,M?`<span class="chip">${bank} banked</span>`:`<button class="btn" data-act="msBank">Bank it</button>`),
     row('Severe consequence','Rename it to start recovery, if you haven’t already.',sev.t&&!sev.rec?`<button class="btn" data-act="msRec" data-k="sev">Start recovery</button>`:(sev.t?'<span class="chip">Recovering</span>':''))];
+  const capBtn=pastDone(c)?'<span class="chip on">Raised past the cap</span>':msPick(c,'cap')||cap<8?act('cap',`<button class="btn" data-act="msCap">Cap to ${nm(cap+1)}</button>`):'';
   const maj=[
-    row('+1 refresh','Spend it on a new stunt right away (a stunt for an extra counts), or keep it for an extra fate point each session.',`<button class="btn" data-act="msRefresh">+1 refresh</button>`),
-    row('Go past the skill cap',cap<8?`Spend your skill point to raise one skill past ${lad(cap)} (Raise past cap on the ladder). That raises the campaign’s cap. If another character already raised it, match it here.`:'The cap is already at Legendary (+8), the top of the ladder.',cap<8?`<div class="btns"><button class="btn" data-act="msSkills">Skills</button><button class="btn" data-act="msCap">Cap to ${nm(cap+1)}</button></div>`:''),
-    row('Rename your high concept','If the story has changed who you are. Any extra aspect tied to it can change too.',`<button class="btn" data-act="msHC">Edit</button>`),
+    row('+1 refresh','Spend it on a new stunt right away (a stunt for an extra counts), or keep it for an extra fate point each session.',act('refresh',`<button class="btn" data-act="msRefresh">+1 refresh</button>`)),
+    row('Go past the skill cap',cap<8||pastDone(c)?`Spend your skill point above on a raise to ${lad(pastDone(c)?cap:cap+1)}: it’s offered there once, during a major milestone. That raises the campaign’s cap. If another character already raised it, match it here instead.`:'The cap is already at Legendary (+8), the top of the ladder.',capBtn),
+    row('Rename your high concept','If the story has changed who you are. Any extra aspect tied to it can change too.',act('hc',`<button class="btn" data-act="msHC">Edit</button>`)),
     row('Extreme consequence',X.t||X.used?`It’s one of your aspects now. Rename it to show you’ve moved past the worst of it${X.was?`, but not back to “${esc(X.was)}”`:''}. That lets you take another extreme consequence later.`:'You haven’t taken one.',X.t||X.used?`<button class="btn" data-act="extReset">Rename it</button>`:'')];
   const list=(t,a)=>`<p class="msub">${t}</p><ul class="msl">${a.join('')}</ul>`;
   let body=ms==='minor'?list('Choose one',minor)
     :ms==='significant'?list('Significant benefits',sig)+list('Plus one minor benefit',minor)
     :list('Major benefits',maj)+list('Significant benefits',sig)+list('Plus one minor benefit',minor);
   body+=list('Also, at any milestone',minorPlus);
+  const lines=[...(M?M.picks.map((p,i)=>`<li>${esc(p.label)} <button class="lnk" data-act="msUndo" data-i="${i}">Undo</button></li>`):[]),...msDone.map(x=>`<li>${esc(x)}</li>`)];
   $('#mdl').innerHTML=`<div class="mh"><div><b>Milestones</b><span>Fate Core advancement</span></div><button class="x" data-act="mClose" aria-label="Close">×</button></div>
-  <div class="mtabs" role="group" aria-label="Milestone type">${Object.entries(MS).map(([k,v])=>`<button data-act="msTab" data-k="${k}" aria-pressed="${k===ms}">${v.l}</button>`).join('')}</div>
+  <div class="mtabs" role="group" aria-label="Milestone type">${Object.entries(MS).map(([k,v])=>`<button data-act="msTab" data-k="${k}" aria-pressed="${k===ms}"${M&&k!==M.lvl?` disabled title="Finish or cancel the ${MS[M.lvl].l.toLowerCase()} milestone first"`:''}>${v.l}</button>`).join('')}</div>
   <p class="hint">${MS[ms].when}</p>${body}
-  <div class="mdone"><div><b>${msDone.length?'Done so far':'Log it'}</b><span>${msDone.length?esc(msDone.join(' · ')):'Save this milestone as a note so the advancement history stays with the character.'}</span></div><button class="btn pri" data-act="msLog">Log in notes</button></div>`;
+  <div class="mdone"><div><b>${M?`${MS[M.lvl].l} milestone in progress`:msDone.length?'Done so far':'Log it'}</b>${lines.length?`<ul class="msdl">${lines.join('')}</ul>`:`<span>${M?'Nothing taken yet.':'Save this milestone as a note so the advancement history stays with the character.'}</span>`}</div><div class="btns">${M?`<button class="btn" data-act="msCancel">${msArm?'Tap again to cancel':'Cancel'}</button>`:''}<button class="btn pri" data-act="msLog">Log in notes</button></div></div>`;
 }
 function msGo(sec,fn){closeModal();if(S.mode==='play')S.mode='build';done();const el=$(`[data-sec="${sec}"]`);if(el)el.scrollIntoView({block:'start',behavior:'smooth'});if(fn)setTimeout(fn,350)}
 
@@ -1103,7 +1211,10 @@ function setFrom(el){
   }
   if(f==='type'&&v==='free'&&o.type!=='free'&&!o.text.trim()&&(o.because||o.when||o.effect))o.text=compose(o);
   if(a==='set'&&f==='powered')o.cap=v?Math.max(o.cap,6):4;
+  const r0=refRaw(C()),old=o[f];
   o[f]=v;
+  const r1=refRaw(C());
+  if(r1<1&&r1<r0){o[f]=old;if(el.type==='checkbox')el.checked=!!old;else el.value=old??'';toast(refMsg('That change',r1));return false}
   if(!a&&f==='name')C().sample=false;
   if(!a&&f==='campaign'){C().campAt=Date.now();setTimeout(soonTable,0)}
   if(a&&a.startsWith('cq.')&&f==='t'&&v&&!o.at)o.at=Date.now();
@@ -1121,18 +1232,21 @@ document.addEventListener('input',e=>{
   if(el.id==='conN'&&HIT){HIT.con=Math.max(0,Math.min(6,parseInt(el.value,10)||0));const b=$('[data-act="concedeYes"]');if(b)b.textContent=`Concede: +${1+HIT.con} fate point${HIT.con?'s':''}`;return}
   if(!el.dataset||el.dataset.f===undefined)return;
   if(el.tagName==='SELECT'||el.type==='checkbox')return;
+  if(el.dataset.a==='aspects.0'&&el.dataset.f==='t'){const c=C(),w=$('#hcWarn');if(hcOrig==null)hcOrig=c.aspects[0]?c.aspects[0].t:'';if(w)w.hidden=!(pastCreation(c)&&!hcOk(c))}
   setFrom(el);
   if(el.tagName==='TEXTAREA'&&el.classList.contains('grow'))grow(el);
   upd();
 });
 document.addEventListener('change',e=>{
   const el=e.target;
+  if(el.id==='msSp'){const n=$('#msSpName');if(n)n.hidden=!el.value.startsWith('n:');return}
   if(el.dataset&&el.dataset.ract!==undefined&&R){R.act=el.value;R.adding='';renderOut();recordRoll(false);return}
   if(el.dataset.addcomp!==undefined){if(el.value){C().extras[+el.dataset.addcomp].comps.push(mk(el.value));done()}return}
   if(el.dataset.f===undefined)return;
   if(el.tagName==='SELECT'||el.type==='checkbox'){setFrom(el);if('rr' in el.dataset)render();else upd()}
 });
 document.addEventListener('focusout',e=>{if(e.target.id==='refVal')setTimeout(upd)});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.a==='aspects.0'&&t.dataset.f==='t')hcOrig=C().aspects[0]?C().aspects[0].t:''});
 document.addEventListener('submit',e=>{
   e.preventDefault();
   const fm=e.target.dataset.form;
@@ -1175,9 +1289,9 @@ document.addEventListener('click',e=>{
     case'mClose':closeModal();break;
     case'addAspect':c.aspects.push({id:uid(),l:'',t:''});done();{const l=$$('.asp textarea');l.length&&l[l.length-1].focus()}break;
     case'delAspect':c.aspects.splice(i,1);done();break;
-    case'addStunt':c.stunts.push(newStunt(d.k));done();focusLast('stunts');break;
+    case'addStunt':if(!refGuard(c,'Another stunt',()=>c.stunts.push(newStunt(d.k)))){upd();break}done();focusLast('stunts');break;
     case'delStunt':c.stunts.splice(i,1);done();break;
-    case'addExtra':c.extras.push(newExtra(d.k));done();focusLast('extras');break;
+    case'addExtra':if(!refGuard(c,'This extra',()=>c.extras.push(newExtra(d.k)))){upd();break}done();focusLast('extras');break;
     case'delExtra':c.extras.splice(i,1);done();break;
     case'delComp':c.extras[i].comps.splice(+d.j,1);done();break;
     case'xboxes':{const x=c.extras[i].comps[+d.j],n=Math.min(8,Math.max(1,x.b.length+(+d.d)));x.b=x.b.slice(0,n);while(x.b.length<n)x.b.push(0);done();break}
@@ -1198,15 +1312,38 @@ document.addEventListener('click',e=>{
       delArm=0;cloudForget(c);S.list=S.list.filter(x=>x!==c);if(!S.list.length){S.list.push(newChar());S.cur=S.list[0].id;done()}else{S.cur=S.list[0].id;save(false);render()}renderDrawer();toast('Character deleted');break;
     case'print':doPrint();break;
     case'msOpen':openDrawer(false);openMs();break;
-    case'msTab':ms=MS[d.k]?d.k:'minor';renderMs();break;
-    case'msSkills':msGo('skills');break;
-    case'msStunt':if(msUsed.has('minor'))break;msUsed.add('minor');c.stunts.push(newStunt('bonus'));msDone.push('Bought a new stunt');closeModal();if(S.mode==='play')S.mode='build';done();focusLast('stunts');break;
+    case'msTab':if(c.msCur&&d.k!==c.msCur.lvl){toast(`Finish or cancel the ${MS[c.msCur.lvl].l.toLowerCase()} milestone first`);break}ms=MS[d.k]?d.k:'minor';renderMs();break;
+    case'msSkills':if(!msTake(c,'swap')){renderMs();break}msGo('skills');break;
+    case'msStuntChg':if(!msTake(c,'stuntChg')){renderMs();break}msGo('stunts');break;
+    case'msAspect':if(!msTake(c,'aspect')){renderMs();break}msGo('aspects',()=>{const t=$('textarea[data-a="aspects.1"]');t&&t.focus()});break;
+    case'msStunt':{const r0=refreshInfo(c);if(!(r0.count<c.set.free||r0.raw>1)){toast(refMsg('Another stunt',r0.raw-1));break}if(!msTake(c,'stuntBuy')){renderMs();break}c.stunts.push(newStunt('bonus'));closeModal();if(S.mode==='play')S.mode='build';done();focusLast('stunts');break}
     case'msRec':c.cq[d.k].rec=true;msDone.push(`Started recovery: ${c.cq[d.k].t}`);done();renderMs();break;
-    case'msBank':if(msUsed.has('sig')&&+d.d>0)break;if(+d.d>0)msUsed.add('sig');c.bank=Math.max(0,(c.bank||0)+(+d.d));msDone.push(+d.d>0?'Banked a skill point':'Spent a banked skill point');done();renderMs();break;
-    case'msRefresh':if(msUsed.has('major'))break;msUsed.add('major');c.set.base++;if(c.ro!=null)c.ro++;msDone.push(`+1 refresh (now ${refreshInfo(c).val})`);done();renderMs();break;
-    case'msCap':if(msUsed.has('majorcap'))break;msUsed.add('majorcap');c.set.cap=Math.min(8,c.set.cap+1);msDone.push(`Skill cap raised to ${lad(c.set.cap)}`);done();renderMs();break;
-    case'msHC':msGo('aspects',()=>{const t=$('[data-sec="aspects"] textarea');t&&t.focus()});break;
-    case'msLog':{msUsed=new Set();c.notes.unshift({id:uid(),at:Date.now(),title:`${MS[ms].l} milestone`,body:msDone.length?msDone.join('\n')+'\n':''});c.notesOpen=true;msDone=[];closeModal();done();
+    case'msBank':{const lvl=msLvl(c);if(RANK[lvl]<1)break;if(!c.msCur){msStart(c,lvl);toast('1 skill point banked')}done();renderMs();break}
+    case'msSpend':{const lvl=msLvl(c);if(RANK[lvl]<1){toast('Skill points come from significant and major milestones.');break}
+      const sel=$('#msSp');if(!sel||!sel.value)break;
+      const o=spOpts(c,(c.bank||0)+(c.msCur?0:1),lvl).find(x=>x.v===sel.value);if(!o){toast('That isn’t a legal raise right now.');renderMs();break}
+      let name='';
+      if(o.v[0]==='n'){name=($('#msSpName').value||'').trim().replace(/\s+/g,' ').slice(0,40);
+        if(!name){toast('Name the new skill first');$('#msSpName').focus();break}
+        if(c.skills.some(x=>x.n.toLowerCase()===name.toLowerCase())){toast(`${name} is already on your sheet`);break}
+        const ex=allSkills(c).find(x=>x.toLowerCase()===name.toLowerCase());if(ex)name=ex}
+      if(!c.msCur)msStart(c,lvl);
+      if((c.bank||0)<o.cost){toast('Not enough skill points');renderMs();break}
+      const s0=o.v[0]==='r'?c.skills[+o.v.slice(2)]:null;
+      if(!msTake(c,'sp',s0?`Skill point: ${s0.n} ${lad(s0.r)} → ${lad(s0.r+1)}${o.past?' (past the cap)':''}`:`Skill point${o.cost>1?'s':''}: new skill ${name} at ${lad(o.to)}`,o.past?{past:true}:null))break;
+      if(s0){s0.r++;if(o.past)c.set.cap=s0.r}else{if(!allSkills(c).includes(name))c.custom.push(name);c.skills.push({n:name,r:o.to})}
+      c.bank-=o.cost;done();renderMs();break}
+    case'msUndo':msUndoAt(c,+d.i);done();if($('#mdl').classList.contains('open')&&!pick)renderMs();break;
+    case'msCancel':
+      if(!msArm){msArm=1;renderMs();setTimeout(()=>{if(msArm){msArm=0;if($('#mdl').classList.contains('open')&&!pick)renderMs()}},3500);break}
+      msArm=0;if(msCancel(c)){msDone=[];toast('Milestone cancelled: its changes are undone')}done();renderMs();break;
+    case'hcRevert':if(hcOrig!=null&&c.aspects[0]){c.aspects[0].t=hcOrig;hcOrig=null;done();toast('High concept restored')}break;
+    case'msRefresh':{const p=msTake(c,'refresh');if(!p){renderMs();break}c.set.base++;if(c.ro!=null)c.ro++;p.label=`+1 refresh (now ${refreshInfo(c).val})`;done();renderMs();break}
+    case'msCap':{const p=msTake(c,'cap');if(!p){renderMs();break}c.set.cap=Math.min(8,c.set.cap+1);p.label=`Skill cap matched at ${lad(c.set.cap)}`;done();renderMs();break}
+    case'msHC':if(!msTake(c,'hc')){renderMs();break}msGo('aspects',()=>{const t=$('[data-sec="aspects"] textarea');t&&t.focus()});break;
+    case'msLog':{let M=c.msCur;const lvl=M?M.lvl:ms;if(!M&&lvl!=='minor')M=msStart(c,lvl);
+      const lines=[...(M?M.picks.map(p=>p.label):[]),...msDone];if(M&&M.sp)lines.push(`Skill points banked: ${c.bank||0}`);
+      c.notes.unshift({id:uid(),at:Date.now(),title:`${MS[lvl].l} milestone`,body:lines.length?lines.join('\n')+'\n':''});c.msHist=(c.msHist||[]).concat({lvl,at:Date.now()}).slice(-100);c.msCur=null;c.notesOpen=true;msDone=[];closeModal();done();
       const n=$('[data-sec="notes"] .note .nta');if(n){n.scrollIntoView({block:'center'});n.focus({preventScroll:true});n.setSelectionRange(n.value.length,n.value.length)}toast('Milestone logged in notes');break}
     case'notesAll':notesAll=true;render();break;
     case'toggleNotes':c.notesOpen=c.notesOpen===false;done();break;

@@ -542,6 +542,7 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
 .glog .cf{justify-content:space-between}
 @media (max-width:420px){.dl{grid-template-columns:minmax(0,1fr) auto}.dld{grid-column:1/-1;order:3}}
 @media(max-width:700px){select,input,textarea{font-size:16px}.sb{min-height:40px}}
+.rwarn{color:var(--warn);font-weight:600}
 </style>
 </head>
 <body>
@@ -584,12 +585,15 @@ const LEVEL={minor:'Minor',significant:'Significant',major:'Major'};
 const CATL={gear:'Gear',weapon:'Weapon / Armor',power:'Power',magic:'Magic',vehicle:'Vehicle',location:'Location',org:'Organization',ally:'Ally',custom:'Custom'};
 const boxes=r=>r>=3?4:r>=1?3:2;
 const skillR=(d,n)=>{const s=(d.skills||[]).find(s=>s.n===n);return s?s.r:0};
-function refreshOf(d){
+/* Same math as the player sheet. raw can be below 1 on a sheet saved before the floor was enforced (Fate Core p. 49). */
+function refreshMath(d){
   const set=isObj(d.set)?d.set:{},ex=asArr(d.extras,60);
   const slots=ex.reduce((a,e)=>a+(e.costT==='stunt'?asInt(e.costN,0,9,0):0),0),xr=ex.reduce((a,e)=>a+(e.costT==='refresh'?asInt(e.costN,0,9,0):0),0);
-  const xs=Math.max(0,(Array.isArray(d.stunts)?d.stunts.length:0)+slots-asInt(set.free,0,12,3));
-  return Math.max(1,asInt(d.ro??((set.base??3)-xs-xr),1,99,3));
+  const base=asInt(set.base,1,12,3),xs=Math.max(0,(Array.isArray(d.stunts)?d.stunts.length:0)+slots-asInt(set.free,0,12,3)),raw=base-xs-xr;
+  return{base,xs,xr,raw,hand:d.ro!=null};
 }
+function refreshOf(d){const m=refreshMath(d);return Math.max(1,d.ro!=null?asInt(d.ro,1,99,3):m.raw)}
+function refreshNote(d){const m=refreshMath(d);if(m.raw>=1)return'';return` · <span class="rwarn" title="${m.base} −${m.xs} stunts −${m.xr} extras = ${m.raw}. Refresh can’t go below 1 (Fate Core p. 49).">over the refresh limit by ${1-m.raw}</span>`}
 const compose=s=>{const f=v=>v&&String(v).trim()?String(v).trim():'…';
   if(s.type==='bonus')return`Because I ${f(s.because)}, I get a +2 when I use ${f(s.skill)} to ${s.action} when ${f(s.when)}.`;
   if(s.type==='action')return`Because I ${f(s.because)}, I can use ${f(s.skill)} to ${s.action} when ${f(s.when)}.`;
@@ -763,7 +767,7 @@ function pcCard(ch){
   const ok='pc:'+ch.id;
   return`<article class="card pc">
     <div class="pch"><div class="pcn"><b>${esc(d.name||ch.name||'Unnamed character')}</b><span>${esc(pname(ch.owner_id))}</span></div>
-      <div class="fpw"><button data-act="pcFp" data-id="${id}" data-d="-1" aria-label="Take a fate point">−</button><output>${asInt(d.fp,0,99,0)}</output><button data-act="pcFp" data-id="${id}" data-d="1" aria-label="Give a fate point">+</button><small>Fate points · refresh ${rf}</small></div></div>
+      <div class="fpw"><button data-act="pcFp" data-id="${id}" data-d="-1" aria-label="Take a fate point">−</button><output>${asInt(d.fp,0,99,0)}</output><button data-act="pcFp" data-id="${id}" data-d="1" aria-label="Give a fate point">+</button><small>Fate points · refresh ${rf}${refreshNote(d)}</small></div></div>
     ${hc?`<p class="pchc">${esc(hc)}</p>`:''}${tr?`<p class="pctr">Trouble: ${esc(tr)}</p>`:''}
     ${trk('p','Physical')}${trk('m','Mental')}
     <div class="gcqs">${cqh}</div>
