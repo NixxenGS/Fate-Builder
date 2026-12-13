@@ -479,7 +479,7 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
 @media(max-width:700px){.idg{grid-template-columns:auto minmax(0,1fr)}.idg .ref{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;padding:6px 12px}.idg .ref input{font-size:36px;width:76px}.port,.port img,.port .pinit{width:84px}.port img,.port .pinit{height:84px}}
 @media print{.updbar{display:none!important}}
 
-/* ---------- menu tidy upgrade (2026.12.13.3): grouped, labeled, accessible nav ---------- */
+/* ---------- menu tidy upgrade (2026.12.13.4): grouped, labeled, accessible nav ---------- */
 .ib.widebtn{width:auto;min-width:44px;padding:0 12px;display:inline-flex;align-items:center;gap:7px;font:700 16px var(--cond)}
 .hlbl{display:none}
 @media(min-width:640px){.hlbl{display:inline}}
@@ -522,6 +522,20 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
 .tabs button svg{width:18px;height:18px}
 .drw :focus-visible,.top :focus-visible,.tabs :focus-visible{outline:2px solid var(--ember);outline-offset:2px}
 @media(max-width:420px){.qgrid{grid-template-columns:1fr 1fr}.qbtn{min-height:60px;padding:9px 10px}}
+/* collapsible menu sections (2026.12.13.4) */
+.drw{gap:6px}
+.drw>section,.drw>nav{border-bottom:1px solid var(--line);padding-bottom:8px}
+.msec{margin:0}
+.msec-btn{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 2px;background:none;border:0;cursor:pointer;text-align:left;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit}
+.msec-btn:hover{color:var(--ember2)}
+.msec .mcount{margin-left:auto}
+.mchev2{margin-left:auto;flex:none;font-size:15px;color:var(--faint);transition:transform .18s ease}
+.msec .mcount+.mchev2{margin-left:6px}
+.msec-btn[aria-expanded="true"] .mchev2{transform:rotate(180deg)}
+.mbody{display:flex;flex-direction:column;padding-top:10px}
+.mbody[hidden]{display:none}
+.dfoot{padding:10px 2px 0}
+@media (prefers-reduced-motion:reduce){.mchev2{transition:none}}
 </style>
 </head>
 <body>
@@ -927,41 +941,48 @@ function upd(){
   const dl=$('#dlAspects');if(dl){const h=dlA(c);if(dl._h!==h){dl._h=h;dl.innerHTML=h}}
   renderTop();
 }
+/* collapsible drawer sections: state remembered per app */
+const MOPEN_KEY='fate-menu-open';
+let mOpen={};try{mOpen=JSON.parse(localStorage.getItem(MOPEN_KEY)||'{}')||{}}catch(e){mOpen={}}
+function mColl(id,def,html){
+  if(!html)return'';
+  const open=id in mOpen?!!mOpen[id]:!!def;
+  return html.replace(/<h2 class="msec">([\s\S]*?)<\/h2>/,(m,inner)=>`<h2 class="msec"><button class="msec-btn" data-act="msec" data-k="${id}" aria-expanded="${open}" aria-controls="mb-${id}">${inner}<span class="mchev2" aria-hidden="true">▾</span></button></h2><div class="mbody" id="mb-${id}"${open?'':' hidden'}>`).replace(/<\/(section|nav)>\s*$/,'</div></$1>');
+}
+function mToggle(id,btn){
+  const body=document.getElementById('mb-'+id);if(!body)return;
+  const open=body.hidden;body.hidden=!open;btn.setAttribute('aria-expanded',String(open));
+  mOpen[id]=open;try{localStorage.setItem(MOPEN_KEY,JSON.stringify(mOpen))}catch(e){}
+}
+
 function renderDrawer(){
   const c=C(),s=c.set,caps=[4,5,6,7,8];
   $('#drw').innerHTML=`<div class="dh"><div><span class="dsub">Fate Builder</span><b>Menu</b></div><button class="x" data-act="closeMenu" aria-label="Close menu">×</button></div>
-  <nav aria-label="Quick actions"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg>Quick actions</h2>
+  ${mColl('quick',1,`<nav aria-label="Quick actions"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg>Quick actions</h2>
     <div class="qgrid">
       <button class="qbtn" data-act="dice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M12 8v8M8 12h8"/></svg><b>Roll dice</b><small>Four Fate dice (D)</small></button>
       <button class="qbtn" data-act="rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><b>Rules</b><small>Fate Core reference (?)</small></button>
       <button class="qbtn" data-act="msOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V4c4-2 8 2 14 0v10c-6 2-10-2-14 0"/></svg><b>Milestone</b><small>Advance this character</small></button>
       <button class="qbtn" data-act="print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg><b>Print / PDF</b><small>Paper copy of this sheet</small></button>
     </div>
-  </nav>
-  ${accountHTML(c)}
-  <section aria-label="Characters"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6M18.5 15.4c1.6.7 2.7 2.2 3 4.6"/></svg>Characters<span class="mcount">${S.list.length} saved</span></h2>
+  </nav>`)}
+  ${mColl('account',!USER,accountHTML(c))}
+  ${mColl('characters',1,`<section aria-label="Characters"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6M18.5 15.4c1.6.7 2.7 2.2 3 4.6"/></svg>Characters<span class="mcount">${S.list.length} saved</span></h2>
     <div class="chl">${S.list.map(x=>`<button class="chi${x.id===c.id?' cur':''}" data-act="char" data-id="${esc(x.id)}"${x.id===c.id?' aria-current="true"':''}><b>${esc(x.name||'Unnamed character')}${x.id===c.id?'<span class="curtag">Current</span>':''}${x.sample?'<em class="tag">sample</em>':''}${campName(x.campaign)?`<em class="ctag">${esc(campName(x.campaign))}</em>`:''}</b><span>${esc((x.aspects[0]&&x.aspects[0].t)||'No high concept yet')}</span></button>`).join('')}</div>
     <div class="charbtns"><button class="btn pri" data-act="newChar">+ New character</button><button class="btn" data-act="dupChar">Duplicate current</button><button class="btn dng" data-act="delChar">${delArm?'Tap again to delete':'Delete'}</button></div>
-  </section>
-  ${campaignsHTML(c)}
-  <section aria-label="Advancement"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V4c4-2 8 2 14 0v10c-6 2-10-2-14 0"/></svg>Advancement</h2>
-    <button class="btn wide" data-act="msOpen">Reach a milestone</button>
-    <p class="hint">Minor, significant and major milestones, with shortcuts for each benefit.</p>
-  </section>
-  <section aria-label="Game settings"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>Game settings</h2>
+  </section>`)}
+  ${mColl('campaigns',1,campaignsHTML(c))}
+  ${mColl('settings',0,`<section aria-label="Game settings"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>Game settings</h2>
     <p class="hint" style="margin:0 0 4px">These apply to ${esc(c.name||'this character')}.</p>
     <label class="setr"><span>Skill cap<small>Great (+4) is the usual start. Pick higher for powered games.</small></span><select data-a="set" data-f="cap" data-num data-rr>${caps.map(n=>`<option value="${n}"${n===s.cap?' selected':''}>${lad(n)}</option>`).join('')}</select></label>
     <label class="setr"><span>Base refresh</span><input type="number" min="1" max="12" inputmode="numeric" data-a="set" data-f="base" data-num value="${s.base}"></label>
     <label class="setr"><span>Free stunts</span><input type="number" min="0" max="12" inputmode="numeric" data-a="set" data-f="free" data-num value="${s.free}"></label>
     <label class="setr"><span>Rule hints<small>Pyramid warnings, stunt and extra tips, recovery notes</small></span><input type="checkbox" class="sw" data-a="set" data-f="hints" data-rr${s.hints?' checked':''}></label>
     <label class="setr"><span>3D Fudge dice<small>Real thrown 4dF across the screen (loads a dice engine from a CDN on first roll). Falls back to the spin animation.</small></span><input type="checkbox" class="sw" data-act-change="dice3d"${dice3dOn()?' checked':''}></label>
-  </section>
-  ${helpHTML()}
-  ${installHTML('Fate Builder',', and your sheet opens even without internet')}
-  <section aria-label="Export"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>Export</h2>
-    <button class="btn wide" data-act="print">Print / Save as PDF</button>
-    <p class="hint">Prints a light, paper-style copy of this sheet. ${USER?'Characters save to your account and this device.':'Characters save automatically in this browser.'}</p>
-  </section>`;
+  </section>`)}
+  ${mColl('help',0,helpHTML())}
+  ${mColl('install',0,installHTML('Fate Builder',', and your sheet opens even without internet'))}
+  <p class="ver dfoot">Version ${APP_VERSION}</p>`;
 }
 function openDrawer(o){
   if(o){delArm=0;renderDrawer()}
@@ -973,7 +994,7 @@ function openDrawer(o){
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2800)}
 
 /* ---------- upgrades (2026.12.12): rules reference, update prompt, email login ---------- */
-const APP_VERSION='2026.12.13.3';
+const APP_VERSION='2026.12.13.4';
 const validPortrait=v=>typeof v==='string'&&v.length<=100000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)?v:'';
 const portraitImg=(v,cls,alt)=>{const p=validPortrait(v);return p?`<img class="${cls}" src="${p}" alt="${esc(alt||'')}">`:''};
 const RULES=[
@@ -1012,9 +1033,8 @@ function openRules(){
 }
 function closeRules(){const m=$('#mdl');if(m){m.classList.remove('open')}const ov=$('#ov2');if(ov)ov.classList.remove('open')}
 const helpHTML=()=>`<section aria-label="Help"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.2V14"/><path d="M12 17.4h.01"/></svg>Help</h2>
-  <button class="btn wide" data-act="rules">Fate Core reference (?)</button>
   <p class="hint"><span class="kbd">?</span> rules · <span class="kbd">D</span> roll · <span class="kbd">B</span>/<span class="kbd">P</span> build/play · <span class="kbd">M</span> menu</p>
-  <p class="ver">Version ${APP_VERSION}</p></section>`;
+</section>`;
 const typingIn=e=>{const t=e.target;return!!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))};
 /* email magic-link login (Google + Discord + email in every app) */
 let emailSent='',emailBusy=false;
@@ -1522,6 +1542,7 @@ document.addEventListener('click',e=>{
   switch(d.act){
     case'menu':openDrawer(true);break;
     case'closeMenu':openDrawer(false);break;
+    case'msec':mToggle(d.k,t);break;
     case'mode':S.mode=d.m;closeModal();save(false);render();break;
     case'dice':roll('',0);break;
     case'slot':if(!B()){if(i>=0)roll(c.skills[i].n,c.skills[i].r)}else openPicker(+d.r,i);break;

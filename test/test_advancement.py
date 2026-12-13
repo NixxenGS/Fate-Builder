@@ -72,6 +72,7 @@ with sync_playwright() as pw:
     pg.select_option("[data-a='extras.0'][data-f=costT]", "stunt"); settle(pg)
     check("paying an extra with a stunt slot (beyond free) is reverted", cur(pg)["extras"][0]["costT"] == "free")
     pg.evaluate("()=>openDrawer(true)"); settle(pg)
+    pg.click("#drw .msec-btn[data-k=settings]"); settle(pg)  # settings section collapsed by default
     base = pg.locator("[data-a=set][data-f=base]")
     if base.count():
         base.fill("2"); settle(pg)

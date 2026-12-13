@@ -651,7 +651,7 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
 .mh span{color:var(--ember2);font:600 16px var(--sans)}
 @media(min-width:760px){.mdl{left:50%;right:auto;bottom:auto;top:50%;width:580px;max-height:86vh;border:1px solid var(--line2);border-radius:12px;transform:translate(-50%,-46%);opacity:0;transition:opacity .18s,transform .18s}.mdl.open{transform:translate(-50%,-50%);opacity:1}}
 
-/* ---------- menu tidy upgrade (2026.12.13.3): grouped, labeled, accessible nav ---------- */
+/* ---------- menu tidy upgrade (2026.12.13.4): grouped, labeled, accessible nav ---------- */
 .ib.widebtn{width:auto;min-width:44px;padding:0 12px;display:inline-flex;align-items:center;gap:7px;font:700 16px var(--cond)}
 .hlbl{display:none}
 @media(min-width:640px){.hlbl{display:inline}}
@@ -694,6 +694,20 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
 .tabs button svg{width:18px;height:18px}
 .drw :focus-visible,.top :focus-visible,.tabs :focus-visible{outline:2px solid var(--ember);outline-offset:2px}
 @media(max-width:420px){.qgrid{grid-template-columns:1fr 1fr}.qbtn{min-height:60px;padding:9px 10px}}
+/* collapsible menu sections (2026.12.13.4) */
+.drw{gap:6px}
+.drw>section,.drw>nav{border-bottom:1px solid var(--line);padding-bottom:8px}
+.msec{margin:0}
+.msec-btn{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 2px;background:none;border:0;cursor:pointer;text-align:left;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit}
+.msec-btn:hover{color:var(--ember2)}
+.msec .mcount{margin-left:auto}
+.mchev2{margin-left:auto;flex:none;font-size:15px;color:var(--faint);transition:transform .18s ease}
+.msec .mcount+.mchev2{margin-left:6px}
+.msec-btn[aria-expanded="true"] .mchev2{transform:rotate(180deg)}
+.mbody{display:flex;flex-direction:column;padding-top:10px}
+.mbody[hidden]{display:none}
+.dfoot{padding:10px 2px 0}
+@media (prefers-reduced-motion:reduce){.mchev2{transition:none}}
 </style>
 </head>
 <body>
@@ -795,7 +809,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 function armIt(k){arm=k;clearTimeout(armT);armT=setTimeout(()=>{if(arm===k){arm='';render()}},3500)}
 
 /* ---------- upgrades (2026.12.12): rules reference, update prompt, email login ---------- */
-const APP_VERSION='2026.12.13.3';
+const APP_VERSION='2026.12.13.4';
 const validPortrait=v=>typeof v==='string'&&v.length<=100000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)?v:'';
 const portraitImg=(v,cls,alt)=>{const p=validPortrait(v);return p?`<img class="${cls}" src="${p}" alt="${esc(alt||'')}">`:''};
 const RULES=[
@@ -835,9 +849,8 @@ function openRules(){
 function closeRules(){const m=$('#mdl');if(m){m.classList.remove('open')}const ov=$('#ov2');if(ov)ov.classList.remove('open')}
 const helpHTML=()=>`<section aria-label="Help"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.2V14"/><path d="M12 17.4h.01"/></svg>Help</h2>
   <label class="setr"><span>3D Fudge dice<small>Real thrown 4dF across the screen (loads a dice engine from a CDN on first roll). Falls back to the spin animation.</small></span><input type="checkbox" class="sw" data-act-change="dice3d"${dice3dOn()?' checked':''}></label>
-  <button class="btn wide" data-act="rules">Fate Core reference (?)</button>
   <p class="hint"><span class="kbd">?</span> rules · <span class="kbd">D</span> roll · <span class="kbd">1</span>–<span class="kbd">5</span> tabs · <span class="kbd">M</span> menu</p>
-  <p class="ver">Version ${APP_VERSION}</p></section>`;
+</section>`;
 const typingIn=e=>{const t=e.target;return!!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))};
 /* email magic-link login (Google + Discord + email in every app) */
 let emailSent='',emailBusy=false;
@@ -1509,24 +1522,39 @@ function render(){
   if(k){const n=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(n){if(val!==undefined)n.value=val;n.focus({preventScroll:true});try{n.setSelectionRange(s0,s1)}catch(e){}if(n.classList.contains('grow'))grow(n)}}
   if($('#drw').classList.contains('open'))renderDrawer();
 }
+/* collapsible drawer sections: state remembered per app */
+const MOPEN_KEY='fate-gm-menu-open';
+let mOpen={};try{mOpen=JSON.parse(localStorage.getItem(MOPEN_KEY)||'{}')||{}}catch(e){mOpen={}}
+function mColl(id,def,html){
+  if(!html)return'';
+  const open=id in mOpen?!!mOpen[id]:!!def;
+  return html.replace(/<h2 class="msec">([\s\S]*?)<\/h2>/,(m,inner)=>`<h2 class="msec"><button class="msec-btn" data-act="msec" data-k="${id}" aria-expanded="${open}" aria-controls="mb-${id}">${inner}<span class="mchev2" aria-hidden="true">▾</span></button></h2><div class="mbody" id="mb-${id}"${open?'':' hidden'}>`).replace(/<\/(section|nav)>\s*$/,'</div></$1>');
+}
+function mToggle(id,btn){
+  const body=document.getElementById('mb-'+id);if(!body)return;
+  const open=body.hidden;body.hidden=!open;btn.setAttribute('aria-expanded',String(open));
+  mOpen[id]=open;try{localStorage.setItem(MOPEN_KEY,JSON.stringify(mOpen))}catch(e){}
+}
+
 function renderDrawer(){
   const m=USER&&USER.user_metadata||{},cc=m.custom_claims||{},name=USER?(m.full_name||cc.global_name||m.name||(USER.email||'GM').split('@')[0]):'',av=m.avatar_url||m.picture||'';
   const tabDesc={party:'Characters, fate points, assign to players',scene:'Scene aspects, clocks, compels',npcs:'Nameless, supporting and main NPCs',conflict:'Conflicts, contests and challenges',session:'Recap, milestones and session tools'};
   $('#drw').innerHTML=`<div class="dh"><div><span class="dsub">Fate GM</span><b>Menu</b></div><button class="x" data-act="closeMenu" aria-label="Close menu">×</button></div>
-  ${USER&&CAMP?`<nav aria-label="GM tools"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg>GM tools</h2><div class="mlist">${TABS.map(([t,l])=>`<button class="mitem${t===TAB?' cur':''}" data-act="tab" data-k="${t}"${t===TAB?' aria-current="page"':''}>${TABICON[t]||''}<span><b>${l}</b><small>${tabDesc[t]}</small></span>${t===TAB?'<span class="mbadge">Open</span>':t==='party'&&PARTY.length?`<span class="mbadge">${PARTY.length}</span>`:t==='npcs'&&G&&G.npcs.length?`<span class="mbadge">${G.npcs.length}</span>`:t==='conflict'&&G&&G.conflict?'<span class="mbadge">live</span>':'<span class="mchev" aria-hidden="true">›</span>'}</button>`).join('')}</div>
+  ${USER&&CAMP?mColl('tools',1,`<nav aria-label="GM tools"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg>GM tools</h2><div class="mlist">${TABS.map(([t,l])=>`<button class="mitem${t===TAB?' cur':''}" data-act="tab" data-k="${t}"${t===TAB?' aria-current="page"':''}>${TABICON[t]||''}<span><b>${l}</b><small>${tabDesc[t]}</small></span>${t===TAB?'<span class="mbadge">Open</span>':t==='party'&&PARTY.length?`<span class="mbadge">${PARTY.length}</span>`:t==='npcs'&&G&&G.npcs.length?`<span class="mbadge">${G.npcs.length}</span>`:t==='conflict'&&G&&G.conflict?'<span class="mbadge">live</span>':'<span class="mchev" aria-hidden="true">›</span>'}</button>`).join('')}</div>
     <div class="qgrid" style="margin-top:8px">
       <button class="qbtn" data-act="dice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M12 8v8M8 12h8"/></svg><b>Roll dice</b><small>Four Fate dice (D)</small></button>
       <button class="qbtn" data-act="rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><b>Rules</b><small>Fate Core reference (?)</small></button>
-    </div></nav>`:''}
-  ${USER?`<section aria-label="Account"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.9-3.8 4-6 8-6s7.1 2.2 8 6"/></svg>Account</h2><div class="acct">${/^https:\/\//.test(av)?`<img src="${esc(av)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc((name[0]||'?').toUpperCase())}</span>`}<div><b>${esc(name)}</b><span>Game master</span></div></div><button class="btn" data-act="signOut">Sign out</button></section>
-  <section aria-label="Your campaigns"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20L12 5l9 15z"/><path d="M12 12l4 8H8z"/></svg>Your campaigns<span class="mcount">${CAMPS.length} saved</span></h2>
+    </div></nav>`):''}
+  ${USER?mColl('account',0,`<section aria-label="Account"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.9-3.8 4-6 8-6s7.1 2.2 8 6"/></svg>Account</h2><div class="acct">${/^https:\/\//.test(av)?`<img src="${esc(av)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc((name[0]||'?').toUpperCase())}</span>`}<div><b>${esc(name)}</b><span>Game master</span></div></div><button class="btn" data-act="signOut">Sign out</button></section>`):''}
+  ${USER?mColl('campaigns',1,`<section aria-label="Your campaigns"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20L12 5l9 15z"/><path d="M12 12l4 8H8z"/></svg>Your campaigns<span class="mcount">${CAMPS.length} saved</span></h2>
     <div class="chl">${CAMPS.map(c=>`<button class="chi${c.id===CID?' cur':''}" data-act="camp" data-id="${esc(c.id)}"${c.id===CID?' aria-current="true"':''}><b>${esc(c.name)}${c.id===CID?'<span class="curtag">Current</span>':''}</b><span>Join code ${esc(c.code)}</span></button>`).join('')||'<p class="hint">None yet.</p>'}</div>
     <form class="addc" data-form="camp"><input id="campName" placeholder="New campaign name" maxlength="80" aria-label="New campaign name"><button class="btn pri">Create</button></form>
     ${CID?`<button class="btn dng" data-act="campDel" style="margin-top:10px">${arm==='campDel'?'Tap again to delete '+esc(CAMP?CAMP.name:'it'):'Delete this campaign'}</button><p class="hint">Deleting removes the scene, NPCs and log. Players keep their characters.</p>`:''}
-  </section>`:''}
-  ${helpHTML()}
-  ${installHTML('Fate GM','')}
-  <section aria-label="Player sheet"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Player sheet</h2><p class="hint" style="margin:0 0 8px">Your players build and play their characters here.</p><a class="btn wide" href="index.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Open the player sheet</a></section>`;
+  </section>`):''}
+  ${mColl('help',0,helpHTML())}
+  ${mColl('install',0,installHTML('Fate GM',''))}
+  ${mColl('player',0,`<section aria-label="Player sheet"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Player sheet</h2><p class="hint" style="margin:0 0 8px">Your players build and play their characters here.</p><a class="btn wide" href="index.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Open the player sheet</a></section>`)}
+  <p class="ver dfoot">Version ${APP_VERSION}</p>`;
 }
 function openDrawer(o){if(o)renderDrawer();$('#drw').classList.toggle('open',o);$('#ov').classList.toggle('open',o);const mb=$('[data-act="menu"]');if(mb)mb.setAttribute('aria-expanded',String(!!o));if(o)setTimeout(()=>{const x=$('#drw .x');x&&x.focus()},60);else if($('#drw').contains(document.activeElement)&&mb)mb.focus()}
 
@@ -1759,6 +1787,7 @@ document.addEventListener('click',async e=>{
     case'menu':openDrawer(true);break;
     case'reload':location.reload();break;
     case'closeMenu':openDrawer(false);break;
+    case'msec':mToggle(d.k,t);break;
     case'tab':TAB=d.k;try{localStorage.setItem('fategm-tab',TAB)}catch(err){}openDrawer(false);render();scrollTo(0,0);break;
     case'install':if(installEvt){const ev=installEvt;ev.prompt();ev.userChoice.finally(()=>{installEvt=null;renderDrawer()})}break;
     case'signIn':signIn(d.p);break;

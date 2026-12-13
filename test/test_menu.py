@@ -1,13 +1,13 @@
-"""Menu tidy upgrade tests (2026.12.13.3): grouped/labeled drawer nav in
+"""Menu tidy upgrade tests (2026.12.13.4): grouped/labeled drawer nav in
 player + GM apps, quick actions, active states, >=44px menu touch targets,
 aria-expanded/current, Escape close + focus return, header labels.
-Also writes desktop+mobile menu screenshots to ../menu-preview/.
+Also writes desktop+mobile menu screenshots to ../menu-preview2/.
 Run: ~/workspace/prime-forge-audit/venv/bin/python test/test_menu.py
 """
 import http.server, threading, functools, pathlib, os, json
 from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SHOTS = ROOT.parent / "menu-preview"; SHOTS.mkdir(exist_ok=True)
+SHOTS = ROOT.parent / "menu-preview2"; SHOTS.mkdir(exist_ok=True)
 Handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
 Handler.log_message = lambda *a, **k: None
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
@@ -77,7 +77,30 @@ with sync_playwright() as pw:
                   pg.locator("#drw.open").count() == 1
                   and pg.locator("[data-act=menu]").get_attribute("aria-expanded") == "true")
             txt = pg.locator("#drw").inner_text(); low = txt.lower()
-            check(f"{app} {tag}: version line", "Version 2026.12.13.3" in txt)
+            check(f"{app} {tag}: version line", "Version 2026.12.13.4" in txt)
+            # dedupe: each action once inside drawer
+            acts = pg.evaluate("[...document.querySelectorAll('#drw [data-act]')].map(e=>e.dataset.act)")
+            for a in (["dice","rules","msOpen","print"] if app=="player" else ["dice","rules"]):
+                check(f"{app} {tag}: drawer action '{a}' exactly once", acts.count(a)==1, acts)
+            check(f"{app} {tag}: no Advancement/Export duplicate sections",
+                  pg.locator('#drw section[aria-label="Advancement"], #drw section[aria-label="Export"]').count()==0)
+            # collapsible: every section has toggle w/ aria-expanded+controls+chevron
+            secs = pg.evaluate("""[...document.querySelectorAll('#drw .msec-btn')].map(b=>({k:b.dataset.k,
+                exp:b.getAttribute('aria-expanded'), ctl:b.getAttribute('aria-controls'),
+                chev:!!b.querySelector('.mchev2'), h:b.getBoundingClientRect().height,
+                bodyHidden:document.getElementById(b.getAttribute('aria-controls'))?.hidden}))""")
+            check(f"{app} {tag}: all sections collapsible w/ aria+chevron+44px",
+                  len(secs)>=4 and all(x["exp"] in ("true","false") and x["ctl"] and x["chev"] and x["h"]>=44
+                                       and x["bodyHidden"]==(x["exp"]=="false") for x in secs), secs)
+            byk={x["k"]:x["exp"] for x in secs}
+            if app=="player":
+                check(f"player {tag}: defaults quick+characters+campaigns open, settings/help closed",
+                      byk.get("quick")=="true" and byk.get("characters")=="true"
+                      and byk.get("settings")=="false" and byk.get("help")=="false", byk)
+            else:
+                check(f"gm {tag}: defaults tools+campaigns open, help/player closed",
+                      byk.get("tools")=="true" and byk.get("campaigns")=="true"
+                      and byk.get("help")=="false" and byk.get("player")=="false", byk)
             heads = pg.locator("#drw .msec").all_inner_texts()
             check(f"{app} {tag}: grouped section headings", len(heads) >= 4, heads)
             small = pg.evaluate("""() => [...document.querySelectorAll('#drw button, #drw select, #drw input:not([type=checkbox])')]
@@ -126,6 +149,29 @@ with sync_playwright() as pw:
     check("player quick action opens milestones, drawer closed",
           pg2.locator("#drw.open").count() == 0 and "Milestones" in pg2.locator("#mdl").inner_text())
     check("no page errors in nav actions", not errs and not errs2, errs + errs2)
+
+    # collapse state persists across drawer reopen + reload (player settings)
+    pg3, errs3 = new_page("u-p1", 1280, 900)
+    pg3.goto(BASE + "/index.html"); pg3.wait_for_timeout(1400)
+    pg3.click("[data-act=menu]"); pg3.wait_for_timeout(400)
+    pg3.click("#drw .msec-btn[data-k=settings]"); pg3.wait_for_timeout(250)
+    check("toggle expands settings + aria sync",
+          pg3.locator("#drw .msec-btn[data-k=settings]").get_attribute("aria-expanded")=="true"
+          and pg3.evaluate("document.getElementById('mb-settings').hidden")==False)
+    pg3.keyboard.press("Escape"); pg3.wait_for_timeout(300)
+    pg3.click("[data-act=menu]"); pg3.wait_for_timeout(400)
+    check("collapse state survives drawer reopen",
+          pg3.locator("#drw .msec-btn[data-k=settings]").get_attribute("aria-expanded")=="true")
+    pg3.reload(); pg3.wait_for_timeout(1400)
+    pg3.click("[data-act=menu]"); pg3.wait_for_timeout(400)
+    check("collapse state survives reload (localStorage)",
+          pg3.locator("#drw .msec-btn[data-k=settings]").get_attribute("aria-expanded")=="true"
+          and pg3.evaluate("document.getElementById('mb-settings').hidden")==False)
+    # keyboard: focus toggle, Enter collapses
+    pg3.focus("#drw .msec-btn[data-k=quick]"); pg3.keyboard.press("Enter"); pg3.wait_for_timeout(250)
+    check("keyboard Enter toggles section",
+          pg3.locator("#drw .msec-btn[data-k=quick]").get_attribute("aria-expanded")=="false")
+    check("no page errors in collapse tests", not errs3, errs3)
 
 print("\nFAILURES:", fails if fails else "none")
 raise SystemExit(1 if fails else 0)
