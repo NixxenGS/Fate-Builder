@@ -2,7 +2,7 @@
 const K='__mockdb';
 const users={'u-gm':{id:'u-gm',email:'gm@x.com',user_metadata:{full_name:'GM Nix'},app_metadata:{provider:'discord'}},
  'u-p1':{id:'u-p1',email:'p1@x.com',user_metadata:{full_name:'Player One'},app_metadata:{provider:'google'}}};
-const blank={characters:[],campaigns:[],campaign_members:[],scene_aspects:[],campaign_events:[],gm_state:[],rolls:[],profiles:[{id:'u-gm',display_name:'GM Nix'},{id:'u-p1',display_name:'Player One'}]};
+const blank={characters:[],campaigns:[],campaign_members:[],scene_aspects:[],campaign_events:[],gm_state:[],rolls:[],compel_offers:[],profiles:[{id:'u-gm',display_name:'GM Nix'},{id:'u-p1',display_name:'Player One'}]};
 const db=()=>JSON.parse(localStorage.getItem(K)||JSON.stringify(blank));
 const put=d=>localStorage.setItem(K,JSON.stringify(d));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -53,12 +53,34 @@ async function rpc(name,a){
   if(name==='join_campaign'){const c=d.campaigns.find(x=>x.code===a.p_code.trim().toUpperCase());if(!c)return{data:null,error:{message:'No campaign uses that code'}};if(!d.campaign_members.some(m=>m.campaign_id===c.id&&m.user_id===me()))d.campaign_members.push({campaign_id:c.id,user_id:me(),role:'player'});put(d);emit('campaign_members','INSERT',{campaign_id:c.id,user_id:me()},true);return{data:{id:c.id,name:c.name,code:c.code},error:null}}
   if(name==='gm_set_play'){const r=d.characters.find(x=>x.id===a.p_char);if(!r)return{data:null,error:{message:'no'}};const c=d.campaigns.find(x=>x.id===r.campaign_id);if(!c||c.gm_id!==me())return{data:null,error:{message:'That character isn\'t in a campaign you run'}};
     const p=a.p_patch,v={};if('fp'in p)v.fp=Math.max(0,p.fp|0);if(p.stress)v.stress=p.stress;if(p.cq)v.cq=p.cq;r.data={...r.data,...clone(v),gmrev:(r.data.gmrev||0)+1};r.updated_at=new Date().toISOString();put(d);emit('characters','UPDATE',r,true);return{data:clone(r.data),error:null}}
+  if(name==='rotate_campaign_code'){const c=d.campaigns.find(x=>x.id===a.p_campaign);if(!c||c.gm_id!==me())return{data:null,error:{message:'Only the GM can rotate the join code'}};c.code='R'+Math.random().toString(36).slice(2,7).toUpperCase();put(d);emit('campaigns','UPDATE',c,true);return{data:c.code,error:null}}
+  if(name==='spend_scene_invoke'){const a2=d.scene_aspects.find(x=>x.id===a.p_aspect);const member=a2&&d.campaign_members.some(m=>m.campaign_id===a2.campaign_id&&m.user_id===me());
+    if(!a2||a2.free_invokes<1||a2.hidden||a2.kind==='clock'||!member)return{data:null,error:{message:'No free invoke left on that aspect'}};
+    a2.free_invokes--;let gone=false;if(a2.kind==='boost'&&a2.free_invokes===0){d.scene_aspects=d.scene_aspects.filter(x=>x!==a2);gone=true}
+    put(d);emit('scene_aspects',gone?'DELETE':'UPDATE',a2,true);return{data:{free_invokes:a2.free_invokes,gone},error:null}}
+  if(name==='create_compel_offer'){const c=d.characters.find(x=>x.id===a.p_char);const camp=c&&d.campaigns.find(x=>x.id===c.campaign_id);
+    if(!c||!camp||camp.gm_id!==me())return{data:null,error:{message:"That character isn't in a campaign you run"}};
+    if(d.compel_offers.some(o=>o.character_id===c.id&&o.status==='pending'))return{data:null,error:{message:'That character already has a compel waiting for an answer'}};
+    const o={id:uuid(),campaign_id:c.campaign_id,character_id:c.id,player_id:c.owner_id,gm_id:me(),aspect:String(a.p_aspect||'').slice(0,200),note:String(a.p_note||'').slice(0,500),status:'pending',created_at:new Date().toISOString(),responded_at:null};
+    d.compel_offers.push(o);put(d);emit('compel_offers','INSERT',o,true);return{data:clone(o),error:null}}
+  if(name==='respond_compel'){const o=d.compel_offers.find(x=>x.id===a.p_offer&&x.player_id===me()&&x.status==='pending');
+    if(!o)return{data:null,error:{message:'That compel was already answered or cancelled'}};
+    const c=d.characters.find(x=>x.id===o.character_id);let fp=Math.max(0,(c.data.fp|0));
+    if(!a.p_accept&&fp<1)return{data:null,error:{message:'You need a fate point to refuse a compel — accept it instead'}};
+    fp=Math.max(0,Math.min(99,fp+(a.p_accept?1:-1)));o.status=a.p_accept?'accepted':'refused';o.responded_at=new Date().toISOString();
+    c.data={...c.data,fp,gmrev:(c.data.gmrev||0)+1};c.updated_at=new Date().toISOString();
+    d.campaign_events.push({id:uuid(),campaign_id:o.campaign_id,kind:'compel',payload:{character_id:o.character_id,aspect:o.aspect,result:o.status},created_at:new Date().toISOString()});
+    put(d);emit('compel_offers','UPDATE',o,true);emit('characters','UPDATE',c,true);return{data:{status:o.status,fp,character_id:o.character_id},error:null}}
+  if(name==='cancel_compel'){const o=d.compel_offers.find(x=>x.id===a.p_offer&&x.gm_id===me()&&x.status==='pending');
+    if(!o)return{data:null,error:{message:'That compel is no longer pending'}};
+    o.status='cancelled';o.responded_at=new Date().toISOString();put(d);emit('compel_offers','UPDATE',o,true);return{data:null,error:null}}
   if(name==='leave_campaign'){d.campaign_members=d.campaign_members.filter(m=>!(m.campaign_id===a.p_campaign&&m.user_id===me()));put(d);return{data:null,error:null}}
   return{data:null,error:null};
 }
 window.supabase={createClient(){return{
   auth:{onAuthStateChange(cb){listeners.push(cb);setTimeout(()=>cb('INITIAL_SESSION',session),10);return{data:{subscription:{unsubscribe(){}}}}},
     signInWithOAuth(o){window.__oauth=o;return Promise.resolve({error:null})},
+    signInWithOtp(o){window.__otp=o;return Promise.resolve({data:{},error:null})},
     signOut(){session=null;sessionStorage.removeItem('__u');listeners.forEach(f=>f('SIGNED_OUT',null));return Promise.resolve({error:null})}},
   from:qb,rpc,
   channel(name){const mine=[];const ch={on(type,o,cb){mine.push({table:o.table,event:o.event,filter:o.filter,cb});return ch},subscribe(cb){subs.push(...mine);ch._m=mine;cb&&setTimeout(()=>cb('SUBSCRIBED'),10);return ch}};return ch},

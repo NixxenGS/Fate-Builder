@@ -2,7 +2,7 @@
 // Pages and files from this site: try the network first, fall back to the saved copy.
 // The sign-in library and fonts: use the saved copy, refresh it in the background.
 // Supabase (logins and data) is never cached.
-const CACHE = 'fate-builder-v2';
+const CACHE = 'fate-builder-v3';
 const SHELL = [
   './', './index.html', './gm.html', './config.js',
   './manifest.webmanifest', './gm.webmanifest',

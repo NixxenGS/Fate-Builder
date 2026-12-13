@@ -592,6 +592,47 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
 .hopt button.on{border:2px solid var(--ember);background:var(--emberbg);color:var(--ember2)}
 .hnames{display:grid;gap:6px}
 .xbtns{margin-top:8px}.xft{justify-content:flex-end}
+/* ---- upgrades 2026.12.12: rules, update prompt, portraits, clocks, compels ---- */
+.updbar{position:fixed;left:50%;bottom:76px;z-index:70;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 12px;border:1px solid var(--ember);border-radius:10px;background:#1d1d21;color:var(--ink);font:600 15px var(--sans);box-shadow:0 10px 32px rgba(0,0,0,.55)}
+.updbar[hidden]{display:none}
+.updbar button{min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font:700 15px var(--cond)}
+.updbar button.pri{background:var(--ember);border-color:var(--ember);color:#1a0900}
+.rq{width:100%;height:46px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:0 12px;font-size:16px;outline:none;margin-top:12px}
+.rq:focus{border-color:var(--ember)}
+.rlist{display:grid;gap:8px;margin-top:12px}
+.ritem{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:10px 12px}
+.ritem b{display:block;font:800 19px/1.15 var(--cond);color:var(--ember2)}
+.ritem p{margin:4px 0 0;font-size:15px;color:var(--ink)}
+.ver{margin:0;font:600 13px var(--sans);color:var(--faint)}
+.kbd{display:inline-block;min-width:22px;text-align:center;padding:0 5px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;background:var(--field);font:700 13px var(--sans)}
+.idg{grid-template-columns:auto minmax(0,1fr) 108px}
+.port{width:104px;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.port img,.port .pinit{width:104px;height:104px;border-radius:8px;border:1px solid var(--line2);object-fit:cover;background:var(--field)}
+.port .pinit{display:grid;place-items:center;font:800 44px var(--cond);color:var(--ember2)}
+.port .tbtn{padding:0 6px;font-size:13px}
+.pthumb{width:54px;height:54px;flex:none;border-radius:8px;border:1px solid var(--line2);object-fit:cover;background:var(--field)}
+.pthumb.sm{width:40px;height:40px;border-radius:6px}
+.pinit2{width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:8px;border:1px solid var(--line);background:var(--field);font:800 24px var(--cond);color:var(--ember2)}
+.clocks{display:grid;gap:8px;margin-top:10px}
+.clock{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--panel)}
+.clock.hid{opacity:.65;border-style:dashed}
+.clock b{font:800 19px var(--cond)}
+.clock .segs{display:inline-flex;gap:4px}
+.clock .seg2{width:22px;height:22px;padding:0;border-radius:50%;border:2px solid var(--line2);background:transparent}
+.clock .seg2.on{background:var(--ember);border-color:var(--ember)}
+.clock .cnum{color:var(--mute);font:600 14px var(--sans)}
+.compel{border-color:var(--ember)}
+.sasp button.inv{border:1px solid var(--ember);background:var(--emberbg);color:var(--ember2);border-radius:12px;padding:1px 9px;font:700 13px var(--sans)}
+.gmnote{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:8px 10px;font-size:15px;resize:vertical;min-height:44px}
+.recap{width:100%;min-height:150px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
+@media(max-width:700px){.idg{grid-template-columns:auto minmax(0,1fr)}.idg .ref{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;padding:6px 12px}.idg .ref input{font-size:36px;width:76px}.port,.port img,.port .pinit{width:84px}.port img,.port .pinit{height:84px}}
+@media print{.updbar{display:none!important}}
+.mdl{position:fixed;z-index:51;left:0;right:0;bottom:0;max-height:84vh;overflow-y:auto;background:#1a1a1e;border-top:1px solid var(--line2);border-radius:14px 14px 0 0;padding:14px 16px 22px;transform:translateY(105%);transition:transform .22s ease;visibility:hidden}
+.mdl.open{transform:none;visibility:visible}
+.mh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mh b{display:block;font:800 27px/1.05 var(--cond)}
+.mh span{color:var(--ember2);font:600 16px var(--sans)}
+@media(min-width:760px){.mdl{left:50%;right:auto;bottom:auto;top:50%;width:580px;max-height:86vh;border:1px solid var(--line2);border-radius:12px;transform:translate(-50%,-46%);opacity:0;transition:opacity .18s,transform .18s}.mdl.open{transform:translate(-50%,-50%);opacity:1}}
 </style>
 </head>
 <body>
@@ -599,6 +640,7 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
   <header class="top">
     <button class="ib" data-act="menu" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="tt"><b id="ttName">Fate GM</b><span id="sync" class="sync" hidden><i></i><span></span></span></div>
+    <button class="ib" data-act="rules" aria-label="Fate Core reference" style="font:800 22px var(--cond)">?</button>
     <button class="ib" data-act="dice" aria-label="Roll four Fate dice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M12 8v8M8 12h8"/></svg></button>
   </header>
   <nav class="tabs" id="tabs" role="tablist" aria-label="GM tools" hidden></nav>
@@ -606,6 +648,8 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
 <main id="main" class="sheet"></main>
 <div id="ov" class="ov" data-act="closeMenu"></div>
 <aside id="drw" class="drw" aria-label="Menu"></aside>
+<div id="ov2" class="ov" data-act="rulesClose"></div>
+<div id="mdl" class="mdl" role="dialog" aria-modal="true" aria-label="Fate Core reference"></div>
 <div id="roll" class="roll" role="status" aria-live="polite"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <datalist id="dlSkills"></datalist>
@@ -622,6 +666,7 @@ const asInt=(v,lo,hi,d=0)=>{const n=Math.round(+v);return Number.isFinite(n)?Mat
 const pips=n=>'●'.repeat(asInt(n,0,9,0));
 const cuid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==='x'?r:(r&3|8)).toString(16)});
 const uid=()=>Math.random().toString(36).slice(2,10);
+const isUUID=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v||'');
 const NAMES={8:'Legendary',7:'Epic',6:'Fantastic',5:'Superb',4:'Great',3:'Good',2:'Fair',1:'Average',0:'Mediocre','-1':'Poor','-2':'Terrible'};
 const sg=n=>(n<0?'−':'+')+Math.abs(n);
 const nm=n=>NAMES[n]??(n>8?'Beyond Legendary':'Terrible');
@@ -688,10 +733,117 @@ const idle=()=>setSt(live?'live':'saved');
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2800)}
 function armIt(k){arm=k;clearTimeout(armT);armT=setTimeout(()=>{if(arm===k){arm='';render()}},3500)}
 
+/* ---------- upgrades (2026.12.12): rules reference, update prompt, email login ---------- */
+const APP_VERSION='2026.12.12.2';
+const validPortrait=v=>typeof v==='string'&&v.length<=100000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)?v:'';
+const portraitImg=(v,cls,alt)=>{const p=validPortrait(v);return p?`<img class="${cls}" src="${p}" alt="${esc(alt||'')}">`:''};
+const RULES=[
+['The ladder','Every skill and difficulty sits on the ladder: Terrible (−2), Poor (−1), Mediocre (+0), Average (+1), Fair (+2), Good (+3), Great (+4), Superb (+5), Fantastic (+6), Epic (+7), Legendary (+8). Roll four Fate dice (−1, 0 or +1 each) and add your skill. The difference between your total and the opposition is your shifts.','ladder shifts dice roll rating'],
+['The four actions','Overcome: get past an obstacle. Create an advantage: make or discover an aspect with free invokes. Attack: harm someone in a conflict. Defend: stop an attack or an advantage being created on you. Your skill list shows which actions each skill can take (O/C/A/D).','overcome create advantage attack defend actions'],
+['Outcomes','Fail (below the opposition): it does not work, or works at a serious cost. Tie: succeed at a minor cost — on an attack or create-an-advantage, a tie earns a boost instead. Succeed (1–2 shifts): it works. Succeed with style (3+ shifts): it works and earns a boost; on an attack you may take one shift less to gain that boost.','fail tie succeed style shifts outcome margin'],
+['Invokes & free invokes','Invoke an aspect that helps you: spend a fate point for +2 or a reroll, after seeing the dice. A free invoke (from creating an advantage, a boost, or a consequence you inflicted) does the same for free. Free invokes stack and can be passed to an ally. The same aspect can be invoked once per roll per source — a free invoke plus a paid invoke on the same aspect is fine.','invoke free invoke fate point +2 reroll aspect'],
+['Compels','When an aspect complicates your life, the GM (or anyone) can compel it: accept and gain a fate point while the complication happens, or refuse by paying a fate point. With no fate points you cannot refuse. You can also compel yourself when an aspect clearly causes trouble.','compel accept refuse fate point complication trouble'],
+['Boosts','A boost is a temporary aspect with one free invoke, earned on ties and successes with style. Use it soon: it vanishes after one invoke, or when the scene moves on.','boost temporary free invoke'],
+['Stress','Stress boxes soak shifts from a hit: mark one box equal to or greater than the shifts left after consequences. One box per hit. All stress clears at the end of the conflict (given a breather). Physique and Will add boxes: Average/Fair gives a 3rd box, Good or better a 4th.','stress boxes hit shifts physical mental'],
+['Consequences','When stress is not enough, take a consequence: mild absorbs 2, moderate 4, severe 6. Name it as an aspect — whoever inflicted it gets a free invoke on it. Consequences need treatment and time: mild clears after a scene, moderate after a session, severe after a scenario, counting from when recovery starts.','consequence mild moderate severe recovery absorbs'],
+['Extreme consequence','Once between major milestones, absorb 8 shifts by replacing one of your aspects (never your high concept) with an extreme consequence. It is renamed — not reverted — at your next major milestone, which opens the slot again.','extreme consequence 8 replace aspect'],
+['Taken out & concession','If you cannot absorb a hit, you are taken out and the winner decides your fate. Concede before the roll that would take you out: you lose on your own terms and gain 1 fate point, plus 1 for each consequence you took in that conflict.','taken out concede concession fate point'],
+['Conflicts & zones','Turn order: Notice for physical, Empathy for mental. One zone of movement is free with your action; more (or something in the way) is an Athletics overcome. Full defense: forgo your action for +2 to defense rolls until your next turn. Weapon:N adds N shifts to a hit (even on a tie); Armor:N removes N (dropping a hit to 0 gives the attacker a boost).','conflict zones movement full defense weapon armor turn order'],
+['Contests','Sides race to three victories without harming each other. Each exchange everyone rolls: highest scores a victory, two if they succeed with style and nobody else does. A tie for highest scores nothing and adds a twist. Helpers with at least Average (+1) in the skill add +1 each (teamwork).','contest victories exchange teamwork twist'],
+['Challenges','A series of overcome rolls, each with a different skill, for a complicated situation. Read the results together: failures may be successes at a serious cost, ties successes at a minor cost, and style earns a boost for a later task.','challenge tasks overcome series'],
+['Fate points & refresh','At the start of a session your fate points go up to your refresh (extras carry over); at the end of a scenario they reset to refresh. Refresh is 3 minus stunts beyond your free ones and extras that cost refresh — and it can never go below 1.','fate points refresh session scenario floor'],
+['Milestones','Minor (end of session): one benefit — swap two skills, change a stunt, rename an aspect, start moderate-consequence recovery… Significant (end of scenario): a skill point plus a minor benefit. Major (end of story arc): +1 refresh, raise the skill cap, rename your high concept, rename an extreme consequence, plus the significant benefits.','milestone minor significant major advancement skill point'],
+['Stunts','A stunt bends the rules for your character: +2 in a narrow situation, use a skill for a new action, or a rules exception (often once per session). Three are free; each extra stunt costs 1 refresh.','stunt +2 new action exception refresh'],
+['Keyboard shortcuts','? rules, D roll the dice, 1–5 switch tabs, M menu. Shortcuts never fire while you are typing in a field.','keyboard shortcuts keys']
+];
+let rulesQ='';
+function rulesListHTML(){
+  const q=rulesQ.trim().toLowerCase();
+  const hits=RULES.filter(([t,b,k])=>!q||(t+' '+b+' '+k).toLowerCase().includes(q));
+  return hits.length?hits.map(([t,b])=>`<div class="ritem"><b>${esc(t)}</b><p>${esc(b)}</p></div>`).join(''):'<p class="hint">Nothing matches. Try “invoke”, “stress” or “milestone”.</p>';
+}
+function openRules(){
+  const m=$('#mdl');if(!m)return;
+  m.innerHTML=`<div class="mh"><div><b>Fate Core reference</b><span>The short version</span></div><button class="x" data-act="rulesClose" aria-label="Close">×</button></div>
+  <input class="rq" id="rulesQ" type="search" placeholder="Search the rules…" value="${esc(rulesQ)}" aria-label="Search the rules" autocomplete="off">
+  <div class="rlist" id="rulesList">${rulesListHTML()}</div>`;
+  m.setAttribute('aria-label','Fate Core reference');m.classList.add('open');
+  const ov=$('#ov2');if(ov)ov.classList.add('open');
+  setTimeout(()=>{const i=$('#rulesQ');if(i&&matchMedia('(min-width:760px)').matches)i.focus()},60);
+}
+function closeRules(){const m=$('#mdl');if(m){m.classList.remove('open')}const ov=$('#ov2');if(ov)ov.classList.remove('open')}
+const helpHTML=()=>`<section><div class="bar">Help</div>
+  <button class="btn wide" data-act="rules">Fate Core reference (?)</button>
+  <p class="hint"><span class="kbd">?</span> rules · <span class="kbd">D</span> roll · <span class="kbd">1</span>–<span class="kbd">5</span> tabs · <span class="kbd">M</span> menu</p>
+  <p class="ver">Version ${APP_VERSION}</p></section>`;
+const typingIn=e=>{const t=e.target;return!!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))};
+/* email magic-link login (Google + Discord + email in every app) */
+let emailSent='',emailBusy=false;
+function emailHTML(){
+  if(emailSent)return`<p class="hint" role="status">Check <b>${esc(emailSent)}</b> for a sign-in link. It opens this app signed in — no password needed.</p>`;
+  return`<form class="addc" data-form="email" style="margin-top:8px"><input id="emailIn" type="email" placeholder="you@example.com" autocomplete="email" aria-label="Email address"><button class="btn" ${emailBusy?'disabled':''}>${emailBusy?'Sending…':'Email me a link'}</button></form>`;
+}
+async function signInEmail(email){
+  email=String(email||'').trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast('That email address doesn’t look right.');return}
+  if(!SB){toast('Online sign-in isn’t available right now.');return}
+  emailBusy=true;if($('#drw').classList.contains('open'))renderDrawer();else render();
+  const r=await SB.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}}).catch(e=>({error:e}));
+  emailBusy=false;
+  if(r&&r.error){toast(r.error.message||'Couldn’t send the sign-in email.');if($('#drw').classList.contains('open'))renderDrawer();else render();return}
+  emailSent=email;toast('Sign-in link sent. Check your email.');
+  if($('#drw').classList.contains('open'))renderDrawer();else render();
+}
+document.addEventListener('input',e=>{
+  if(e.target.id==='rulesQ'){rulesQ=e.target.value;const l=$('#rulesList');if(l)l.innerHTML=rulesListHTML()}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.dataset&&e.target.dataset.form==='email'){e.preventDefault();const i=e.target.querySelector('input');signInEmail(i&&i.value)}
+});
+/* PWA update prompt: never silently run stale code */
+let updShown=false;
+function showUpdate(){
+  if(updShown||sessionStorage.getItem('fate-upd-dismissed'))return;updShown=true;
+  let bar=$('#updBar');
+  if(!bar){bar=document.createElement('div');bar.id='updBar';bar.className='updbar';bar.setAttribute('role','alert');
+    bar.innerHTML='<span>New version available</span><button class="pri" data-act="updReload">Reload</button><button data-act="updDismiss" aria-label="Dismiss">Later</button>';
+    document.body.appendChild(bar)}
+  bar.hidden=false;
+}
+addEventListener('fate:update-available',showUpdate);
+function initSW(){
+  if(!('serviceWorker' in navigator))return;
+  let top=true;try{top=window.self===window.top}catch(e){top=false}
+  if(!top||!(location.protocol==='https:'||location.hostname==='localhost'))return;
+  const hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)showUpdate()});
+  addEventListener('load',async()=>{
+    try{
+      const reg=await navigator.serviceWorker.register('sw.js');
+      if(reg.waiting&&hadController)showUpdate();
+      reg.addEventListener('updatefound',()=>{
+        const w=reg.installing;if(!w)return;
+        w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showUpdate()});
+      });
+      const check=()=>{reg.update().catch(()=>{})};
+      setInterval(check,30*60*1000);
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+    }catch(e){}
+  });
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  if(t.dataset.act==='rules'){openRules()}
+  else if(t.dataset.act==='rulesClose'){closeRules()}
+  else if(t.dataset.act==='updDismiss'){sessionStorage.setItem('fate-upd-dismissed','1');const b=$('#updBar');if(b)b.hidden=true}
+  else if(t.dataset.act==='updReload'){try{if(typeof flush==='function')flush()}catch(err){}try{if(typeof flushG==='function')flushG()}catch(err){}setTimeout(()=>location.reload(),700)}
+});
+
+
 /* ---------- data ---------- */
 const pcs=()=>PARTY.slice().sort((a,b)=>String(a.data.name||a.name||'').localeCompare(String(b.data.name||b.name||'')));
 const pname=id=>{const p=PROF[id];return p&&p.display_name||'A player'};
-const newG=()=>({pool:0,poolCarry:0,hideRolls:false,npcs:[],conflict:null,contest:null,challenge:null,log:[]});
+const newG=()=>({pool:0,poolCarry:0,hideRolls:false,npcs:[],conflict:null,contest:null,challenge:null,log:[],clocks:[],notes:{},compelLogged:[]});
 function fixStunt(x){
   if(!isObj(x))return asStr(x,1000); // legacy NPC stunts are plain text and stay that way until the GM picks a template
   return{id:asStr(x.id,80)||uid(),type:STYPES[x.type]?x.type:'free',name:asStr(x.name,200),because:asStr(x.because,500),skill:asStr(x.skill,80),action:ACTS.includes(x.action)?x.action:'overcome',when:asStr(x.when,500),effect:asStr(x.effect,1000),text:asStr(x.text,2000),once:!!x.once,fpc:!!x.fpc};
@@ -757,7 +909,10 @@ function fixG(g){
     conflict:isObj(g.conflict)&&Array.isArray(g.conflict.list)?{type:g.conflict.type==='mental'?'mental':'physical',round:asInt(g.conflict.round,1,999,1),turn:asInt(g.conflict.turn,0,99,0),list:asArr(g.conflict.list,60).map(x=>({ref:asStr(x.ref,120),out:!!x.out,con:!!x.con,cq0:Array.isArray(x.cq0)?x.cq0.slice(0,10):asInt(x.cq0,0,10,0),fd:!!x.fd,zone:asStr(x.zone,80),mv:asStr(x.mv,80)})),ex:fixX(g.conflict.ex)}:null,
     contest:isObj(g.contest)&&Array.isArray(g.contest.sides)?{name:asStr(g.contest.name,120),ex:asInt(g.contest.ex,1,999,1),twist:!!g.contest.twist,log:(Array.isArray(g.contest.log)?g.contest.log:[]).slice(-50).map(x=>asStr(x,500)),sides:asArr(g.contest.sides,20).map(x=>({id:asStr(x.id,80)||uid(),name:asStr(x.name,120),v:asInt(x.v,0,3,0),res:x.res==null?null:asInt(x.res,-9,20,0),r:x.r==null?null:asInt(x.r,-2,8,0)}))}:null,
     challenge:isObj(g.challenge)?{name:asStr(g.challenge.name,120),tasks:asArr(g.challenge.tasks,60).map(t=>({id:asStr(t.id,80)||uid(),t:asStr(t.t,200),s:asStr(t.s,80),d:t.d==null||t.d===''?null:asInt(t.d,-4,14,0),res:['fail','tie','succ','style'].includes(t.res)?t.res:''}))}:null,
-    log:asArr(g.log,200).map(x=>({id:asStr(x.id,80)||uid(),at:asInt(x.at,0,9e15,Date.now()),title:asStr(x.title,200),body:asStr(x.body,50000)}))};
+    log:asArr(g.log,200).map(x=>({id:asStr(x.id,80)||uid(),at:asInt(x.at,0,9e15,Date.now()),title:asStr(x.title,200),body:asStr(x.body,50000)})),
+    clocks:asArr(g.clocks,40).map(x=>({id:asStr(x.id,80)||uid(),pubId:isUUID(x.pubId)?x.pubId:cuid(),name:asStr(x.name,120),seg:[4,6,8].includes(+x.seg)?+x.seg:6,filled:asInt(x.filled,0,8,0),visible:x.visible!==false})),
+    notes:Object.fromEntries(Object.entries(isObj(g.notes)?g.notes:{}).filter(([k,v])=>isUUID(k)&&typeof v==='string').slice(0,100).map(([k,v])=>[k,v.slice(0,5000)])),
+    compelLogged:Array.isArray(g.compelLogged)?g.compelLogged.filter(x=>typeof x==='string').slice(-100):[]};
 }
 let gLoadErr=false;
 async function loadCamps(){
@@ -767,7 +922,7 @@ async function loadCamps(){
 }
 async function loadParty(){
   const r=await SB.from('characters').select('id,owner_id,name,data,updated_at').eq('campaign_id',CID);
-  if(!r.error)PARTY=(r.data||[]).map(c=>{const d=isObj(c.data)?c.data:{};d.name=asStr(d.name,200);d.fp=asInt(d.fp,0,99,0);d.aspects=asArr(d.aspects,20);d.skills=asArr(d.skills,80).map(x=>({n:asStr(x.n,80),r:asInt(x.r,0,8,0)}));d.stunts=asArr(d.stunts,60);d.extras=asArr(d.extras,60);d.adv=asArr(d.adv,60);if(!isObj(d.cq))d.cq={};if(!isObj(d.stress))d.stress={p:[0,0,0,0],m:[0,0,0,0]};return{...c,name:asStr(c.name,200),data:d}});
+  if(!r.error)PARTY=(r.data||[]).map(c=>{const d=isObj(c.data)?c.data:{};d.name=asStr(d.name,200);d.fp=asInt(d.fp,0,99,0);d.portrait=validPortrait(d.portrait);d.aspects=asArr(d.aspects,20);d.skills=asArr(d.skills,80).map(x=>({n:asStr(x.n,80),r:asInt(x.r,0,8,0)}));d.stunts=asArr(d.stunts,60);d.extras=asArr(d.extras,60);d.adv=asArr(d.adv,60);if(!isObj(d.cq))d.cq={};if(!isObj(d.stress))d.stress={p:[0,0,0,0],m:[0,0,0,0]};return{...c,name:asStr(c.name,200),data:d}});
 }
 async function loadMembers(){
   const r=await SB.from('campaign_members').select('user_id,role').eq('campaign_id',CID);
@@ -800,7 +955,8 @@ async function openCampaign(id){
   CAMP=CAMPS.find(c=>c.id===id)||null;CSEL=null;
   loading=true;render();setSt('loading');
   await loadParty();
-  await Promise.all([loadMembers(),loadScene(),loadEvents(),loadG(),loadRolls()]);
+  await Promise.all([loadMembers(),loadScene(),loadEvents(),loadG(),loadRolls(),loadCompels()]);
+  if(CID===id)syncClocks();
   if(CID!==id)return;
   loading=false;subscribe();render();
 }
@@ -813,6 +969,7 @@ function soon(kind){
     else if(kind==='scene')await loadScene();
     else if(kind==='events')await loadEvents();
     else if(kind==='rolls'){await loadRolls();if(cid===CID)renderGLog();return}
+    else if(kind==='compels')await loadCompels();
     if(cid===CID)render();
   },250);
 }
@@ -826,6 +983,7 @@ function subscribe(){
     .on('postgres_changes',{event:'*',schema:'public',table:'scene_aspects',filter:f},()=>soon('scene'))
     .on('postgres_changes',{event:'*',schema:'public',table:'campaign_events',filter:f},()=>soon('events'))
     .on('postgres_changes',{event:'*',schema:'public',table:'rolls',filter:f},()=>soon('rolls'))
+    .on('postgres_changes',{event:'*',schema:'public',table:'compel_offers',filter:f},()=>soon('compels'))
     .subscribe(st=>{if(cid!==CID)return;live=st==='SUBSCRIBED';if(stNow!=='saving')idle()});
 }
 function saveG(){
@@ -856,6 +1014,7 @@ function gateView(){
   if(!ONLINE)return`<div class="gate"><h1>Fate GM</h1><p>The GM app needs the online setup. Fill in <b>config.js</b> with your Supabase project (see the README).</p><p><a href="index.html">Open the player sheet</a></p></div>`;
   if(!USER)return`<div class="gate"><h1>Fate GM</h1><p>Run your Fate Core table: see your players’ characters live, set the scene, build opposition and track conflicts.</p>
     <div class="btns"><button class="btn sso g" data-act="signIn" data-p="google">Continue with Google</button><button class="btn sso d" data-act="signIn" data-p="discord">Continue with Discord</button></div>
+    ${emailHTML()}
     <p>Players use the <a href="index.html">player sheet</a> and join with your campaign’s code.</p></div>`;
   if(!CAMPS.length)return`<div class="gate"><h1>Your first campaign</h1><p>Give it a name. You’ll get a join code to share with your players.</p>
     <form class="addc" data-form="camp"><input id="campName" placeholder="Campaign name" maxlength="80" aria-label="Campaign name"><button class="btn pri">Create</button></form></div>`;
@@ -875,12 +1034,15 @@ function pcCard(ch){
   const comp=x=>x.k==='acts'?(()=>{const a=x.a||{},on=[['o','overcome'],['c','create an advantage'],['a','attack'],['d','defend']].filter(([k])=>a[k]).map(([,l])=>l);return on.length?`can ${on.join(', ')}${x.s?` with ${x.s}`:''}`:''})():x.k==='skill'?`${x.n||'Skill'} ${sg(x.r||0)}`:x.k==='rating'?`${x.kind}:${x.v}`:x.k==='stress'?`${x.n||'Stress'} ${(x.b||[]).length} boxes`:(x.t||'');
   const ok='pc:'+ch.id;
   return`<article class="card pc">
-    <div class="pch"><div class="pcn"><b>${esc(d.name||ch.name||'Unnamed character')}</b><span>${esc(pname(ch.owner_id))}</span></div>
+    <div class="pch">${portraitImg(d.portrait,'pthumb','')||`<span class="pinit2" aria-hidden="true">${esc(((d.name||ch.name||'?').trim()[0]||'?'))}</span>`}<div class="pcn"><b>${esc(d.name||ch.name||'Unnamed character')}</b><span>${esc(pname(ch.owner_id))}</span></div>
       <div class="fpw"><button data-act="pcFp" data-id="${id}" data-d="-1" aria-label="Take a fate point">−</button><output>${asInt(d.fp,0,99,0)}</output><button data-act="pcFp" data-id="${id}" data-d="1" aria-label="Give a fate point">+</button><small>Fate points · refresh ${rf}${refreshNote(d)}</small></div></div>
     ${hc?`<p class="pchc">${esc(hc)}</p>`:''}${tr?`<p class="pctr">Trouble: ${esc(tr)}</p>`:''}
     ${trk('p','Physical')}${trk('m','Mental')}
     <div class="gcqs">${cqh}</div>
     ${(d.adv||[]).length?`<div class="mblk" style="margin:0"><b>Their advantages &amp; boosts</b><p>${d.adv.map(a=>`${esc(a.t)}${a.k==='boost'?' (boost)':''} ${pips(a.inv)}`).join(' · ')}</p></div>`:''}
+    <div class="btns"><button class="tbtn" data-act="compelOpen" data-id="${id}" aria-expanded="${compelFor===ch.id}">Offer compel</button></div>
+    ${compelFormHTML(ch)}
+    ${gmNoteHTML(ch)}
     <details class="more" data-ok="${esc(ok)}"${OPEN.has(ok)?' open':''}><summary>Full sheet</summary>
       ${asp.some(a=>a.t)?`<div class="mblk"><b>Aspects</b><ul>${asp.filter(a=>a.t).map(a=>`<li>${a.l?`<em>${esc(a.l)}:</em> `:''}${esc(a.t)}</li>`).join('')}</ul></div>`:''}
       ${sk?`<div class="mblk"><b>Skills</b>${sk}</div>`:''}
@@ -891,10 +1053,12 @@ function pcCard(ch){
 }
 function partyView(){
   const list=pcs(),without=MEMBERS.filter(m=>m.role!=='gm'&&!PARTY.some(c=>c.owner_id===m.user_id));
-  return`<div class="gmhead"><div><h1>${esc(CAMP.name)}</h1><p class="hint">Players join with code <span class="jc">${esc(CAMP.code)}</span> <button class="tbtn" data-act="copyCode">Copy code</button> <button class="tbtn" data-act="rotateCode">${arm==='rotateCode'?'Tap again: new code (old stops working)':'New code'}</button></p></div>
+  return`<div class="gmhead"><div><h1>${esc(CAMP.name)}</h1><p class="hint">Players join with code <span class="jc">${esc(CAMP.code)}</span> <button class="tbtn" data-act="copyCode">Copy code</button> <button class="tbtn" data-act="copyInvite">Copy invite link</button> <button class="tbtn" data-act="rotateCode">${arm==='rotateCode'?'Tap again: new code (old stops working)':'New code'}</button></p>
+    <form class="addc" data-form="rename" style="margin-top:8px"><input id="campRename" value="${esc(CAMP.name)}" maxlength="80" aria-label="Campaign name"><button class="btn">Rename campaign</button></form></div>
     <div class="btns"><button class="btn" data-act="refreshAll"${list.length?'':' disabled'}>New session: refresh fate points</button><button class="btn" data-act="clearAll"${list.length?'':' disabled'}>${arm==='clearAll'?'Tap again to clear':'Clear all stress'}</button></div></div>
   ${list.length?`<div class="grid" style="margin-top:16px">${list.map(pcCard).join('')}</div>`:`<p class="empty" style="margin-top:16px">No characters yet. Players sign in to the <a href="index.html" style="color:var(--ember2)">player sheet</a>, join with code <b>${esc(CAMP.code)}</b>, then pick this campaign for a character.</p>`}
-  ${without.length?`<p class="hint">Joined, no character picked yet: ${esc(without.map(m=>pname(m.user_id)).join(', '))}</p>`:''}`;
+  ${without.length?`<p class="hint">Joined, no character picked yet: ${esc(without.map(m=>pname(m.user_id)).join(', '))}</p>`:''}
+  ${compelListHTML()}`;
 }
 function sceneView(){
   const row=a=>`<div class="card sa${a.hidden?' hid':''}">
@@ -906,10 +1070,11 @@ function sceneView(){
       <button class="x" data-act="saDel" data-id="${esc(a.id)}" aria-label="Delete aspect">×</button></div>`;
   return`<div class="gmhead"><div><h1>Scene</h1><p class="hint">Players see the scene name and visible aspects on their sheets, live.</p></div></div>
   <label class="fld" style="margin-top:14px"><span class="lbl">Scene name</span><input id="sceneName" data-k="scene-name" value="${esc(CAMP.scene_name||'')}" maxlength="120" placeholder=" "></label>
-  <div class="salist">${SCENE.length?SCENE.map(row).join(''):'<p class="empty">No aspects in this scene yet.</p>'}</div>
+  <div class="salist">${SCENE.filter(a=>a.kind!=='clock').length?SCENE.filter(a=>a.kind!=='clock').map(row).join(''):'<p class="empty">No aspects in this scene yet.</p>'}</div>
   <form class="addc" data-form="sa"><select id="saKind" aria-label="Kind">${Object.entries(KIND).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><input id="saText" placeholder="New scene aspect" maxlength="200" aria-label="New scene aspect"><button class="btn pri">Add</button></form>
   <p class="hint">Boosts last for one invoke, then they’re gone. Hidden aspects stay secret until you reveal them.</p>
-  ${SCENE.length?`<button class="btn dng" data-act="clearScene" style="margin-top:12px">${arm==='clearScene'?'Tap again to clear the scene':'Clear scene'}</button>`:''}`;
+  ${SCENE.some(a=>a.kind!=='clock')?`<button class="btn dng" data-act="clearScene" style="margin-top:12px">${arm==='clearScene'?'Tap again to clear the scene':'Clear scene'}</button>`:''}
+  ${clocksHTML()}`;
 }
 const NPC_HINT={nameless:'Quick opposition with one or two aspects and one shared stress track. Average: one or two Average skills, no stress boxes. Fair: one Fair and one or two Average skills, one box. Good: one Good, one Fair and one or two Average skills, two boxes. Raise the group size for a mob; extra shifts from a hit carry over to the next member.',
   supporting:'A named face: high concept, trouble and another aspect or two, four or five skills in a column (one at each step below the top), one stunt, two stress tracks of two boxes (plus any bonus boxes from Physique or Will), a mild consequence and, if they’re tough, a moderate one.',
@@ -1114,7 +1279,7 @@ function xSideHTML(X,s){
   const sel=`<select data-xref="${s}" aria-label="${label}">${s==='b'?`<option value=""${S.ref?'':' selected'}>Passive difficulty</option>`:''}${opts}</select>`;
   if(s==='b'&&!S.ref)return`<div class="xs"><span class="xl">${label}</span>${sel}<div class="xdiff"><button data-act="xDiff" data-d="-1" aria-label="Lower difficulty">−</button><b>${esc(lad(X.diff))}</b><button data-act="xDiff" data-d="1" aria-label="Higher difficulty">+</button></div></div>`;
   if(!w)return`<div class="xs"><span class="xl">${label}</span>${sel}</div>`;
-  const sks=skillsOf(w),mob=mobOf(w),fd=s==='b'&&fdOn(S.ref),fp=w.kind==='pc'?asInt(w.d.fp,0,99,0):asInt(G.pool,0,99,0),free=SCENE.filter(a=>a.free_invokes>0);
+  const sks=skillsOf(w),mob=mobOf(w),fd=s==='b'&&fdOn(S.ref),fp=w.kind==='pc'?asInt(w.d.fp,0,99,0):asInt(G.pool,0,99,0),free=SCENE.filter(a=>a.kind!=='clock'&&a.free_invokes>0);
   const notes=[S.sk?`${esc(S.sk)} ${sg(skR(w,S.sk))}`:'no skill +0',mob?`mob +${mob}`:'',fd?'full defense +2':'',...S.mods.map(m=>m.k==='fp'?`invoked ${m.amt?'+2':'(reroll)'}`:m.k==='free'?`${m.boost?'boost':'free invoke'} “${esc(m.atext)}” ${m.amt?'+2':'(reroll)'}`:`stunt +${m.amt}`)].filter(Boolean);
   return`<div class="xs"><span class="xl">${label}</span>${sel}<select data-xsk="${s}" aria-label="${label} skill"><option value="">No skill (+0)</option>${sks.map(x=>`<option value="${esc(x.n)}"${x.n===S.sk?' selected':''}>${esc(x.n)} ${sg(x.r)}</option>`).join('')}</select>
     <div class="xr">${S.d?`<div class="dice xd">${S.d.map(v=>`<span class="die${v>0?' p':v<0?' m':''}">${v>0?'+':v<0?'−':''}</span>`).join('')}</div>${S.mods.length?'':`<button class="tbtn" data-act="xClear" data-s="${s}" title="Clear the dice">Clear</button>`}`:`<button class="btn" data-act="xRoll" data-s="${s}">Roll</button>`}<span class="xor">or</span><input data-xman="${s}" data-k="xman:${s}" type="number" inputmode="numeric" value="${S.man??''}" placeholder="result" aria-label="${label} result rolled elsewhere"><span class="xt">${tot==null?'—':`<b>${sg(tot)}</b>${esc(nm(tot))}`}</span></div>
@@ -1139,7 +1304,7 @@ function xOutHTML(X,r){
   const btns=[];
   if(r.aBoost||(X.act==='attack'&&X.lfb&&r.raw>=3))btns.push(boostBtn('a',aw?aw.name:'them',X.aB));
   if(r.bBoost&&bw)btns.push(boostBtn('b',bw.name,X.bB));
-  if(r.adv&&!X.adv)btns.push(`<form class="addc" data-form="xadv"><input id="xAdvName" data-k="xadv" maxlength="200" placeholder="Name the new aspect"><button class="btn pri">Add (${r.adv} free)</button></form>${SCENE.filter(a=>a.kind!=='boost').map(a=>`<button class="btn" data-act="xAdvOn" data-id="${esc(a.id)}" data-n="${r.adv}">+${r.adv} on “${esc(a.text)}”</button>`).join('')}`);
+  if(r.adv&&!X.adv)btns.push(`<form class="addc" data-form="xadv"><input id="xAdvName" data-k="xadv" maxlength="200" placeholder="Name the new aspect"><button class="btn pri">Add (${r.adv} free)</button></form>${SCENE.filter(a=>a.kind!=='boost'&&a.kind!=='clock').map(a=>`<button class="btn" data-act="xAdvOn" data-id="${esc(a.id)}" data-n="${r.adv}">+${r.adv} on “${esc(a.text)}”</button>`).join('')}`);
   if(r.move&&!X.applied){const p=c.list.find(x=>x.ref===X.a.ref);if(p)btns.push(`<button class="btn pri" data-act="xMove">Move ${esc(aw?aw.name:'them')} to ${esc(zoneName(X.move))}</button>`)}
   if(btns.filter(Boolean).length)h+=`<div class="btns xbtns">${btns.join('')}</div>`;
   if(X.applied)h+='<p class="hint" style="margin:6px 0 0">Applied. Tap Done when the exchange is resolved.</p>';
@@ -1182,7 +1347,7 @@ function conflictView(){
     const mvp=p.mv&&zHere?`<div class="cmv"><span>To ${esc(zoneName(p.mv))} · ${dist} zone${dist===1?'':'s'}</span>${dist<=1?`<button data-act="cMvFree" data-i="${i}" title="One zone is free on top of their action, if nothing is in the way">Free move</button>`:''}<button data-act="cMvRoll" data-i="${i}" title="More than one zone, or something in the way: overcome with Athletics as their action">Overcome</button><button data-act="cMvForce" data-i="${i}">Move anyway</button><button data-act="cMvCancel" data-i="${i}" aria-label="Cancel move">×</button></div>`:'';
     return`<div class="crow${i===c.turn?' cur':''}${p.out?' out':''}">
       <span class="cord">${i+1}</span>
-      <div class="cn"><b>${esc(w.name)}</b><span>${w.kind==='pc'?'Player':'NPC'} · ${esc(w.sub)} · ${initSkill(c.type)} ${sg(initOf(w,c.type))}${cons?` · ${cons} consequence${cons>1?'s':''}`:''}</span></div>
+      <div class="cn"><b>${w.kind==='pc'?portraitImg(w.d.portrait,'pthumb sm',''):''}${esc(w.name)}</b><span>${w.kind==='pc'?'Player':'NPC'} · ${esc(w.sub)} · ${initSkill(c.type)} ${sg(initOf(w,c.type))}${cons?` · ${cons} consequence${cons>1?'s':''}`:''}</span></div>
       <div class="cbtn"><button data-act="cMove" data-i="${i}" data-d="-1" aria-label="Move up"${i?'':' disabled'}>↑</button><button data-act="cMove" data-i="${i}" data-d="1" aria-label="Move down"${i<c.list.length-1?'':' disabled'}>↓</button>${p.con?'<button class="on" disabled>Conceded</button>':`<button class="${p.out?'on':''}" data-act="cOut" data-i="${i}" aria-pressed="${p.out}">${p.out?'Taken out':'Take out'}</button><button data-act="cConcede" data-i="${i}" title="Gives 1 fate point plus 1 per consequence taken in this conflict">Concede</button>`}<button data-act="cRemove" data-i="${i}" aria-label="Remove from conflict">×</button></div>
       <div class="cxl">${zsel}<button class="${p.fd?'on2':''}" data-act="cFd" data-i="${i}" aria-pressed="${!!p.fd}"${p.out?' disabled':''} title="Forgo their action: +2 to all defense rolls until their next turn">${p.fd?'Full defense +2':'Full defense'}</button><button data-act="xNew" data-i="${i}"${p.out?' disabled':''}>Act</button></div>${mvp}
       <div class="cbx">${bx}${cqs.length?`<div class="cqc">${cqs.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div></div>`;
@@ -1213,6 +1378,10 @@ function sessionView(){
       <input class="msnote" id="msNote" maxlength="200" placeholder="Note for players (optional)" aria-label="Milestone note">
       <div class="btns">${Object.entries(LEVEL).map(([k,l])=>`<button class="btn" data-act="giveMs" data-k="${k}">${l}</button>`).join('')}</div>
       ${EVENTS.length?`<ul class="evl">${EVENTS.map(e=>`<li><div><b>${LEVEL[e.payload&&e.payload.level]||'Milestone'} milestone</b><span>${esc(fmtDate(e.created_at))}${e.payload&&e.payload.note?` · ${esc(e.payload.note)}`:''}</span></div><button class="x" data-act="evDel" data-id="${esc(e.id)}" aria-label="Remove">×</button></li>`).join('')}</ul>`:''}</section>
+    <section class="card wide"><div class="bar">Session recap</div>
+      <p class="hint" style="margin:0 0 8px">Party state, scene, clocks, compels, session log and recent rolls as plain text, ready to paste into Discord.</p>
+      <button class="btn pri" data-act="recapCopy">Copy session recap</button>
+      <details class="more" style="margin-top:10px"><summary>Preview</summary><textarea id="recapText" class="recap" readonly aria-label="Session recap preview">${esc(buildRecap())}</textarea></details></section>
     <section class="card wide"><div class="bar">Session log</div>
       <button class="addb" data-act="logAdd" style="margin:0 0 10px">+ New entry</button>
       ${G.log.length?`<div class="ngrid">${G.log.map((x,i)=>`<article class="card note"><div class="ch"><input class="cname" data-k="log:${esc(x.id)}:t" data-log="${i}" data-p="title" value="${esc(x.title)}" placeholder="Name this entry" aria-label="Entry name"><button class="ndel${arm==='log:'+x.id?' arm':''}" data-act="logDel" data-id="${esc(x.id)}" aria-label="Delete entry">${arm==='log:'+x.id?'Delete?':'×'}</button></div><p class="ndate">${esc(fmtDate(x.at))}</p><textarea class="grow nta" rows="3" data-k="log:${esc(x.id)}:b" data-log="${i}" data-p="body" placeholder="What happened, who showed up, what’s next…">${esc(x.body)}</textarea></article>`).join('')}</div>`:'<p class="hint">Keep recaps, prep and loose threads here. Only you see them.</p>'}</section>
@@ -1282,6 +1451,7 @@ function renderDrawer(){
     <form class="addc" data-form="camp"><input id="campName" placeholder="New campaign name" maxlength="80" aria-label="New campaign name"><button class="btn pri">Create</button></form>
     ${CID?`<button class="btn dng" data-act="campDel" style="margin-top:10px">${arm==='campDel'?'Tap again to delete '+esc(CAMP?CAMP.name:'it'):'Delete this campaign'}</button><p class="hint">Deleting removes the scene, NPCs and log. Players keep their characters.</p>`:''}
   </section>`:''}
+  ${helpHTML()}
   ${installHTML('Fate GM','')}
   <section><div class="bar">Player sheet</div><p class="hint" style="margin:0 0 8px">Your players build and play their characters here.</p><a class="btn wide" href="index.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Open the player sheet</a></section>`;
 }
@@ -1340,7 +1510,7 @@ function outHTML(){
   const gt=(GETS[R.act]||{})[k];let act='';
   if(R.act==='create an advantage'&&(k==='tie'||k==='succ'||k==='style')&&!R.adding){
     const n=k==='style'?2:1;
-    act=`<div class="btns"><button class="btn" data-act="rGet" data-k="${k==='tie'?'boost':'adv'+n}">${k==='tie'?'Put the boost on the scene':'Add aspect to scene ('+n+' free)'}</button>${SCENE.filter(x=>x.kind!=='boost').map(x=>`<button class="btn" data-act="saAddInv" data-id="${esc(x.id)}" data-n="${n}">+${n} invoke on “${esc(x.text)}”</button>`).join('')}</div>`;
+    act=`<div class="btns"><button class="btn" data-act="rGet" data-k="${k==='tie'?'boost':'adv'+n}">${k==='tie'?'Put the boost on the scene':'Add aspect to scene ('+n+' free)'}</button>${SCENE.filter(x=>x.kind!=='boost'&&x.kind!=='clock').map(x=>`<button class="btn" data-act="saAddInv" data-id="${esc(x.id)}" data-n="${n}">+${n} invoke on “${esc(x.text)}”</button>`).join('')}</div>`;
   }else if(gt&&!R.adding&&!(R.act==='attack'&&raw===0&&R.weapon))act=`<div class="btns"><button class="btn" data-act="rGet" data-k="${gt}">${gt==='boost'?'Put the boost on the scene':'Add the aspect to the scene'}</button></div>`;
   if(R.adding)act=`<form class="addc" data-form="radv"><input id="rAdvName" maxlength="200" placeholder="${R.adding==='boost'?'Name the boost':'Name the aspect'}"><button class="btn pri">Add</button></form>`;
   return`<div class="rout ${k}"><b>${OUTN[k][0].toUpperCase()+OUTN[k].slice(1)}${raw?` by ${Math.abs(raw)}`:''}</b><p>${txt}${note?' '+note:''}</p>${act}</div>`;
@@ -1362,7 +1532,7 @@ function renderRoll(anim){
     <span class="rl">GM point<small>${pool} in pool</small></span><button data-act="rmod" data-k="fp" data-v="2"${no}>+2</button><button data-act="rmod" data-k="fp" data-r="1"${no}>Reroll</button>
     <span class="rl">Stunt<small>+2 bonus</small></span><button class="st" data-act="rmod" data-k="stunt" data-v="2">+2</button><span></span>
   </div>
-  ${SCENE.filter(a=>a.free_invokes>0).map(a=>`<div class="rad"><span title="${esc(a.text)}">${esc(a.text)}<i>${pips(a.free_invokes)}</i></span><button data-act="saUse" data-id="${esc(a.id)}" data-m="2">+2</button><button data-act="saUse" data-id="${esc(a.id)}" data-m="r">Reroll</button></div>`).join('')}
+  ${SCENE.filter(a=>a.kind!=='clock'&&a.free_invokes>0).map(a=>`<div class="rad"><span title="${esc(a.text)}">${esc(a.text)}<i>${pips(a.free_invokes)}</i></span><button data-act="saUse" data-id="${esc(a.id)}" data-m="2">+2</button><button data-act="saUse" data-id="${esc(a.id)}" data-m="r">Reroll</button></div>`).join('')}
   </div>
   <div class="rft"><button class="tbtn" data-act="rUndo"${R.log.length?'':' disabled'}>Undo last</button><button class="tbtn" data-act="rAgain">New roll</button></div>`;
   el.classList.add('open');
@@ -1510,7 +1680,7 @@ document.addEventListener('click',async e=>{
     case'saDel':{SCENE=SCENE.filter(x=>x.id!==d.id);render();const r=await SB.from('scene_aspects').delete().eq('id',d.id);if(r.error)toast(r.error.message);break}
     case'clearScene':
       if(arm!=='clearScene'){armIt('clearScene');render();break}
-      arm='';{SCENE=[];render();const r=await SB.from('scene_aspects').delete().eq('campaign_id',CID);if(r.error)toast(r.error.message);else toast('Scene cleared')}break;
+      arm='';{const ids=SCENE.filter(a=>a.kind!=='clock').map(a=>a.id);SCENE=SCENE.filter(a=>a.kind==='clock');render();const r=ids.length?await SB.from('scene_aspects').delete().in('id',ids):{error:null};if(r.error)toast(r.error.message);else toast('Scene cleared (clocks kept)')}break;
     /* npcs */
     case'npcAdd':{const n=newNpc(d.k,d.q);G.npcs.unshift(n);OPEN.add('npc:'+n.id);saveG();render();const f=document.querySelector(`[data-k="n:${n.id}:name"]`);if(f){f.scrollIntoView({block:'center'});f.focus({preventScroll:true})}break}
     case'npcAddItem':{const n=npcOf(d.id);if(!n)break;const add={aspects:'',skills:{n:'',r:1},stunts:'',stress:{n:'Stress',b:[0,0]},cq:{v:2,t:''}}[d.arr];n[d.arr].push(JSON.parse(JSON.stringify(add)));saveG();render();break}
@@ -1634,6 +1804,156 @@ document.addEventListener('click',async e=>{
   }
 });
 
+
+/* ---------- upgrades: rename, invite, recap, compels, clocks, GM notes, shortcuts ---------- */
+let COMPELS=[],compelFor='',compelFirst=true,clockWarned=false;
+const schemaHint=(what,err)=>toast(new RegExp(what+'|function|schema|column|constraint','i').test((err&&err.message)||'')?'That needs the updated schema.sql run in Supabase first.':((err&&err.message)||'Something went wrong.'));
+async function loadCompels(){
+  if(!SB||!CID){COMPELS=[];return}
+  const cid=CID;
+  const r=await SB.from('compel_offers').select('id,campaign_id,character_id,player_id,aspect,note,status,created_at,responded_at').eq('campaign_id',cid).order('created_at',{ascending:false}).limit(30).then(x=>x,()=>({error:1}));
+  if(cid!==CID)return;
+  if(r.error){COMPELS=[];return}
+  const rows=r.data||[];
+  if(G&&!compelFirst){
+    const logged=new Set(G.compelLogged||[]);
+    rows.filter(o=>(o.status==='accepted'||o.status==='refused')&&!logged.has(o.id)).forEach(o=>{
+      const ch=PARTY.find(c=>c.id===o.character_id),name=ch?(ch.data.name||ch.name||'A character'):'A character';
+      G.log.unshift({id:uid(),at:Date.now(),title:`Compel ${o.status}: ${name}`,body:`“${o.aspect}”${o.note?` — ${o.note}`:''} (${o.status==='accepted'?'+1':'−1'} fate point)`});
+      logged.add(o.id);toast(`${name} ${o.status} the compel on “${o.aspect}”`);
+    });
+    if(logged.size!==(G.compelLogged||[]).length){G.compelLogged=[...logged].slice(-100);saveG()}
+  }
+  if(compelFirst&&G){G.compelLogged=rows.filter(o=>o.status!=='pending').map(o=>o.id).slice(-100)}
+  compelFirst=false;COMPELS=rows;
+}
+function compelListHTML(){
+  if(!COMPELS.length)return'';
+  const nameOf=o=>{const ch=PARTY.find(c=>c.id===o.character_id);return ch?(ch.data.name||ch.name||'Character'):'Character'};
+  return`<section class="card" style="margin-top:16px"><div class="bar">Compel offers</div>
+  <ul class="evl">${COMPELS.slice(0,10).map(o=>`<li><div><b>${esc(nameOf(o))}</b><span>“${esc(o.aspect)}”${o.note?` — ${esc(o.note)}`:''} · ${esc(o.status)}</span></div>${o.status==='pending'?`<button class="tbtn" data-act="compelCancel" data-id="${esc(o.id)}">Cancel</button>`:''}</li>`).join('')}</ul></section>`;
+}
+function compelFormHTML(ch){
+  if(compelFor!==ch.id)return'';
+  const aspects=(ch.data.aspects||[]).filter(a=>a&&a.t).map(a=>a.t);
+  return`<form class="addc" data-form="compel" data-id="${esc(ch.id)}" style="flex-wrap:wrap">
+    <select id="compelAspect" aria-label="Aspect to compel">${aspects.map(t=>`<option>${esc(t)}</option>`).join('')}<option value="">(type your own below)</option></select>
+    <input id="compelText" maxlength="200" placeholder="…or a situation aspect" aria-label="Compel aspect (free text)">
+    <input id="compelNote" maxlength="500" placeholder="What goes wrong? (optional)" aria-label="Compel note">
+    <button class="btn pri">Send compel</button></form>
+  <p class="hint">They get a live Accept (+1 fate point) / Refuse (−1) prompt on their sheet.</p>`;
+}
+async function sendCompel(charId,aspect,note){
+  const r=await SB.rpc('create_compel_offer',{p_char:charId,p_aspect:aspect,p_note:note||''}).then(x=>x,err=>({error:err}));
+  if(r.error){schemaHint('create_compel_offer',r.error);return}
+  compelFor='';await loadCompels();render();toast('Compel sent');
+}
+/* clocks: GM state is the source of truth; visible clocks publish to scene_aspects
+   (kind 'clock') so players see them. Hidden clocks never leave gm_state. */
+async function publishClock(cl){
+  if(!SB||!CID)return;
+  const cid=CID;
+  if(cl.visible){
+    const r=await SB.from('scene_aspects').upsert({id:cl.pubId,campaign_id:cid,text:cl.name,kind:'clock',free_invokes:cl.filled,segments:cl.seg,hidden:false,sort:900}).then(x=>x,err=>({error:err}));
+    if(r.error&&!clockWarned){clockWarned=true;toast('Clocks are saved for you, but showing them to players needs the updated schema.sql run in Supabase.')}
+  }else{
+    await SB.from('scene_aspects').delete().eq('id',cl.pubId).then(()=>{},()=>{});
+  }
+}
+async function syncClocks(){
+  if(!G||!SB||!CID)return;
+  const visible=new Set((G.clocks||[]).filter(c=>c.visible).map(c=>c.pubId));
+  const orphans=SCENE.filter(a=>a.kind==='clock'&&!visible.has(a.id));
+  if(orphans.length)await SB.from('scene_aspects').delete().in('id',orphans.map(a=>a.id)).then(()=>{},()=>{});
+  for(const cl of (G.clocks||[]).filter(c=>c.visible))await publishClock(cl);
+}
+function clocksHTML(){
+  const list=(G&&G.clocks)||[];
+  return`<div class="gmhead" style="margin-top:22px"><div><h1 style="font-size:28px">Clocks</h1><p class="hint">Countdowns for looming trouble. Visible clocks appear on player sheets, live; hidden ones stay yours.</p></div></div>
+  ${list.length?`<div class="clocks">${list.map(cl=>`<div class="clock${cl.visible?'':' hid'}"><b>${esc(cl.name)}</b>
+    <span class="segs">${Array.from({length:cl.seg},(_,i)=>`<button class="seg2${i<cl.filled?' on':''}" data-act="clockSet" data-id="${esc(cl.id)}" data-v="${i+1}" aria-label="Set ${esc(cl.name)} to ${i+1} of ${cl.seg}"></button>`).join('')}</span>
+    <span class="cnum">${cl.filled}/${cl.seg}</span>
+    <button class="tbtn" data-act="clockSet" data-id="${esc(cl.id)}" data-v="${cl.filled-1}" aria-label="Tick back">−</button>
+    <button class="tbtn" data-act="clockSet" data-id="${esc(cl.id)}" data-v="${cl.filled+1}" aria-label="Tick forward">+</button>
+    <button class="tbtn${cl.visible?' on':''}" data-act="clockVis" data-id="${esc(cl.id)}" aria-pressed="${cl.visible}">${cl.visible?'Visible':'Hidden'}</button>
+    <button class="x" data-act="clockDel" data-id="${esc(cl.id)}" aria-label="Delete clock">×</button></div>`).join('')}</div>`:'<p class="empty">No clocks yet.</p>'}
+  <form class="addc" data-form="clock"><input id="clockName" placeholder="New clock (e.g. The dam breaks)" maxlength="120" aria-label="Clock name">
+  <select id="clockSeg" aria-label="Segments"><option value="4">4 segments</option><option value="6" selected>6 segments</option><option value="8">8 segments</option></select>
+  <button class="btn pri">Add clock</button></form>`;
+}
+function gmNoteHTML(ch){
+  const v=(G&&G.notes&&G.notes[ch.id])||'';
+  return`<div class="mblk" style="margin:0"><b>GM notes <span style="color:var(--mute);font-weight:400">(only you)</span></b>
+  <textarea class="gmnote grow" rows="2" data-k="gmnote:${esc(ch.id)}" data-gmnote="${esc(ch.id)}" placeholder="Secrets, hooks, reminders for this character…" aria-label="GM notes for ${esc(ch.data.name||ch.name||'character')}">${esc(v)}</textarea></div>`;
+}
+/* session recap */
+function buildRecap(){
+  const L=[],d=new Date();
+  L.push(`${CAMP?CAMP.name:'Campaign'} — session recap (${d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})})`);
+  if(CAMP&&CAMP.scene_name)L.push(`Scene: ${CAMP.scene_name}`);
+  const asp=SCENE.filter(a=>a.kind!=='clock');
+  if(asp.length)L.push(`Scene aspects: ${asp.map(a=>`${a.text}${a.free_invokes?` (${a.free_invokes} free)`:''}${a.hidden?' [hidden]':''}`).join(' · ')}`);
+  const clocks=(G&&G.clocks)||[];
+  if(clocks.length)L.push(`Clocks: ${clocks.map(c=>`${c.name} ${c.filled}/${c.seg}${c.visible?'':' [hidden]'}`).join(' · ')}`);
+  L.push('', 'Party:');
+  pcs().forEach(ch=>{
+    const dd=ch.data,st=dd.stress||{},cq=dd.cq||{};
+    const boxes=k=>{const t=Array.isArray(st[k])?st[k]:[];return t.map((v,i)=>v?`[${i+1}]`:`${i+1}`).join(' ')};
+    const cons=Object.entries(cq).filter(([,q])=>q&&q.t).map(([k,q])=>`${k}: ${q.t}${q.rec?' (recovering)':''}`);
+    L.push(`- ${dd.name||ch.name||'Unnamed'} (${pname(ch.owner_id)}): ${asInt(dd.fp,0,99,0)} fate points, refresh ${refreshOf(dd)}; physical ${boxes('p')}, mental ${boxes('m')}${cons.length?`; consequences: ${cons.join(', ')}`:''}${(dd.adv||[]).length?`; advantages: ${dd.adv.map(a=>`${a.t} (${a.inv} free)`).join(', ')}`:''}`);
+  });
+  const resolved=COMPELS.filter(o=>o.status==='accepted'||o.status==='refused').slice(0,10);
+  if(resolved.length){L.push('','Compels:');resolved.forEach(o=>{const ch=PARTY.find(c=>c.id===o.character_id);L.push(`- ${ch?(ch.data.name||ch.name):'Character'} ${o.status} “${o.aspect}”`)})}
+  if(G&&G.log.length){L.push('','Session log:');G.log.slice(0,5).forEach(x=>{L.push(`## ${x.title||'Entry'} (${fmtDate(x.at)})`);if(x.body)L.push(x.body.slice(0,2000))})}
+  if(ROLLS.length){L.push('','Recent rolls:');ROLLS.slice(0,20).forEach(x=>{L.push(`- ${x.who||'Someone'}: ${x.label||'roll'} ${sg(x.base||0)} → ${sg(x.total||0)} (${nm(x.total||0)})${x.hidden?' [hidden]':''}`)})}
+  return L.join('\n');
+}
+async function copyText(txt,okMsg){
+  try{await navigator.clipboard.writeText(txt);toast(okMsg)}
+  catch(e){const ta=$('#recapText');if(ta){ta.focus();ta.select()}toast('Copy blocked — the text is selected, copy it by hand.')}
+}
+document.addEventListener('submit',async e=>{
+  const f=e.target.dataset&&e.target.dataset.form;if(!f)return;
+  if(f==='rename'){e.preventDefault();const v=($('#campRename')||{}).value?.trim()||'';
+    if(v.length<1||v.length>80){toast('Campaign names are 1–80 characters.');return}
+    const r=await SB.from('campaigns').update({name:v}).eq('id',CID);
+    if(r.error){toast(r.error.message);return}
+    CAMP.name=v;const c=CAMPS.find(x=>x.id===CID);if(c)c.name=v;render();toast(`Campaign renamed to ${v}`);return}
+  if(f==='compel'){e.preventDefault();const aspect=($('#compelText').value.trim()||$('#compelAspect').value||'').trim();
+    if(!aspect){toast('Pick or type the aspect being compelled.');return}
+    sendCompel(e.target.dataset.id,aspect,$('#compelNote').value.trim());return}
+  if(f==='clock'){e.preventDefault();const name=$('#clockName').value.trim();if(!name){toast('Name the clock first.');return}
+    const cl={id:uid(),pubId:cuid(),name:name.slice(0,120),seg:[4,6,8].includes(+$('#clockSeg').value)?+$('#clockSeg').value:6,filled:0,visible:true};
+    G.clocks=(G.clocks||[]).concat(cl);saveG();render();publishClock(cl);return}
+});
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset&&el.dataset.gmnote&&G){G.notes=G.notes||{};G.notes[el.dataset.gmnote]=el.value.slice(0,5000);saveG()}
+});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;const d=t.dataset;
+  if(d.act==='copyInvite'){const url=new URL('index.html',location.href);url.searchParams.set('join',CAMP.code);
+    try{await navigator.clipboard.writeText(url.toString());toast('Invite link copied — players tap it and the join code is filled in.')}catch(err){toast(url.toString())}}
+  else if(d.act==='recapCopy')copyText(buildRecap(),'Session recap copied');
+  else if(d.act==='compelOpen'){compelFor=compelFor===d.id?'':d.id;render()}
+  else if(d.act==='compelCancel'){const r=await SB.rpc('cancel_compel',{p_offer:d.id}).then(x=>x,err=>({error:err}));
+    if(r.error)schemaHint('cancel_compel',r.error);else{await loadCompels();render();toast('Compel offer cancelled')}}
+  else if(d.act==='clockSet'){const cl=(G.clocks||[]).find(x=>x.id===d.id);if(!cl)return;
+    cl.filled=Math.max(0,Math.min(cl.seg,+d.v));saveG();render();publishClock(cl)}
+  else if(d.act==='clockVis'){const cl=(G.clocks||[]).find(x=>x.id===d.id);if(!cl)return;
+    cl.visible=!cl.visible;saveG();render();publishClock(cl);toast(cl.visible?`“${cl.name}” is visible to players`:`“${cl.name}” is hidden from players`)}
+  else if(d.act==='clockDel'){const cl=(G.clocks||[]).find(x=>x.id===d.id);G.clocks=(G.clocks||[]).filter(x=>x.id!==d.id);saveG();render();
+    if(cl&&cl.visible)SB.from('scene_aspects').delete().eq('id',cl.pubId).then(()=>{},()=>{})}
+});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||typingIn(e))return;
+  if(e.key==='?'){e.preventDefault();openRules();return}
+  const k=e.key.toLowerCase();
+  if(k==='d'&&USER&&CAMP)roll('',0,'GM');
+  else if(k==='m')openDrawer(!$('#drw').classList.contains('open'));
+  else if(/^[1-5]$/.test(k)&&USER&&CAMP&&!gateView()){TAB=TABS[+k-1][0];try{localStorage.setItem('fategm-tab',TAB)}catch(err){}render();scrollTo(0,0)}
+});
+
 /* ---------- install as an app ---------- */
 let installEvt=null;
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1648,8 +1968,7 @@ function installHTML(name,extra){
 }
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if($('#drw').classList.contains('open'))renderDrawer()});
 addEventListener('appinstalled',()=>{installEvt=null;toast('Installed. You’ll find it with your other apps.');if($('#drw').classList.contains('open'))renderDrawer()});
-if('serviceWorker' in navigator){let top=true;try{top=window.self===window.top}catch(e){top=false}
-  if(top&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+initSW();
 
 /* ---------- boot ---------- */
 $('#dlSkills').innerHTML=CORE.map(n=>`<option value="${n}">`).join('');
@@ -1668,7 +1987,7 @@ async function boot(){
   if(err)toast(err);
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='hidden'&&gT){clearTimeout(gT);gT=0;SB.from('gm_state').upsert({campaign_id:CID,data:G,updated_at:new Date().toISOString()}).then(()=>{})}
-    if(document.visibilityState==='visible'&&CID&&USER){soon('party');soon('scene');soon('events')}
+    if(document.visibilityState==='visible'&&CID&&USER){soon('party');soon('scene');soon('events');soon('compels')}
   });
   setInterval(()=>{if(CID&&USER&&document.visibilityState==='visible')soon('party')},60000);
 }

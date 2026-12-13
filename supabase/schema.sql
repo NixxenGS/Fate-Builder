@@ -503,3 +503,150 @@ revoke execute on function public.create_campaign(text) from public, anon;
 revoke execute on function public.rotate_campaign_code(uuid) from public, anon;
 grant  execute on function public.create_campaign(text) to authenticated;
 grant  execute on function public.rotate_campaign_code(uuid) to authenticated;
+
+-- ═════════════════════════════════════════════════════════════
+-- Upgrades (2026-12-12): compel offers, player scene invokes, clocks.
+-- Safe to re-run. Run this whole file again in Supabase SQL Editor.
+-- Until then the apps degrade gracefully (clear toasts, nothing breaks).
+-- ═════════════════════════════════════════════════════════════
+
+-- Clocks live in scene_aspects with kind 'clock': text = name,
+-- free_invokes = filled segments, segments = total (4/6/8).
+-- Hidden clocks never leave gm_state, so they cannot leak to players.
+alter table public.scene_aspects add column if not exists segments integer not null default 0;
+alter table public.scene_aspects drop constraint if exists scene_aspects_segments_range;
+alter table public.scene_aspects add constraint scene_aspects_segments_range
+  check (segments between 0 and 12);
+alter table public.scene_aspects drop constraint if exists scene_aspects_kind_check;
+alter table public.scene_aspects add constraint scene_aspects_kind_check
+  check (kind in ('situation', 'boost', 'zone', 'clock'));
+
+-- Compel results are logged as campaign events.
+alter table public.campaign_events drop constraint if exists campaign_events_kind_check;
+alter table public.campaign_events add constraint campaign_events_kind_check
+  check (kind in ('milestone', 'compel'));
+
+-- Player: spend one free invoke on a visible scene aspect/boost, atomically.
+-- (scene_aspects writes are GM-only; this is the one player write, checked here.)
+create or replace function public.spend_scene_invoke(p_aspect uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare a scene_aspects;
+begin
+  update scene_aspects
+     set free_invokes = free_invokes - 1
+   where id = p_aspect
+     and free_invokes > 0
+     and not hidden
+     and kind <> 'clock'
+     and public.is_campaign_member(campaign_id)
+  returning * into a;
+  if not found then
+    raise exception 'No free invoke left on that aspect';
+  end if;
+  if a.kind = 'boost' and a.free_invokes = 0 then
+    delete from scene_aspects where id = a.id;
+    return jsonb_build_object('free_invokes', 0, 'gone', true);
+  end if;
+  return jsonb_build_object('free_invokes', a.free_invokes, 'gone', false);
+end $$;
+revoke execute on function public.spend_scene_invoke(uuid) from public, anon;
+grant  execute on function public.spend_scene_invoke(uuid) to authenticated;
+
+-- Compel offers: GM offers, the target player accepts (+1 FP) or refuses (-1 FP).
+-- Only the GM and the target player can see an offer. All writes go through
+-- the functions below, so an offer can only be answered once.
+create table if not exists public.compel_offers (
+  id           uuid primary key default gen_random_uuid(),
+  campaign_id  uuid not null references public.campaigns (id) on delete cascade,
+  character_id uuid not null references public.characters (id) on delete cascade,
+  player_id    uuid not null references auth.users (id) on delete cascade,
+  gm_id        uuid not null references auth.users (id) on delete cascade,
+  aspect       text not null check (char_length(aspect) between 1 and 200),
+  note         text not null default '' check (char_length(note) <= 500),
+  status       text not null default 'pending'
+               check (status in ('pending', 'accepted', 'refused', 'cancelled')),
+  created_at   timestamptz not null default now(),
+  responded_at timestamptz
+);
+create index if not exists compel_offers_campaign_idx on public.compel_offers (campaign_id, created_at desc);
+create index if not exists compel_offers_player_idx   on public.compel_offers (player_id, status);
+alter table public.compel_offers enable row level security;
+grant select on public.compel_offers to authenticated;
+drop policy if exists "compels read" on public.compel_offers;
+create policy "compels read" on public.compel_offers for select to authenticated
+  using (gm_id = auth.uid() or player_id = auth.uid());
+-- (No insert/update/delete policies: writes only via the functions below.)
+
+create or replace function public.create_compel_offer(p_char uuid, p_aspect text, p_note text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare c characters; o compel_offers; v_aspect text := trim(coalesce(p_aspect, ''));
+begin
+  select * into c from characters where id = p_char;
+  if not found or c.campaign_id is null or not is_campaign_gm(c.campaign_id) then
+    raise exception 'That character isn''t in a campaign you run';
+  end if;
+  if v_aspect = '' then raise exception 'Name the aspect being compelled'; end if;
+  if exists (select 1 from compel_offers where character_id = p_char and status = 'pending') then
+    raise exception 'That character already has a compel waiting for an answer';
+  end if;
+  insert into compel_offers (campaign_id, character_id, player_id, gm_id, aspect, note)
+  values (c.campaign_id, c.id, c.owner_id, auth.uid(), left(v_aspect, 200), left(coalesce(p_note, ''), 500))
+  returning * into o;
+  return to_jsonb(o);
+end $$;
+
+create or replace function public.respond_compel(p_offer uuid, p_accept boolean)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare o compel_offers; c characters; v_fp integer;
+begin
+  select * into o from compel_offers
+   where id = p_offer and player_id = auth.uid() and status = 'pending'
+   for update;
+  if not found then raise exception 'That compel was already answered or cancelled'; end if;
+  select * into c from characters where id = o.character_id for update;
+  if not found then raise exception 'That character no longer exists'; end if;
+  v_fp := case when (c.data->>'fp') ~ '^[0-9]{1,3}$' then (c.data->>'fp')::int else 0 end;
+  if not p_accept and v_fp < 1 then
+    raise exception 'You need a fate point to refuse a compel — accept it instead';
+  end if;
+  v_fp := greatest(0, least(99, v_fp + case when p_accept then 1 else -1 end));
+  update compel_offers
+     set status = case when p_accept then 'accepted' else 'refused' end,
+         responded_at = now()
+   where id = o.id;
+  update characters
+     set data = data || jsonb_build_object('fp', v_fp, 'gmrev', public.gmrev_of(data) + 1),
+         updated_at = now()
+   where id = c.id;
+  insert into campaign_events (campaign_id, kind, payload)
+  values (o.campaign_id, 'compel', jsonb_build_object(
+    'character_id', o.character_id, 'aspect', o.aspect,
+    'result', case when p_accept then 'accepted' else 'refused' end));
+  return jsonb_build_object(
+    'status', case when p_accept then 'accepted' else 'refused' end,
+    'fp', v_fp, 'character_id', o.character_id);
+end $$;
+
+create or replace function public.cancel_compel(p_offer uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update compel_offers set status = 'cancelled', responded_at = now()
+   where id = p_offer and gm_id = auth.uid() and status = 'pending';
+  if not found then raise exception 'That compel is no longer pending'; end if;
+end $$;
+
+revoke execute on function public.create_compel_offer(uuid, text, text) from public, anon;
+revoke execute on function public.respond_compel(uuid, boolean)          from public, anon;
+revoke execute on function public.cancel_compel(uuid)                   from public, anon;
+grant  execute on function public.create_compel_offer(uuid, text, text) to authenticated;
+grant  execute on function public.respond_compel(uuid, boolean)          to authenticated;
+grant  execute on function public.cancel_compel(uuid)                   to authenticated;
+
+-- Live updates for compel offers.
+do $$
+begin
+  begin
+    alter publication supabase_realtime add table public.compel_offers;
+  exception when duplicate_object or undefined_object then null;
+  end;
+end $$;
