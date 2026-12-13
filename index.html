@@ -454,6 +454,44 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
 .ritem{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:10px 12px}
 .ritem b{display:block;font:800 19px/1.15 var(--cond);color:var(--ember2)}
 .ritem p{margin:4px 0 0;font-size:15px;color:var(--ink)}
+/* ---- rules reference typography (beautiful ?) ---- */
+@media(min-width:760px){.mdl.rules{width:min(780px,calc(100vw - 40px))}}
+.rhead{position:sticky;top:-14px;z-index:4;margin:-14px -16px 4px;padding:16px 16px 10px;background:linear-gradient(180deg,#202027,#1a1a1e 82%);border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}
+.rhead .rq{margin-top:10px;height:48px;border-radius:10px}
+.rhead .rq:focus{box-shadow:0 0 0 3px var(--emberbg)}
+.rmeta{display:flex;align-items:center;gap:8px;margin-top:8px;font:600 13px var(--sans);color:var(--faint)}
+.rmeta .rdot{width:6px;height:6px;border-radius:50%;background:var(--ember);flex:none}
+.rnav{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rnav::-webkit-scrollbar{display:none}
+.rnav button{flex:none;min-height:38px;padding:0 13px;border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--mute);font:700 15px var(--cond);letter-spacing:.02em;white-space:nowrap;cursor:pointer}
+.rnav button:hover,.rnav button:focus-visible{border-color:var(--ember);color:var(--ember2)}
+.rlist{display:grid;gap:14px;margin:14px auto 4px;max-width:70ch}
+.ritem{scroll-margin-top:218px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 55%),var(--panel);padding:16px 18px 14px}
+.rh3{display:flex;align-items:baseline;gap:11px;margin:0 0 8px}
+.rnum{flex:none;font:800 13px/1 var(--sans);color:#1a0900;background:var(--ember);border-radius:6px;padding:4px 7px;transform:translateY(-2px)}
+.rh3 h3{margin:0;font:800 25px/1.1 var(--cond);letter-spacing:.015em;color:var(--ink)}
+.rh3::after{content:"";flex:1;border-top:1px solid var(--line);transform:translateY(-5px)}
+.rbody p{margin:0 0 9px;font-size:15.5px;line-height:1.68;color:#d9d9e0}
+.rbody p:last-child{margin-bottom:2px}
+.rbody strong{color:var(--ink)}
+.rchip{display:inline-block;padding:0 8px;border:1px solid color-mix(in srgb,var(--ember) 45%,transparent);border-radius:20px;background:var(--emberbg);color:var(--ember2);font:700 13.5px/1.65 var(--sans);white-space:nowrap;vertical-align:1px}
+.rdefs{margin:2px 0 8px;display:grid}
+.rdef{display:grid;grid-template-columns:158px minmax(0,1fr);gap:6px 16px;padding:9px 0;border-top:1px dashed var(--line)}
+.rdef:first-child{border-top:0;padding-top:2px}
+.rdef dt{font:800 19px/1.25 var(--cond);letter-spacing:.02em;color:var(--ember2)}
+.rdef dd{margin:0;font-size:15.5px;line-height:1.62;color:#d9d9e0}
+.rlad{display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr));gap:6px;margin:4px 0 12px}
+.rung{border:1px solid var(--line);border-radius:9px;background:var(--field);padding:8px 4px 7px;text-align:center}
+.rung b{display:block;font:800 18px/1.15 var(--cond);letter-spacing:.02em}
+.rung span{display:inline-block;margin-top:3px;padding:0 8px;border-radius:20px;background:var(--emberbg);color:var(--ember2);font:800 13px/1.7 var(--sans)}
+.rung.hi{border-color:color-mix(in srgb,var(--ember) 55%,transparent)}
+.rcall{margin:10px 0 4px;border-left:3px solid var(--ember);border-radius:0 9px 9px 0;background:var(--emberbg);padding:10px 13px;font-size:15px;line-height:1.6;color:var(--ink)}
+.rkeys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:2px 0 6px;font-size:15px;color:#d9d9e0}
+.rkeys span{display:inline-flex;align-items:center;gap:7px}
+.rlist mark{background:var(--ember);color:#1a0900;border-radius:3px;padding:0 2px}
+.rempty{text-align:center;padding:28px 16px;border:1px dashed var(--line2);border-radius:12px;color:var(--mute);font-size:15.5px;line-height:1.6}
+@media(max-width:620px){.ritem{padding:14px 14px 12px;scroll-margin-top:224px}.rh3 h3{font-size:23px}.rdef{grid-template-columns:1fr;gap:1px;padding:8px 0}.rlad{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}.rbody p,.rdef dd{font-size:15px}}
+@media print{.rhead{position:static}}
 .ver{margin:0;font:600 13px var(--sans);color:var(--faint)}
 .kbd{display:inline-block;min-width:22px;text-align:center;padding:0 5px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;background:var(--field);font:700 13px var(--sans)}
 .idg{grid-template-columns:auto minmax(0,1fr) 108px}
@@ -479,7 +517,7 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
 @media(max-width:700px){.idg{grid-template-columns:auto minmax(0,1fr)}.idg .ref{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;padding:6px 12px}.idg .ref input{font-size:36px;width:76px}.port,.port img,.port .pinit{width:84px}.port img,.port .pinit{height:84px}}
 @media print{.updbar{display:none!important}}
 
-/* ---------- menu tidy upgrade (2026.12.13.4): grouped, labeled, accessible nav ---------- */
+/* ---------- menu tidy upgrade (2026.12.13.6): grouped, labeled, accessible nav ---------- */
 .ib.widebtn{width:auto;min-width:44px;padding:0 12px;display:inline-flex;align-items:center;gap:7px;font:700 16px var(--cond)}
 .hlbl{display:none}
 @media(min-width:640px){.hlbl{display:inline}}
@@ -522,7 +560,7 @@ select{appearance:none;-webkit-appearance:none;background-image:none!important;p
 .tabs button svg{width:18px;height:18px}
 .drw :focus-visible,.top :focus-visible,.tabs :focus-visible{outline:2px solid var(--ember);outline-offset:2px}
 @media(max-width:420px){.qgrid{grid-template-columns:1fr 1fr}.qbtn{min-height:60px;padding:9px 10px}}
-/* collapsible menu sections (2026.12.13.4) */
+/* collapsible menu sections (2026.12.13.6) */
 .drw{gap:6px}
 .drw>section,.drw>nav{border-bottom:1px solid var(--line);padding-bottom:8px}
 .msec{margin:0}
@@ -994,7 +1032,7 @@ function openDrawer(o){
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2800)}
 
 /* ---------- upgrades (2026.12.12): rules reference, update prompt, email login ---------- */
-const APP_VERSION='2026.12.13.4';
+const APP_VERSION='2026.12.13.6';
 const validPortrait=v=>typeof v==='string'&&v.length<=100000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)?v:'';
 const portraitImg=(v,cls,alt)=>{const p=validPortrait(v);return p?`<img class="${cls}" src="${p}" alt="${esc(alt||'')}">`:''};
 const RULES=[
@@ -1017,21 +1055,67 @@ const RULES=[
 ['Keyboard shortcuts','? rules, D roll the dice, B build mode, P play mode, M menu. Shortcuts never fire while you are typing in a field.','keyboard shortcuts keys']
 ];
 let rulesQ='';
-function rulesListHTML(){
+/* rules typography: same words, beautifully set */
+const rSlug=t=>'r-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function rRich(s){
+  let h=esc(s);
+  const q=rulesQ.trim();
+  if(q.length>1){const rx=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');h=h.replace(rx,'<mark>$1</mark>')}
+  h=h.replace(/\((\+?\d+|−\d+)\)/g,'<span class="rchip">$1</span>');
+  h=h.replace(/\b(Weapon:N|Armor:N|O\/C\/A\/D|3\+ shifts|1–2 shifts|one fate point|a fate point)\b/g,'<span class="rchip">$1</span>');
+  h=h.replace(/\b(free invokes?|fate points?|boosts?|shifts?)\b/gi,'<strong>$1</strong>');
+  return h;
+}
+function rulesBodyHTML(t,b){
+  if(t==='The ladder'){
+    const m=b.match(/^(.*?ladder:)\s*(.*?)\.\s*(Roll .*)$/);
+    if(m){const rungs=m[2].split(/,\s*/).map(r=>{const p=r.match(/^(.+?)\s*\((.+?)\)$/);return p?`<div class="rung${parseInt(p[2])>=5?' hi':''}"><b>${esc(p[1])}</b><span>${esc(p[2])}</span></div>`:''}).join('');
+      return `<p>${rRich(m[1])}</p><div class="rlad" role="table" aria-label="The Fate ladder">${rungs}</div><p>${rRich(m[3])}</p>`}
+  }
+  if(t==='Keyboard shortcuts'){
+    const parts=b.replace(/\.\s*Shortcuts never.*$/,'').split(/,\s*/).map(p=>{const k=p.match(/^(\S+)\s+(.*)$/);return k?`<span><span class="kbd">${esc(k[1])}</span>${esc(k[2])}</span>`:''}).join('');
+    return `<div class="rkeys">${parts}</div><p>${rRich('Shortcuts never fire while you are typing in a field.')}</p>`;
+  }
+  const sents=b.split(/(?<=\.)\s+/);
+  let out='',defs=[];
+  const flush=()=>{if(defs.length){out+='<dl class="rdefs">'+defs.join('')+'</dl>';defs=[]}};
+  for(const s of sents){
+    const d=s.match(/^([A-Z][^:,]{2,44}(?:\([^)]*\))?):\s+(.+)$/);
+    if(d&&!/^(19 skills|Six Approaches|Five aspects|Refresh|Turn order|Helpers)/.test(d[1])){defs.push(`<div class="rdef"><dt>${rRich(d[1])}</dt><dd>${rRich(d[2])}</dd></div>`);continue}
+    flush();
+    if(/^(Use it soon|With no fate points|It vanishes|Weapon:|Shortcuts never)/.test(s))out+=`<div class="rcall">${rRich(s)}</div>`;
+    else out+=`<p>${rRich(s)}</p>`;
+  }
+  flush();return out;
+}
+function rulesItemHTML([t,b],i){
+  return `<article class="ritem" id="${rSlug(t)}"><div class="rh3"><span class="rnum" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><h3>${rRich(t)}</h3></div><div class="rbody">${rulesBodyHTML(t,b)}</div></article>`;
+}
+function rulesNavHTML(hits){
+  return hits.map(([t])=>`<button type="button" data-act="rulesJump" data-target="${rSlug(t)}">${esc(t)}</button>`).join('');
+}
+function rulesHits(){
   const q=rulesQ.trim().toLowerCase();
-  const hits=RULES.filter(([t,b,k])=>!q||(t+' '+b+' '+k).toLowerCase().includes(q));
-  return hits.length?hits.map(([t,b])=>`<div class="ritem"><b>${esc(t)}</b><p>${esc(b)}</p></div>`).join(''):'<p class="hint">Nothing matches. Try “invoke”, “stress” or “milestone”.</p>';
+  return RULES.filter(([t,b,k])=>!q||(t+' '+b+' '+k).toLowerCase().includes(q));
+}
+function rulesListHTML(){
+  const hits=rulesHits();
+  return hits.length?hits.map(rulesItemHTML).join(''):'<div class="rempty">Nothing matches that search.<br>Try “invoke”, “stress” or “milestone”.</div>';
 }
 function openRules(){
   const m=$('#mdl');if(!m)return;
-  m.innerHTML=`<div class="mh"><div><b>Fate Core reference</b><span>The short version</span></div><button class="x" data-act="rulesClose" aria-label="Close">×</button></div>
+  m.classList.add('rules');
+  m.innerHTML=`<div class="rhead"><div class="mh"><div><b>Fate Core reference</b><span>The short version, beautifully set</span></div><button class="x" data-act="rulesClose" aria-label="Close">×</button></div>
   <input class="rq" id="rulesQ" type="search" placeholder="Search the rules…" value="${esc(rulesQ)}" aria-label="Search the rules" autocomplete="off">
+  <div class="rmeta"><span class="rdot" aria-hidden="true"></span><span id="rulesCount"></span></div>
+  <nav class="rnav" id="rulesNav" aria-label="Rules sections">${rulesNavHTML(rulesHits())}</nav></div>
   <div class="rlist" id="rulesList">${rulesListHTML()}</div>`;
+  const rc=$('#rulesCount');if(rc)rc.textContent=rulesHits().length+' topics';
   m.setAttribute('aria-label','Fate Core reference');m.classList.add('open');
   const ov=$('#ov2');if(ov)ov.classList.add('open');
   setTimeout(()=>{const i=$('#rulesQ');if(i&&matchMedia('(min-width:760px)').matches)i.focus()},60);
 }
-function closeRules(){const m=$('#mdl');if(m){m.classList.remove('open')}const ov=$('#ov2');if(ov)ov.classList.remove('open')}
+function closeRules(){const m=$('#mdl');if(m){m.classList.remove('open');m.classList.remove('rules')}const ov=$('#ov2');if(ov)ov.classList.remove('open')}
 const helpHTML=()=>`<section aria-label="Help"><h2 class="msec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.2V14"/><path d="M12 17.4h.01"/></svg>Help</h2>
   <p class="hint"><span class="kbd">?</span> rules · <span class="kbd">D</span> roll · <span class="kbd">B</span>/<span class="kbd">P</span> build/play · <span class="kbd">M</span> menu</p>
 </section>`;
@@ -1054,7 +1138,7 @@ async function signInEmail(email){
   if($('#drw').classList.contains('open'))renderDrawer();else render();
 }
 document.addEventListener('input',e=>{
-  if(e.target.id==='rulesQ'){rulesQ=e.target.value;const l=$('#rulesList');if(l)l.innerHTML=rulesListHTML()}
+  if(e.target.id==='rulesQ'){rulesQ=e.target.value;const l=$('#rulesList');if(l)l.innerHTML=rulesListHTML();const n=$('#rulesNav');if(n)n.innerHTML=rulesNavHTML(rulesHits());const c=$('#rulesCount');if(c)c.textContent=rulesHits().length+' topics'}
 });
 document.addEventListener('submit',e=>{
   if(e.target.dataset&&e.target.dataset.form==='email'){e.preventDefault();const i=e.target.querySelector('input');signInEmail(i&&i.value)}
@@ -1094,6 +1178,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');if(!t)return;
   if(t.dataset.act==='rules'){openRules()}
   else if(t.dataset.act==='rulesClose'){closeRules()}
+  else if(t.dataset.act==='rulesJump'){const el=document.getElementById(t.dataset.target);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
   else if(t.dataset.act==='updDismiss'){sessionStorage.setItem('fate-upd-dismissed','1');const b=$('#updBar');if(b)b.hidden=true}
   else if(t.dataset.act==='updReload'){try{if(typeof flush==='function')flush()}catch(err){}try{if(typeof flushG==='function')flushG()}catch(err){}setTimeout(()=>location.reload(),700)}
 });
