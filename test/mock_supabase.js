@@ -1,8 +1,9 @@
 (()=>{
 const K='__mockdb';
 const users={'u-gm':{id:'u-gm',email:'gm@x.com',user_metadata:{full_name:'GM Nix'},app_metadata:{provider:'discord'}},
- 'u-p1':{id:'u-p1',email:'p1@x.com',user_metadata:{full_name:'Player One'},app_metadata:{provider:'google'}}};
-const blank={characters:[],campaigns:[],campaign_members:[],scene_aspects:[],campaign_events:[],gm_state:[],rolls:[],compel_offers:[],profiles:[{id:'u-gm',display_name:'GM Nix'},{id:'u-p1',display_name:'Player One'}]};
+ 'u-p1':{id:'u-p1',email:'p1@x.com',user_metadata:{full_name:'Player One'},app_metadata:{provider:'google'}},
+ 'u-p2':{id:'u-p2',email:'p2@x.com',user_metadata:{full_name:'Player Two'},app_metadata:{provider:'google'}}};
+const blank={characters:[],campaigns:[],campaign_members:[],scene_aspects:[],campaign_events:[],gm_state:[],rolls:[],compel_offers:[],profiles:[{id:'u-gm',display_name:'GM Nix'},{id:'u-p1',display_name:'Player One'},{id:'u-p2',display_name:'Player Two'}]};
 const db=()=>JSON.parse(localStorage.getItem(K)||JSON.stringify(blank));
 const put=d=>localStorage.setItem(K,JSON.stringify(d));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -74,6 +75,17 @@ async function rpc(name,a){
   if(name==='cancel_compel'){const o=d.compel_offers.find(x=>x.id===a.p_offer&&x.gm_id===me()&&x.status==='pending');
     if(!o)return{data:null,error:{message:'That compel is no longer pending'}};
     o.status='cancelled';o.responded_at=new Date().toISOString();put(d);emit('compel_offers','UPDATE',o,true);return{data:null,error:null}}
+  if(name==='assign_character'){const camp=d.campaigns.find(x=>x.id===a.p_campaign);
+    if(!camp||camp.gm_id!==me())return{data:null,error:{message:'Only the GM of this campaign can assign its characters'}};
+    const c=d.characters.find(x=>x.id===a.p_character&&x.campaign_id===a.p_campaign);
+    if(!c)return{data:null,error:{message:"That character isn't in this campaign"}};
+    if(!d.campaign_members.some(m=>m.campaign_id===a.p_campaign&&m.user_id===a.p_new_owner&&m.role==='player'))
+      return{data:null,error:{message:'That player has not joined this campaign yet — they must join with the campaign code first'}};
+    if(c.owner_id===a.p_new_owner)return{data:null,error:{message:'That player already owns this character'}};
+    const prev=c.owner_id;c.owner_id=a.p_new_owner;c.updated_at=new Date().toISOString();
+    d.compel_offers.forEach(o=>{if(o.character_id===c.id&&o.status==='pending')o.player_id=a.p_new_owner});
+    put(d);emit('characters','UPDATE',c,true);
+    return{data:{character_id:c.id,campaign_id:a.p_campaign,owner_id:a.p_new_owner,previous_owner_id:prev,name:c.name},error:null}}
   if(name==='leave_campaign'){d.campaign_members=d.campaign_members.filter(m=>!(m.campaign_id===a.p_campaign&&m.user_id===me()));put(d);return{data:null,error:null}}
   return{data:null,error:null};
 }

@@ -751,7 +751,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 function armIt(k){arm=k;clearTimeout(armT);armT=setTimeout(()=>{if(arm===k){arm='';render()}},3500)}
 
 /* ---------- upgrades (2026.12.12): rules reference, update prompt, email login ---------- */
-const APP_VERSION='2026.12.13.1';
+const APP_VERSION='2026.12.13.2';
 const validPortrait=v=>typeof v==='string'&&v.length<=100000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)?v:'';
 const portraitImg=(v,cls,alt)=>{const p=validPortrait(v);return p?`<img class="${cls}" src="${p}" alt="${esc(alt||'')}">`:''};
 const RULES=[
@@ -1052,14 +1052,14 @@ function pcCard(ch){
   const comp=x=>x.k==='acts'?(()=>{const a=x.a||{},on=[['o','overcome'],['c','create an advantage'],['a','attack'],['d','defend']].filter(([k])=>a[k]).map(([,l])=>l);return on.length?`can ${on.join(', ')}${x.s?` with ${x.s}`:''}`:''})():x.k==='skill'?`${x.n||'Skill'} ${sg(x.r||0)}`:x.k==='rating'?`${x.kind}:${x.v}`:x.k==='stress'?`${x.n||'Stress'} ${(x.b||[]).length} boxes`:(x.t||'');
   const ok='pc:'+ch.id;
   return`<article class="card pc">
-    <div class="pch">${portraitImg(d.portrait,'pthumb','')||`<span class="pinit2" aria-hidden="true">${esc(((d.name||ch.name||'?').trim()[0]||'?'))}</span>`}<div class="pcn"><b>${esc(d.name||ch.name||'Unnamed character')}</b><span>${esc(pname(ch.owner_id))}</span></div>
+    <div class="pch">${portraitImg(d.portrait,'pthumb','')||`<span class="pinit2" aria-hidden="true">${esc(((d.name||ch.name||'?').trim()[0]||'?'))}</span>`}<div class="pcn"><b>${esc(d.name||ch.name||'Unnamed character')}</b><span>${esc(ch.owner_id===USER.id?'You (GM) — not assigned yet':pname(ch.owner_id))}</span></div>
       <div class="fpw"><button data-act="pcFp" data-id="${id}" data-d="-1" aria-label="Take a fate point">−</button><output>${asInt(d.fp,0,99,0)}</output><button data-act="pcFp" data-id="${id}" data-d="1" aria-label="Give a fate point">+</button><small>Fate points · refresh ${rf}${refreshNote(d)}</small></div></div>
     <div class="pcb"><div class="pcl">
     ${hc?`<p class="pchc">${esc(hc)}</p>`:''}${tr?`<p class="pctr">Trouble: ${esc(tr)}</p>`:''}
     ${trk('p','Physical')}${trk('m','Mental')}
     ${(d.adv||[]).length?`<div class="mblk" style="margin:0"><b>Their advantages &amp; boosts</b><p>${d.adv.map(a=>`${esc(a.t)}${a.k==='boost'?' (boost)':''} ${pips(a.inv)}`).join(' · ')}</p></div>`:''}
-    <div class="btns"><button class="tbtn" data-act="compelOpen" data-id="${id}" aria-expanded="${compelFor===ch.id}">Offer compel</button></div>
-    ${compelFormHTML(ch)}
+    <div class="btns"><button class="tbtn" data-act="compelOpen" data-id="${id}" aria-expanded="${compelFor===ch.id}">Offer compel</button><button class="tbtn" data-act="assignOpen" data-id="${id}" aria-expanded="${assignFor===ch.id}">Assign to player</button></div>
+    ${compelFormHTML(ch)}${assignFormHTML(ch)}
     </div><div class="pcr">
     <div class="gcqs">${cqh}</div>
     ${gmNoteHTML(ch)}
@@ -1868,6 +1868,7 @@ document.addEventListener('click',async e=>{
 
 /* ---------- upgrades: rename, invite, recap, compels, clocks, GM notes, shortcuts ---------- */
 let COMPELS=[],compelFor='',compelFirst=true,clockWarned=false;
+let assignFor='',assignPick=null,assignBusy=false;
 const schemaHint=(what,err)=>toast(new RegExp(what+'|function|schema|column|constraint','i').test((err&&err.message)||'')?'That needs the updated schema.sql run in Supabase first.':((err&&err.message)||'Something went wrong.'));
 async function loadCompels(){
   if(!SB||!CID){COMPELS=[];return}
@@ -1903,6 +1904,35 @@ function compelFormHTML(ch){
     <input id="compelNote" maxlength="500" placeholder="What goes wrong? (optional)" aria-label="Compel note">
     <button class="btn pri">Send compel</button></form>
   <p class="hint">They get a live Accept (+1 fate point) / Refuse (−1) prompt on their sheet.</p>`;
+}
+function assignFormHTML(ch){
+  if(assignFor!==ch.id)return'';
+  const name=ch.data.name||ch.name||'this character';
+  const players=MEMBERS.filter(m=>m.role==='player');
+  if(!players.length)return`<div class="mblk" role="status"><b>Assign ${esc(name)}</b><p>No players have joined this campaign yet, so there is nobody to assign to. Share the join code or invite link above; the player must sign in and join first, then assign the character to them here.</p></div>`;
+  if(assignPick&&assignPick.charId===ch.id){
+    const target=players.find(m=>m.user_id===assignPick.userId);
+    if(target)return`<div class="mblk" role="alert"><b>Permanently assign ${esc(name)} to ${esc(pname(target.user_id))}?</b>
+      <p>Ownership transfers for good: ${esc(pname(target.user_id))} will own and edit this character in the player app, and ${ch.owner_id===USER.id?'you will no longer own it (you still see it here as GM)':esc(pname(ch.owner_id))+' will lose access to it'}. It stays in this campaign.</p>
+      <div class="btns"><button class="btn pri" data-act="assignConfirm" data-id="${esc(ch.id)}" data-user="${esc(target.user_id)}" ${assignBusy?'disabled':''}>${assignBusy?'Assigning…':'Confirm permanent transfer'}</button><button class="tbtn" data-act="assignCancel" ${assignBusy?'disabled':''}>Cancel</button></div></div>`;
+  }
+  const choices=players.filter(m=>m.user_id!==ch.owner_id);
+  return`<div class="mblk"><b>Assign ${esc(name)} to a player</b>
+    ${choices.length?`<div class="btns" style="margin-top:8px">${choices.map(m=>`<button class="tbtn" data-act="assignPick" data-id="${esc(ch.id)}" data-user="${esc(m.user_id)}">${esc(pname(m.user_id))}</button>`).join('')}</div>`
+      :`<p>${esc(pname(ch.owner_id))} already owns this character, and no other player has joined yet. Anyone else must join the campaign first.</p>`}
+    <p class="hint">Only players who have already joined this campaign can be assigned a character. Ownership transfer is permanent.</p></div>`;
+}
+async function assignCharacter(charId,userId){
+  if(assignBusy)return;
+  const ch=PARTY.find(c=>c.id===charId);if(!ch)return;
+  assignBusy=true;render();
+  const r=await SB.rpc('assign_character',{p_campaign:CID,p_character:charId,p_new_owner:userId}).then(x=>x,err=>({error:err}));
+  assignBusy=false;
+  if(r.error){schemaHint('assign_character',r.error);render();return}
+  ch.owner_id=(r.data&&r.data.owner_id)||userId;
+  assignFor='';assignPick=null;
+  await loadMembers();render();
+  toast(`${ch.data.name||ch.name||'Character'} permanently assigned to ${pname(userId)}`);
 }
 async function sendCompel(charId,aspect,note){
   const r=await SB.rpc('create_compel_offer',{p_char:charId,p_aspect:aspect,p_note:note||''}).then(x=>x,err=>({error:err}));
@@ -1997,6 +2027,10 @@ document.addEventListener('click',async e=>{
     try{await navigator.clipboard.writeText(url.toString());toast('Invite link copied — players tap it and the join code is filled in.')}catch(err){toast(url.toString())}}
   else if(d.act==='recapCopy')copyText(buildRecap(),'Session recap copied');
   else if(d.act==='compelOpen'){compelFor=compelFor===d.id?'':d.id;render()}
+  else if(d.act==='assignOpen'){assignFor=assignFor===d.id?'':d.id;assignPick=null;render()}
+  else if(d.act==='assignPick'){assignPick={charId:d.id,userId:d.user};render()}
+  else if(d.act==='assignCancel'){assignPick=null;render()}
+  else if(d.act==='assignConfirm')assignCharacter(d.id,d.user);
   else if(d.act==='compelCancel'){const r=await SB.rpc('cancel_compel',{p_offer:d.id}).then(x=>x,err=>({error:err}));
     if(r.error)schemaHint('cancel_compel',r.error);else{await loadCompels();render();toast('Compel offer cancelled')}}
   else if(d.act==='clockSet'){const cl=(G.clocks||[]).find(x=>x.id===d.id);if(!cl)return;

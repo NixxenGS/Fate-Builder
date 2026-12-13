@@ -919,7 +919,7 @@ function openDrawer(o){
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2800)}
 
 /* ---------- upgrades (2026.12.12): rules reference, update prompt, email login ---------- */
-const APP_VERSION='2026.12.13.1';
+const APP_VERSION='2026.12.13.2';
 const validPortrait=v=>typeof v==='string'&&v.length<=100000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)?v:'';
 const portraitImg=(v,cls,alt)=>{const p=validPortrait(v);return p?`<img class="${cls}" src="${p}" alt="${esc(alt||'')}">`:''};
 const RULES=[
@@ -1821,7 +1821,7 @@ function onCharEvent(p){
   if(p.eventType==='DELETE'){const id=p.old&&p.old.id,i=S.list.findIndex(c=>c.id===id);if(i>=0&&!CLOUD.dirty.has(id)&&S.list.length>1){S.list.splice(i,1);if(S.cur===id)S.cur=S.list[0].id;save(false);softRender()}return}
   const row=p.new;if(!row||row.owner_id!==USER.id)return;
   const d=row.data||{},i=S.list.findIndex(c=>c.id===row.id),t=Date.parse(row.updated_at)||0;
-  if(i<0){if((S.delq||[]).includes(row.id))return;S.list.push(fix({...d,id:row.id,campaign:row.campaign_id,upd:t,synced:true}));save(false);if($('#drw').classList.contains('open'))renderDrawer();return}
+  if(i<0){if((S.delq||[]).includes(row.id))return;const nc=fix({...d,id:row.id,campaign:row.campaign_id,upd:t,synced:true});S.list.push(nc);save(false);toast(`${nc.name||'A character'} was assigned to you`);if($('#drw').classList.contains('open'))renderDrawer();softRender();return}
   const c=S.list[i];let changed=false;
   if((d.gmrev||0)>(c.gmrev||0)){c.fp=d.fp;c.stress=d.stress;c.cq=d.cq;c.gmrev=d.gmrev;changed=true;if(c.id===S.cur)toast('Your GM updated your fate points, stress or consequences')}
   else if(!CLOUD.dirty.has(c.id)&&t>(c.upd||0)+500){S.list[i]=fix({...d,id:row.id,campaign:row.campaign_id,upd:t,synced:true});changed=true}

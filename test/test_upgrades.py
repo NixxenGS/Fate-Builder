@@ -216,7 +216,7 @@ with sync_playwright() as pw:
     gm.click("[data-act=updDismiss]"); gm.wait_for_timeout(200)
     check("update prompt dismisses", gm.locator("#updBar[hidden]").count() == 1)
     gm.click("[data-act=menu]"); gm.wait_for_timeout(300)
-    check("version line in GM menu", "Version 2026.12.13.1" in gm.locator("#drw").inner_text())
+    check("version line in GM menu", "Version 2026.12.13.2" in gm.locator("#drw").inner_text())
     gm.click("[data-act=closeMenu]")
 
     # ---------- player rules/shortcuts/portrait upload ----------
@@ -278,7 +278,7 @@ with sync_playwright() as pw:
     check("player email login calls signInWithOtp with player redirect",
           otp2 and otp2["email"] == "player@example.com" and otp2["options"]["emailRedirectTo"].endswith("/index.html"), otp2)
     check("player email sent state shown", "player@example.com" in pg2.locator("#drw").inner_text())
-    check("version line in player menu", "Version 2026.12.13.1" in pg2.locator("#drw").inner_text())
+    check("version line in player menu", "Version 2026.12.13.2" in pg2.locator("#drw").inner_text())
     ctx3.close()
 
     # ---------- malformed portrait is rejected ----------
