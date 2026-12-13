@@ -216,7 +216,7 @@ with sync_playwright() as pw:
     gm.click("[data-act=updDismiss]"); gm.wait_for_timeout(200)
     check("update prompt dismisses", gm.locator("#updBar[hidden]").count() == 1)
     gm.click("[data-act=menu]"); gm.wait_for_timeout(300)
-    check("version line in GM menu", "Version 2026.12.12.2" in gm.locator("#drw").inner_text())
+    check("version line in GM menu", "Version 2026.12.12.3" in gm.locator("#drw").inner_text())
     gm.click("[data-act=closeMenu]")
 
     # ---------- player rules/shortcuts/portrait upload ----------
@@ -278,7 +278,7 @@ with sync_playwright() as pw:
     check("player email login calls signInWithOtp with player redirect",
           otp2 and otp2["email"] == "player@example.com" and otp2["options"]["emailRedirectTo"].endswith("/index.html"), otp2)
     check("player email sent state shown", "player@example.com" in pg2.locator("#drw").inner_text())
-    check("version line in player menu", "Version 2026.12.12.2" in pg2.locator("#drw").inner_text())
+    check("version line in player menu", "Version 2026.12.12.3" in pg2.locator("#drw").inner_text())
     ctx3.close()
 
     # ---------- malformed portrait is rejected ----------
@@ -296,7 +296,28 @@ with sync_playwright() as pw:
           pg.locator(".port img").count() == 0 and pg.evaluate("window.__pwned") is None and not errs4, errs4)
     over = pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     check("player mobile no h-scroll (portrait UI)", over <= 1, over)
-    ctx4.close(); b.close()
+    ctx4.close()
+
+    # ---------- desktop layout: single party card fills the grid ----------
+    ctx5 = new_ctx(1438, 890); pg = ctx5.new_page()
+    pg.add_init_script("sessionStorage.setItem('__u','u-gm')")
+    pg.goto(BASE + "/gm.html"); pg.wait_for_timeout(1300)
+    lay = pg.evaluate("""()=>{const c=document.querySelector('.card.pc').getBoundingClientRect();
+      const g=document.querySelector('.grid').getBoundingClientRect();
+      const nm=document.querySelector('.pcn b').getBoundingClientRect();
+      return {frac:c.width/g.width, nameH:nm.height,
+              over:document.documentElement.scrollWidth-document.documentElement.clientWidth}}""")
+    check("single party card fills grid width on desktop", lay["frac"] > 0.9, lay)
+    check("party card name on one line on desktop", lay["nameH"] < 40, lay)
+    check("gm desktop no h-scroll", lay["over"] <= 1, lay)
+    pg.set_viewport_size({"width": 800, "height": 900}); pg.wait_for_timeout(400)
+    over8 = pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    check("gm mid-width (800) no h-scroll", over8 <= 1, over8)
+    pg.set_viewport_size({"width": 390, "height": 844}); pg.wait_for_timeout(400)
+    over3 = pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    check("gm mobile no h-scroll (party card)", over3 <= 1, over3)
+    ctx5.close(); b.close()
+
 
 print("FAILURES:", fails if fails else "none")
 sys.exit(1 if fails else 0)

@@ -160,20 +160,21 @@ body:not(.play) .cname:focus{border-bottom-color:var(--ember)}
 .addsel{margin-top:8px;height:38px;border:1px dashed var(--line2);border-radius:19px;background:transparent;color:var(--ink);padding:0 12px;font:600 14px var(--sans)}
 
 .trk{margin-bottom:14px}
-.sbs{display:flex;flex-wrap:wrap;gap:10px 16px;padding-left:2px}
-.sb{display:flex;align-items:flex-end;gap:1px;border:0;background:transparent;padding:0;color:var(--ink)}
+.sbs{display:flex;flex-wrap:wrap;gap:10px 20px;padding-left:2px}
+.sb{display:flex;align-items:center;gap:5px;border:0;background:transparent;padding:0;color:var(--ink)}
 .sb b{font:800 36px/.8 var(--cond)}
 .sb span{position:relative;display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--line2);border-radius:3px;background:var(--field)}
 .sb:not(:disabled):hover span{border-color:var(--ember)}
 .sb.on span{background:var(--ember);border-color:var(--ember)}
 .sb.on span::after{content:"";width:3px;height:30px;background:var(--bg);transform:rotate(45deg);border-radius:2px}
-.sb.lock b{color:var(--faint)}
-.sb.lock span{border-style:dashed;border-color:var(--faint);background:transparent}
+.sb.lock b{color:var(--mute)}
+.sb.lock span{border-style:dashed;border-color:var(--line2);background:transparent;opacity:.55}
 .sb:disabled{opacity:1}
-.sbs.sm{gap:6px 10px}
-.sb.sm b{font-size:24px}
-.sb.sm span{width:22px;height:22px}
-.sb.sm.on span::after{height:22px}
+.sbs.sm{gap:8px 16px}
+.sb.sm b{font-size:21px;color:var(--mute)}
+.sb.sm.on b{color:var(--ink)}
+.sb.sm span{width:25px;height:25px}
+.sb.sm.on span::after{height:25px}
 
 .cqg{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 .cqc{display:grid;gap:10px;align-content:start}
@@ -193,7 +194,7 @@ body:not(.play) .cname:focus{border-bottom-color:var(--ember)}
 .ntop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .ntop .addb{margin:0;width:auto;padding:0 18px}
 .ntop .hint{margin:0}
-.ngrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start}
+.ngrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
 .note .cname:focus{border-bottom-color:var(--ember)}
 .ndate{margin:-4px 0 8px;font:500 13px var(--sans);color:var(--mute)}
 .nta{display:block;width:100%;min-height:96px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:8px 10px;font:16px/1.55 var(--sans);outline:none;resize:none}
@@ -915,7 +916,7 @@ function openDrawer(o){
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2800)}
 
 /* ---------- upgrades (2026.12.12): rules reference, update prompt, email login ---------- */
-const APP_VERSION='2026.12.12.2';
+const APP_VERSION='2026.12.12.3';
 const validPortrait=v=>typeof v==='string'&&v.length<=100000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)?v:'';
 const portraitImg=(v,cls,alt)=>{const p=validPortrait(v);return p?`<img class="${cls}" src="${p}" alt="${esc(alt||'')}">`:''};
 const RULES=[
