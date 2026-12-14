@@ -1032,7 +1032,7 @@ function openDrawer(o){
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2800)}
 
 /* ---------- upgrades (2026.12.12): rules reference, update prompt, email login ---------- */
-const APP_VERSION='2026.12.13.7';
+const APP_VERSION='2026.12.13.8';
 const validPortrait=v=>typeof v==='string'&&v.length<=100000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)?v:'';
 const portraitImg=(v,cls,alt)=>{const p=validPortrait(v);return p?`<img class="${cls}" src="${p}" alt="${esc(alt||'')}">`:''};
 const RULES=[
@@ -1456,90 +1456,37 @@ function outHTML(){
 }
 function renderOut(){const o=$('#rOut');if(o)o.innerHTML=outHTML()}
 
-/* ---------- 3D golden Fudge dice (optional, lazy-loaded) ----------
-   Custom golden 4dF model (assets/golden-4df.b64, base64 GLB) rendered
-   with Three.js. Faces: + on +Y, - on +Z, blank on +X (verified).
-   Dice tumble and land on the app's rolled values, which stay
-   authoritative. Any failure falls back to the spin animation. */
-const Dice3D={ready:null,failed:false,busy:false,three:null,dice:[],renderer:null,scene:null,camera:null,anim:null,
+/* ---------- 3D Fudge dice (optional, lazy-loaded) ----------
+   Engine: @3d-dice/dice-box-threejs, which has native Fudge dice ('df',
+   labels -,0,+) and predetermined outcomes, so the app's rolled values
+   stay authoritative: notation '4df@-1,0,1,1' forces those exact faces.
+   Any failure falls back to the existing spin animation; a roll never blocks. */
+const Dice3D={box:null,loading:null,failed:false,busy:false,
+  notation:d=>'4df@'+d.join(','),
   async load(){
-    if(this.ready)return this.ready;
+    if(this.box)return this.box;
     if(this.failed)throw new Error('3d dice unavailable');
-    this.ready=(async()=>{
+    if(!this.loading)this.loading=(async()=>{
       if(!window.WebGLRenderingContext)throw new Error('no webgl');
       let host=document.getElementById('dice3d');
       if(!host){host=document.createElement('div');host.id='dice3d';host.setAttribute('aria-hidden','true');document.body.appendChild(host)}
-      if(!document.querySelector('script[type="importmap"]')){
-        const im=document.createElement('script');im.type='importmap';
-        im.textContent=JSON.stringify({imports:{three:'./assets/vendor/three.module.js','three/addons/':'./assets/vendor/addons/'}});
-        document.head.appendChild(im);
-      }
-      const THREE=await import('three');
-      const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
-      const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
-      this.three=THREE;
-      const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
-      r.setPixelRatio(Math.min(devicePixelRatio||1,2));
-      r.setSize(innerWidth,innerHeight);
-      r.toneMapping=THREE.ACESFilmicToneMapping;r.shadowMap.enabled=true;
-      host.appendChild(r.domElement);this.renderer=r;
-      const s=new THREE.Scene();
-      s.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment()).texture;
-      this.scene=s;
-      const cam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.1,100);
-      cam.position.set(0,4.2,5.6);cam.lookAt(0,0,0);this.camera=cam;
-      const key=new THREE.DirectionalLight(0xffe0a3,2.5);key.position.set(3,6,4);key.castShadow=true;
-      s.add(key,new THREE.AmbientLight(0xffe8c0,.35));
-      const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,9),new THREE.ShadowMaterial({opacity:.35}));
-      floor.rotation.x=-Math.PI/2;floor.position.y=-.55;floor.receiveShadow=true;s.add(floor);
-      const b64=await (await fetch('assets/golden-4df.b64')).text();
-      const bin=atob(b64.trim());const buf=new Uint8Array(bin.length);
-      for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
-      const gltf=await new Promise((res,rej)=>new GLTFLoader().parse(buf.buffer,'',res,rej));
-      const src=gltf.scene.children[0];
-      for(let i=0;i<4;i++){
-        const d=src.clone(true);d.scale.setScalar(55);
-        d.traverse(o=>{if(o.isMesh)o.castShadow=true});
-        d.position.set(-1.65+i*1.1,0,0);s.add(d);this.dice.push(d);
-      }
-      addEventListener('resize',()=>{if(this.renderer){this.renderer.setSize(innerWidth,innerHeight);this.camera.aspect=innerWidth/innerHeight;this.camera.updateProjectionMatrix()}});
-      const loop=now=>{
-        requestAnimationFrame(loop);
-        if(this.anim&&this.dice.length){
-          const THREE=this.three;let t=Math.min(1,(now-this.anim.t0)/1300);
-          this.dice.forEach((d,i)=>{
-            let lt=Math.max(0,Math.min(1,t*1.15-i*.05)),le=1-Math.pow(1-lt,3);
-            const spin=new THREE.Quaternion().setFromEuler(new THREE.Euler((1-le)*Math.PI*4*(i%2?1:-1),(1-le)*Math.PI*3,0));
-            d.quaternion.copy(this.anim.ends[i]).multiply(spin);
-            d.position.y=Math.sin(lt*Math.PI)*1.1;
-            d.position.x=-1.65+i*1.1+(1-le)*(i-1.5)*.4;
-          });
-          if(t>=1){this.anim=null;if(this.animDone)this.animDone()}
-        }
-        if(this.renderer&&document.getElementById('dice3d').style.display!=='none')this.renderer.render(this.scene,this.camera);
-      };
-      requestAnimationFrame(loop);
-      return true;
-    })().catch(e=>{this.failed=true;this.ready=null;throw e});
-    return this.ready;
+      const mod=await import('https://cdn.jsdelivr.net/npm/@3d-dice/dice-box-threejs@0.0.12/dist/dice-box-threejs.es.js');
+      const box=new mod.default('#dice3d',{assetPath:'https://cdn.jsdelivr.net/npm/@3d-dice/dice-box-threejs@0.0.12/public/',sounds:false,theme_texture:'',theme_material:'plastic',theme_colorset:'white',baseScale:90,strength:1.2,shadows:true});
+      await box.initialize();this.box=box;return box;
+    })().catch(e=>{this.failed=true;this.loading=null;throw e});
+    return this.loading;
   },
   async roll(d){
     if(this.busy)throw new Error('3d dice busy');
     this.busy=true;
     try{
-      await Promise.race([this.load(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('3d dice load timeout')),9000))]);
-      const THREE=this.three;
+      const box=await Promise.race([this.load(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('3d dice load timeout')),6000))]);
       const host=document.getElementById('dice3d');if(host)host.style.display='block';
-      const targetQ=v=>v>0?new THREE.Quaternion():v<0?new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0)):new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,-Math.PI/2));
-      await new Promise(res=>{
-        this.animDone=res;
-        this.anim={t0:performance.now(),ends:d.map(v=>targetQ(v).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,(Math.random()-.5)*.7,0))))};
-        setTimeout(res,2500);
-      });
-      setTimeout(()=>{if(host)host.style.display='none'},900);
+      await Promise.race([box.roll(this.notation(d)),new Promise((_,rej)=>setTimeout(()=>rej(new Error('3d dice roll timeout')),7000))]);
+      setTimeout(()=>{try{box.clearDice&&box.clearDice()}catch(e){}if(host)host.style.display='none'},900);
     }finally{this.busy=false}
   }};
-window.__Dice3D=Dice3D;function dice3dOn(){try{return localStorage.getItem('fate-dice3d')!=='0'}catch(e){return true}}
+function dice3dOn(){try{return localStorage.getItem('fate-dice3d')!=='0'}catch(e){return true}}
 function throwDice3D(d){
   if(!dice3dOn())return;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
