@@ -77,7 +77,7 @@ with sync_playwright() as pw:
                   pg.locator("#drw.open").count() == 1
                   and pg.locator("[data-act=menu]").get_attribute("aria-expanded") == "true")
             txt = pg.locator("#drw").inner_text(); low = txt.lower()
-            check(f"{app} {tag}: version line", "Version 2026.12.13.6" in txt)
+            check(f"{app} {tag}: version line", "Version 2026.12.13.7" in txt)
             # dedupe: each action once inside drawer
             acts = pg.evaluate("[...document.querySelectorAll('#drw [data-act]')].map(e=>e.dataset.act)")
             for a in (["dice","rules","msOpen","print"] if app=="player" else ["dice","rules"]):
