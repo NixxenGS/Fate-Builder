@@ -522,6 +522,49 @@ body{font-size:10.5px}
 .sec[data-sec="extras"] .empty{display:none}
 .sec[data-sec="extras"]:has(.empty){display:none}
 .sec[data-sec="adv"]:not(:has(.adv)){display:none}
+/* round 3 (2026.12.18.3): pull the stress/consequences row onto page one: hide the interactive fate-point button rows, compact ID, aspects, skills, stunts, stress and consequences further */
+.fpc,.fpp .btns{display:none!important}
+.fpp{padding:5px 7px}
+.fpb{gap:8px}
+.fpb button{width:22px;height:22px;font-size:14px}
+.fpv{font-size:26px}
+.port{width:64px}
+.port img,.port .pinit{width:64px;height:64px}
+.port .pinit{font-size:26px}
+.idf{gap:4px}
+.sheet{gap:6px}
+.sheet .sec{gap:7px!important}
+.bar{min-height:18px;margin:0 0 4px}
+.card{padding:3px 8px 4px}
+.ch{margin-bottom:2px}
+.cname{padding:0}
+.cards{gap:4px}
+.fld{padding:1px 8px}
+.lbl{line-height:1.18}
+.fld input{font-size:12.5px}
+.fld textarea{font-size:12.5px;line-height:1.25}
+.ref input{font-size:26px}
+.asps{gap:3px}
+.ladder{gap:2px}
+.slot{height:21px;line-height:19px}
+.slot.pyr{line-height:17px}
+.sent{line-height:1.22}
+.ta{padding:3px 8px}
+.cf{margin-top:2px}
+.ck{min-height:18px}
+.trk{margin-bottom:4px}
+.sbs{gap:4px 12px}
+.sb b{font-size:19px}
+.sb span{width:18px;height:18px}
+.sb.on span::after{height:18px}
+.sb.sm b{font-size:14px}
+.sb.sm span{width:16px;height:16px}
+.sb.sm.on span::after{height:16px}
+.cqg{gap:4px}
+.cqc{gap:4px}
+.cqn{font-size:20px}
+.cq .fld{padding:0 8px}
+.lk{padding:1px 0}
 }
 @media(max-width:700px){select,input,textarea{font-size:16px}.sb{min-height:40px}.ck input{width:22px;height:22px}}
 /* ---- upgrades 2026.12.12: rules, update prompt, portraits, clocks, compels ---- */
@@ -1113,7 +1156,7 @@ function openDrawer(o){
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2800)}
 
 /* ---------- upgrades (2026.12.12): rules reference, update prompt, email login ---------- */
-const APP_VERSION='2026.12.18.2';
+const APP_VERSION='2026.12.18.3';
 const validPortrait=v=>typeof v==='string'&&v.length<=100000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)?v:'';
 const portraitImg=(v,cls,alt)=>{const p=validPortrait(v);return p?`<img class="${cls}" src="${p}" alt="${esc(alt||'')}">`:''};
 const RULES=[
