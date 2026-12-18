@@ -33,7 +33,7 @@ button{cursor:pointer}
 button:disabled{cursor:default;opacity:.45}
 option{background:#1c1c20;color:#ededee}
 :focus-visible{outline:2px solid var(--ember);outline-offset:2px}
-@page{size:landscape;margin:8mm}
+@page{size:landscape;margin:6mm}
 
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:rgba(20,20,22,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .ib{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
@@ -490,6 +490,13 @@ body{font-size:10.5px}
 .cqn{font-size:20px}
 .cq .fld{padding:0 8px}
 .lk{padding:1px 0}
+/* round 4 (2026.12.18.4): micro-squeeze margins and consequences so the sheet fits one page */
+.sheet{gap:4px}
+.sheet .sec{gap:5px!important}
+.cqn{font-size:18px;padding-top:0}
+.cqg{gap:3px;break-inside:avoid}
+.cqc{gap:3px;break-inside:avoid}
+.lk{padding:0}
 }
 
 /* ---------- GM app ---------- */
@@ -971,7 +978,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 function armIt(k){arm=k;clearTimeout(armT);armT=setTimeout(()=>{if(arm===k){arm='';render()}},3500)}
 
 /* ---------- upgrades (2026.12.12): rules reference, update prompt, email login ---------- */
-const APP_VERSION='2026.12.18.3';
+const APP_VERSION='2026.12.18.4';
 const validPortrait=v=>typeof v==='string'&&v.length<=100000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)?v:'';
 const portraitImg=(v,cls,alt)=>{const p=validPortrait(v);return p?`<img class="${cls}" src="${p}" alt="${esc(alt||'')}">`:''};
 const RULES=[
